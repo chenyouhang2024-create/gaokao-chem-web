@@ -664,7 +664,7 @@
     }
     /* 全屏 removed per owner */
     #fs-btn, #fs-tip { display: none !important; }
-    /* 下一题 removed to match photo keypad (删除 | 0 only) */
+    /* 下一题 removed. Bottom row: 空格 | 0 | 删除 */
     #next-btn { display: none !important; }
     html:fullscreen,
     html:-webkit-full-screen { background: var(--bg); }
@@ -716,6 +716,7 @@
       background: color-mix(in srgb, var(--ink) 10%, var(--key-face));
     }
     #keypad button[data-k="del"],
+    #keypad button[data-k="space"],
     #keypad #next-btn {
       font-size: 14px;
       font-weight: 650;
@@ -965,8 +966,8 @@
       position: absolute;
       left: 0;
       top: 100%;
-      width: max(100%, 230px);
-      max-width: min(280px, 86vw);
+      width: calc(100% + 1px);
+      max-width: none;
       max-height: min(68vh, 560px);
       overflow-x: hidden;
       overflow-y: auto;
@@ -1010,36 +1011,41 @@
     html.phone-portrait main {
       flex-direction: column;
       align-items: stretch;
-      justify-content: space-between;
+      justify-content: flex-start;
       gap: 0;
-      padding: calc(86px + var(--sat)) 10px calc(12px + var(--sab)) 8px;
+      /* Top pad small so the block can sit in the mid gap; bottom reserves the full-width keypad */
+      padding: calc(8px + var(--sat)) 10px calc(248px + var(--sab)) 8px;
       background: var(--bg);
       min-width: 0;
+      position: static;
+      overflow: visible;
     }
     html.phone-portrait #controls {
       flex: 0 0 auto;
-      justify-content: flex-end;
+      justify-content: center;
       align-items: center;
-      align-self: stretch;
       gap: 0;
-      width: 100%;
-      max-width: 100%;
-      max-height: 42%;
-      padding: 14px 6px calc(12px + var(--sab));
-      margin-top: auto;
-      position: sticky;
+      position: absolute;
+      left: 0;
+      right: 0;
       bottom: 0;
+      width: auto;
+      max-width: none;
+      max-height: none;
+      margin: 0;
+      padding: 14px 6px calc(12px + var(--sab));
       background: var(--bg);
       z-index: 5;
     }
     html.phone-portrait #practice {
       flex: 1 1 auto;
       min-height: 0;
-      justify-content: flex-start;
+      /* Sit in the mid gap, a bit above dead center, reserving room for the answer */
+      justify-content: flex-end;
       align-items: center;
       gap: 0;
       overflow: auto;
-      padding: 0 4px;
+      padding: 0 4px 48px;
     }
     html.phone-portrait #stage {
       align-items: center;
@@ -1183,6 +1189,12 @@
       max-width: 18.5em;
       color: #72685c;
     }
+    html.phone-portrait #answer,
+    html.phone-portrait #answer:empty {
+      display: flex !important;
+      min-height: 3em;
+      margin: 12px auto 0;
+    }
     html.phone-portrait #answer.eqline {
       margin: 12px auto 0 !important;
       text-align: center;
@@ -1234,6 +1246,7 @@
       box-sizing: border-box;
     }
     html.phone-portrait #keypad button[data-k="del"],
+    html.phone-portrait #keypad button[data-k="space"],
     html.phone-portrait #keypad #next-btn {
       font-size: 14px;
       font-weight: 600;
@@ -1413,6 +1426,7 @@
       border-color: var(--line);
     }
     html.phone-landscape #keypad button[data-k="del"],
+    html.phone-landscape #keypad button[data-k="space"],
     html.phone-landscape #keypad #next-btn {
       font-size: clamp(11px, 2.4cqh, 13px);
       font-weight: 650;
@@ -1460,8 +1474,9 @@
         <button type="button" data-k="7">7</button>
         <button type="button" data-k="8">8</button>
         <button type="button" data-k="9">9</button>
-        <button type="button" data-k="del" aria-label="删除">删除</button>
+        <button type="button" data-k="space" aria-label="空格">空格</button>
         <button type="button" data-k="0" disabled aria-disabled="true">0</button>
+        <button type="button" data-k="del" aria-label="删除">删除</button>
       </div>
     </aside>
   </main>
@@ -5105,6 +5120,20 @@ function floatToWav(float32, sampleRate) {
     flyIntoBox(edited, shown, last ? function () { beginSubmit(); } : null);
   }
 
+  function skipSlot() {
+    if (busy()) return;
+    if (!inputs.length) return;
+    clearCommitTimer();
+    hideCorrection();
+    retryFresh = false;
+    if (cur < 0 || cur >= inputs.length) cur = 0;
+    if (cur < inputs.length - 1) {
+      cur += 1;
+      replaceOnType = !!inputs[cur];
+      highlightSlots();
+    }
+  }
+
   function delDigit() {
     if (busy()) return;
     clearCommitTimer();
@@ -5301,6 +5330,7 @@ function floatToWav(float32, sampleRate) {
       ev.preventDefault();
       const k = btn.getAttribute("data-k");
       if (k === "del") delDigit();
+      else if (k === "space") skipSlot();
       else typeDigit(k);
     });
   }
@@ -5316,6 +5346,9 @@ function floatToWav(float32, sampleRate) {
     } else if (key === "Backspace") {
       ev.preventDefault();
       delDigit();
+    } else if (key === " " || key === "Spacebar" || key === "Tab") {
+      ev.preventDefault();
+      skipSlot();
     } else if (key === "ArrowLeft") {
       ev.preventDefault();
       if (!busy() && cur > 0) { cur -= 1; highlightSlots(); }
