@@ -49,20 +49,19 @@
       height: 100dvh;
       min-height: 0;
       display: flex;
-      flex-direction: row;
-      align-items: stretch;
+      flex-direction: column;
       border-right: 1px solid var(--line);
       background: color-mix(in srgb, var(--bg) 88%, var(--ink) 4%);
     }
     #catalog {
       flex: 1 1 auto;
-      width: auto;
+      width: 100%;
       min-width: 0;
       min-height: 0;
       overflow-y: auto;
-      overflow-x: auto;
+      overflow-x: hidden;
       scrollbar-width: none;
-      padding: calc(18px + env(safe-area-inset-top)) 12px calc(20px + env(safe-area-inset-bottom)) 16px;
+      padding: calc(18px + env(safe-area-inset-top)) 14px calc(28px + env(safe-area-inset-bottom)) 16px;
       text-align: left;
       background: transparent;
     }
@@ -70,23 +69,6 @@
       width: 0;
       height: 0;
       display: none;
-    }
-    #catalog-rail {
-      flex: 0 0 14px;
-      width: 14px;
-      position: relative;
-      background: color-mix(in srgb, var(--ink) 8%, var(--bg));
-      cursor: pointer;
-      touch-action: none;
-    }
-    #catalog-thumb {
-      position: absolute;
-      top: 0;
-      left: 2px;
-      right: 2px;
-      min-height: 28px;
-      border-radius: 6px;
-      background: color-mix(in srgb, var(--ink) 42%, var(--bg));
     }
     #catalog .cat-kicker {
       font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
@@ -122,7 +104,7 @@
       margin: 0 0 2px;
     }
     #catalog button.eq:hover { background: color-mix(in srgb, var(--ink) 6%, transparent); }
-    #catalog button.eq.active { background: color-mix(in srgb, var(--mic) 12%, transparent); }
+    #catalog button.eq.active { background: color-mix(in srgb, var(--ink) 10%, transparent); }
     #catalog button.eq.passed { color: var(--ok); }
     #catalog button.eq.passed .eq-name { color: var(--ok); }
     #catalog button.eq.passed.active { background: color-mix(in srgb, var(--ok) 16%, transparent); }
@@ -237,41 +219,31 @@
     #task:empty, #status:empty, .verdict:empty, #heard:empty, #answer:empty { display: none; }
   
     @media (max-width: 720px) {
-      #catalog-shell { width: 66vw; }
-      #catalog {
-        padding: calc(12px + env(safe-area-inset-top)) 6px calc(16px + env(safe-area-inset-bottom)) 8px;
-      }
-      #catalog button.eq { padding: 6px 4px; }
-      #catalog .eq-formula { font-size: 11px; }
+      #catalog-shell { width: 50vw; }
       main {
         min-height: 0;
-        padding: calc(16px + env(safe-area-inset-top)) 10px calc(16px + env(safe-area-inset-bottom));
+        padding: calc(20px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom));
       }
       #task {
-        font-size: 14px;
-        margin: 0 0 6px;
-        letter-spacing: 0.08em;
+        font-size: 15px;
+        margin: 0 0 8px;
+        letter-spacing: 0.14em;
       }
       #prompt {
-        font-size: clamp(16px, 4.8vw, 22px);
-        margin: 0 0 14px;
+        font-size: clamp(18px, 5.2vw, 24px);
+        margin: 0 0 22px;
       }
-      #mic { width: 76px; height: 76px; }
-      #mic svg { width: 30px; height: 30px; }
+      #mic { width: 88px; height: 88px; }
+      #mic svg { width: 34px; height: 34px; }
       #status, #heard, #answer {
-        font-size: 12px;
         max-width: 100%;
-        margin-left: 0;
-        margin-right: 0;
       }
-      #status { margin-top: 12px; }
     }
   </style>
 </head>
 <body>
   <div id="catalog-shell">
     <aside id="catalog" aria-label="初中可练习的方程式"></aside>
-    <div id="catalog-rail" aria-hidden="true"><div id="catalog-thumb"></div></div>
   </div>
   <main>
     <p id="task"></p>
@@ -2380,7 +2352,6 @@ function floatToWav(float32, sampleRate) {
     if (r.top < cat.top || r.bottom > cat.bottom) {
       act.scrollIntoView({ block: "nearest" });
     }
-    requestAnimationFrame(syncCatalogBar);
   }
 
   function selectCard(id) {
@@ -2850,67 +2821,6 @@ function floatToWav(float32, sampleRate) {
   }
 
 
-  function syncCatalogBar() {
-    const box = el.catalog;
-    const rail = document.getElementById("catalog-rail");
-    const thumb = document.getElementById("catalog-thumb");
-    if (!box || !rail || !thumb) return;
-    const sh = box.scrollHeight;
-    const ch = box.clientHeight;
-    const rh = rail.clientHeight;
-    if (rh <= 0) return;
-    if (sh <= ch + 1) {
-      thumb.style.height = rh + "px";
-      thumb.style.transform = "translateY(0)";
-      thumb.dataset.max = "0";
-      thumb.dataset.th = String(rh);
-      return;
-    }
-    const th = Math.max(28, Math.round(rh * ch / sh));
-    const max = Math.max(0, rh - th);
-    const top = max * box.scrollTop / (sh - ch);
-    thumb.style.height = th + "px";
-    thumb.style.transform = "translateY(" + top + "px)";
-    thumb.dataset.max = String(max);
-    thumb.dataset.th = String(th);
-  }
-
-  function bindCatalogBar() {
-    const box = el.catalog;
-    const rail = document.getElementById("catalog-rail");
-    const thumb = document.getElementById("catalog-thumb");
-    if (!box || !rail || !thumb || rail.dataset.bound === "1") return;
-    rail.dataset.bound = "1";
-    box.addEventListener("scroll", syncCatalogBar, { passive: true });
-    window.addEventListener("resize", syncCatalogBar);
-    let drag = null;
-    function scrollFromY(clientY) {
-      const th = parseFloat(thumb.dataset.th || thumb.offsetHeight) || 28;
-      const rect = rail.getBoundingClientRect();
-      const max = Math.max(0, rail.clientHeight - th);
-      let y = clientY - rect.top - th / 2;
-      y = Math.max(0, Math.min(max, y));
-      const range = box.scrollHeight - box.clientHeight;
-      if (max > 0) box.scrollTop = range * y / max;
-    }
-    rail.addEventListener("pointerdown", function (ev) {
-      ev.preventDefault();
-      scrollFromY(ev.clientY);
-      rail.setPointerCapture(ev.pointerId);
-      drag = ev.pointerId;
-    });
-    rail.addEventListener("pointermove", function (ev) {
-      if (drag !== ev.pointerId) return;
-      scrollFromY(ev.clientY);
-    });
-    function endDrag(ev) {
-      if (drag === ev.pointerId) drag = null;
-    }
-    rail.addEventListener("pointerup", endDrag);
-    rail.addEventListener("pointercancel", endDrag);
-    requestAnimationFrame(syncCatalogBar);
-  }
-
   recs = loadRecs();
   booted = true;
   function fitCatalogFormulas() {
@@ -2925,11 +2835,9 @@ function floatToWav(float32, sampleRate) {
       n.style.transformOrigin = "left center";
       n.style.transform = "scale(" + (max / n.scrollWidth) + ")";
     }
-    if (typeof syncCatalogBar === "function") syncCatalogBar();
   }
 
   renderCatalog();
-  bindCatalogBar();
   fitCatalogFormulas();
   window.addEventListener("resize", fitCatalogFormulas);
   if (document.fonts && document.fonts.ready && document.fonts.ready.then) {
