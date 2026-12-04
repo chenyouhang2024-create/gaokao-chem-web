@@ -606,12 +606,14 @@
       appearance: none;
       -webkit-appearance: none;
       flex: 0 0 auto;
-      min-width: 1.7em;
-      min-height: 1.55em;
-      padding: 0 0.08em 4px;
+      width: 1.55em;
+      min-width: 1.55em;
+      max-width: 2.1em;
+      min-height: 1.5em;
+      padding: 0.12em 0.1em 3px;
       border: 0;
-      border-bottom: 3px solid var(--slot);
-      border-radius: 0;
+      border-bottom: 2.5px solid var(--slot);
+      border-radius: 6px;
       background: transparent;
       color: var(--ink);
       font-family: var(--eq);
@@ -622,16 +624,17 @@
       cursor: pointer;
       caret-color: transparent;
       font-variant-numeric: tabular-nums;
+      box-sizing: border-box;
     }
-    .slot.wide { min-width: 2.35em; }
+    .slot.wide { width: 2.1em; min-width: 2.1em; }
     .slot:focus, .slot.cur {
       outline: none;
-      background: color-mix(in srgb, var(--slot) 14%, transparent);
-      border-bottom-width: 3.5px;
+      background: color-mix(in srgb, var(--ink) 8%, transparent);
+      border-bottom-color: var(--slot);
+      border-bottom-width: 2.5px;
     }
     .slot:focus-visible {
-      outline: 2px solid color-mix(in srgb, var(--slot) 70%, var(--ink));
-      outline-offset: 3px;
+      outline: none;
     }
     .slot.ok { border-bottom-color: var(--slot); color: var(--ink); }
     .slot.wrong { color: var(--bad); }
@@ -694,17 +697,25 @@
       flex: 0 0 auto;
       display: grid;
       grid-template-columns: repeat(3, var(--key));
+      grid-auto-rows: var(--key-h, calc(var(--key) - 6px));
       gap: var(--key-gap);
       width: max-content;
       max-width: 100%;
       margin: 0;
       padding: 0;
       align-self: flex-end;
+      justify-items: stretch;
     }
     #keypad button,
     #keypad #next-btn {
+      box-sizing: border-box;
       width: var(--key);
-      height: calc(var(--key) - 6px);
+      min-width: var(--key);
+      max-width: var(--key);
+      height: var(--key-h, calc(var(--key) - 6px));
+      min-height: var(--key-h, calc(var(--key) - 6px));
+      max-height: var(--key-h, calc(var(--key) - 6px));
+      justify-self: stretch;
       border: 1px solid var(--line);
       border-radius: var(--r);
       background: var(--key-face);
@@ -722,6 +733,7 @@
       align-items: center;
       justify-content: center;
       box-shadow: none;
+      flex: none;
     }
     #keypad button:active,
     #next-btn:active:not(:disabled) {
@@ -845,48 +857,53 @@
       box-shadow: none;
     }
     html.phone-portrait #catalog {
-      padding: calc(14px + var(--sat)) 12px calc(32px + var(--sab)) calc(12px + var(--sal));
+      padding: calc(22px + var(--sat)) 11px calc(32px + var(--sab)) calc(12px + var(--sal));
     }
     html.phone-portrait #catalog .cat-kicker {
-      font-size: 11px;
+      font-size: 10px;
       font-weight: 400;
-      letter-spacing: 0.14em;
-      color: color-mix(in srgb, var(--muted) 88%, transparent);
-      margin: 0 0 6px;
+      letter-spacing: 0.16em;
+      color: color-mix(in srgb, var(--muted) 78%, #cfc6b8);
+      margin: 0 0 7px;
+      text-transform: none;
     }
     html.phone-portrait #catalog .cat-title {
-      font-size: 16px;
-      font-weight: 700;
-      margin: 0 0 10px;
+      font-size: 15px;
+      font-weight: 650;
+      margin: 0 0 11px;
       white-space: normal;
-      letter-spacing: 0;
-      line-height: 1.35;
+      letter-spacing: 0.01em;
+      line-height: 1.28;
       color: var(--ink);
       word-break: keep-all;
       overflow-wrap: normal;
+      line-break: strict;
     }
     html.phone-portrait #catalog h2.book {
       font-size: 13px;
-      font-weight: 700;
-      margin: 14px 0 4px;
-      padding-bottom: 5px;
+      font-weight: 650;
+      margin: 16px 0 0;
+      padding: 0 0 6px;
+      border-bottom: 1px solid var(--line);
       border-bottom-color: var(--line);
     }
     html.phone-portrait #catalog h3.topic,
     html.phone-portrait #catalog h3.special {
       font-size: 12px;
-      font-weight: 650;
-      margin: 10px 0 3px;
+      font-weight: 550;
+      margin: 11px 0 4px;
+      color: color-mix(in srgb, var(--ink) 78%, var(--muted));
       word-break: keep-all;
-      overflow-wrap: break-word;
+      overflow-wrap: normal;
       line-break: strict;
     }
     html.phone-portrait #catalog h4.unit {
       font-size: 11px;
-      margin: 6px 0 2px;
+      font-weight: 500;
+      margin: 7px 0 2px;
       color: var(--muted);
       word-break: keep-all;
-      overflow-wrap: break-word;
+      overflow-wrap: normal;
       line-break: strict;
     }
     html.phone-portrait #catalog .cat-note {
@@ -896,22 +913,23 @@
     }
     html.phone-portrait #catalog .mode-switch {
       font-size: 12px;
-      padding: 3px 10px;
-      margin: 0 0 12px;
+      font-weight: 500;
+      padding: 5px 12px;
+      margin: 0 0 14px;
       border-radius: var(--r-pill);
       border-color: var(--line-strong);
       background: transparent;
     }
     html.phone-portrait #catalog button.eq {
-      padding: 6px 8px;
+      padding: 7px 8px;
       border-radius: 10px;
-      margin: 0 0 3px;
+      margin: 0 0 2px;
     }
     html.phone-portrait #catalog button.eq.active {
-      background: color-mix(in srgb, var(--ink) 8%, transparent);
+      background: color-mix(in srgb, var(--ink) 9%, transparent);
     }
-    html.phone-portrait #catalog .eq-name { font-size: 12px; font-weight: 500; }
-    html.phone-portrait #catalog .eq-formula { font-size: 12px; opacity: 0.85; }
+    html.phone-portrait #catalog .eq-name { font-size: 12px; font-weight: 500; line-height: 1.3; }
+    html.phone-portrait #catalog .eq-formula { font-size: 11px; opacity: 0.78; margin-top: 2px; }
     html.phone-portrait #redo-bar {
       max-height: 28%;
       padding: calc(8px + var(--sat)) 10px 8px calc(10px + var(--sal));
@@ -932,7 +950,7 @@
       align-items: stretch;
       justify-content: space-between;
       gap: 0;
-      padding: calc(56px + var(--sat)) 10px calc(10px + var(--sab)) 8px;
+      padding: calc(72px + var(--sat)) 10px calc(12px + var(--sab)) 8px;
       background: var(--bg);
       min-width: 0;
     }
@@ -945,7 +963,7 @@
       width: 100%;
       max-width: 100%;
       max-height: 42%;
-      padding: 12px 10px calc(6px + var(--sab));
+      padding: 18px 10px calc(10px + var(--sab));
       margin-top: auto;
       position: sticky;
       bottom: 0;
@@ -972,20 +990,20 @@
     }
     /* Photo: task title is the large bold line; question name slightly smaller */
     html.phone-portrait #task {
-      font-size: clamp(17px, 4.6cqw, 20px);
-      font-weight: 700;
-      margin: 0 0 8px;
+      font-size: clamp(16px, 4.4cqw, 19px);
+      font-weight: 650;
+      margin: 0 0 6px;
       letter-spacing: 0;
       color: var(--ink);
       text-align: center;
-      line-height: 1.35;
+      line-height: 1.3;
     }
     html.phone-portrait #prompt {
       font-size: clamp(15px, 4cqw, 18px);
-      font-weight: 700;
+      font-weight: 650;
       letter-spacing: 0;
-      line-height: 1.35;
-      margin: 0 0 16px;
+      line-height: 1.3;
+      margin: 0 0 14px;
       text-align: center;
       color: var(--ink);
     }
@@ -1013,39 +1031,52 @@
       max-width: 100%;
     }
     html.phone-portrait .eq-blank { border-radius: 5px; }
+    /* Selection lives on underline slots (soft gray), not a green box on the equation */
+    html.phone-portrait .eq-blank.cur,
+    html.phone-portrait .eq-coef.fill.cur {
+      background: transparent;
+      box-shadow: none;
+    }
     html.phone-portrait #slots {
-      margin: 12px auto 0;
-      font-size: 26px;
-      gap: 0.4em 0.65em;
+      margin: 14px auto 0;
+      font-size: 28px;
+      gap: 0.55em 0.85em;
       justify-content: center;
+      width: max-content;
+      max-width: 100%;
     }
     html.phone-portrait .slot {
-      min-width: 1.55em;
-      min-height: 1.45em;
-      padding: 0 0.06em 3px;
-      border-bottom-width: 3px;
+      width: 1.35em;
+      min-width: 1.35em;
+      min-height: 1.4em;
+      padding: 0.1em 0.08em 2px;
+      border-bottom-width: 2.5px;
+      border-radius: 6px;
     }
-    html.phone-portrait .slot.wide { min-width: 2.2em; }
+    html.phone-portrait .slot.wide { width: 1.9em; min-width: 1.9em; }
     html.phone-portrait #howto {
       display: block;
-      font-size: 12px;
-      line-height: 1.55;
+      font-size: 11px;
+      line-height: 1.45;
       letter-spacing: 0;
-      margin: 16px auto 0;
+      margin: 14px auto 0;
       text-align: center;
-      max-width: 18em;
+      max-width: 17.5em;
       color: var(--muted);
     }
     html.phone-portrait #answer.eqline {
-      margin: 12px auto 0;
+      margin: 10px auto 0 !important;
       text-align: center;
       justify-content: center;
+      font-size: clamp(15px, 4cqw, 18px);
     }
-    html.phone-portrait #status { margin-top: 8px; }
+    html.phone-portrait #status { margin-top: 6px; }
     html.phone-portrait #keypad {
-      --key: 58px;
-      --key-gap: 8px;
+      --key: 60px;
+      --key-h: 48px;
+      --key-gap: 9px;
       grid-template-columns: repeat(3, var(--key));
+      grid-auto-rows: var(--key-h);
       width: max-content;
       max-width: 100%;
       gap: var(--key-gap);
@@ -1056,20 +1087,29 @@
     html.phone-portrait #keypad button,
     html.phone-portrait #keypad #next-btn {
       width: var(--key);
-      height: 46px;
-      font-size: 22px;
-      font-weight: 600;
-      border-radius: 12px;
+      min-width: var(--key);
+      max-width: var(--key);
+      height: var(--key-h);
+      min-height: var(--key-h);
+      max-height: var(--key-h);
+      font-size: 23px;
+      font-weight: 650;
+      border-radius: 14px;
       background: var(--key-face);
-      border: 1px solid color-mix(in srgb, var(--line) 80%, transparent);
+      border: 1px solid color-mix(in srgb, var(--line) 70%, transparent);
       color: var(--ink);
     }
     html.phone-portrait #keypad button[data-k="del"],
     html.phone-portrait #keypad #next-btn {
-      font-size: 13px;
-      font-weight: 650;
-      letter-spacing: 0.02em;
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
       padding: 0;
+    }
+    html.phone-portrait #keypad button[data-k="0"] {
+      width: var(--key);
+      min-width: var(--key);
+      max-width: var(--key);
     }
     html.phone-portrait #mark { display: none !important; }
     html.phone-portrait #status { font-size: 11px; margin: 10px auto 0; text-align: center; }
@@ -4564,6 +4604,14 @@ function floatToWav(float32, sampleRate) {
     }
   }
 
+  function softWrapLabel(s) {
+    s = String(s == null ? "" : s);
+    var zw = "​";
+    return s
+      .replace(/^(专题\d+)\s+/, function (m, a) { return a + zw + " "; })
+      .replace(/^(第[一二三四五六七八九十百零\d]+单元)\s+/, function (m, a) { return a + zw + " "; });
+  }
+
   function renderCatalog() {
     const box = el.catalog;
     if (!box) return;
@@ -4602,7 +4650,7 @@ function floatToWav(float32, sampleRate) {
       if (APP_MODE !== "junior" && group.special && group.special !== lastSpecial) {
         const hs = document.createElement("h3");
         hs.className = "special";
-        hs.textContent = group.special;
+        hs.textContent = softWrapLabel(group.special);
         box.appendChild(hs);
         lastSpecial = group.special;
       }
@@ -4620,7 +4668,7 @@ function floatToWav(float32, sampleRate) {
       } else if (group.unit) {
         const hu = document.createElement("h4");
         hu.className = "unit";
-        hu.textContent = group.unit;
+        hu.textContent = softWrapLabel(group.unit);
         box.appendChild(hu);
       } else if (!group.special) {
         const h = document.createElement("h3");
@@ -4807,7 +4855,7 @@ function floatToWav(float32, sampleRate) {
       const b = document.createElement("button");
       b.type = "button";
       b.className = "slot" + (i === cur ? " cur" : "") + (slotWidth(i) > 1 ? " wide" : "");
-      b.textContent = inputs[i];
+      b.textContent = inputs[i] ? inputs[i] : " ";
       b.setAttribute("aria-label", "第" + (i + 1) + "个系数" + (slotWidth(i) > 1 ? "（两位）" : ""));
       b.tabIndex = -1;
       (function (idx) {
@@ -4875,7 +4923,8 @@ function floatToWav(float32, sampleRate) {
     for (let i = 0; i < nodes.length; i++) {
       nodes[i].classList.toggle("cur", i === cur);
       nodes[i].classList.toggle("wide", slotWidth(i) > 1);
-      if (nodes[i].textContent !== inputs[i]) nodes[i].textContent = inputs[i];
+      var shown = inputs[i] ? inputs[i] : " ";
+      if (nodes[i].textContent !== shown) nodes[i].textContent = shown;
       nodes[i].classList.remove("wrong");
     }
     syncZeroKey();
@@ -5205,7 +5254,7 @@ function floatToWav(float32, sampleRate) {
   if (el.howto) {
     el.howto.textContent = APP_MODE === "junior"
       ? "在下划线里填每个空的数字，系数是 1 也要填。用右下角键盘输入，全部填完后自动判断。"
-      : "在下划线里填每个空的数字，系数是 1 也要填。用右下角键盘输入，全部填完后自动判断。高考内极少数有两位系数，填两位即可。";
+      : "在下划线里填每个空的数字，系数是 1 也要填。用右下角键盘输入，全部填完后自动判断。极少数两位系数直接填两位。";
   }
   function fitCatalogFormulas() {
     if (!el.catalog) return;
