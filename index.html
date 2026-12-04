@@ -664,7 +664,7 @@
     }
     /* 全屏 removed per owner */
     #fs-btn, #fs-tip { display: none !important; }
-    /* 下一题 removed. Bottom row: 空格 | 0 | 删除 */
+    /* Bottom row: 删除 | 0 | 下一题 */
     #next-btn { display: none !important; }
     html:fullscreen,
     html:-webkit-full-screen { background: var(--bg); }
@@ -716,7 +716,7 @@
       background: color-mix(in srgb, var(--ink) 10%, var(--key-face));
     }
     #keypad button[data-k="del"],
-    #keypad button[data-k="space"],
+    #keypad button[data-k="next"],
     #keypad #next-btn {
       font-size: 14px;
       font-weight: 650;
@@ -793,7 +793,7 @@
       --key-face: #e1ddd4;
       --fill: #93473a;
       --bad: #9c3b2e;
-      --ok-coef: #2e5a3d;
+      --ok-coef: #0f6b38;
       --slot: #2e5a3d;
       --r: 14px;
       --r-sm: 10px;
@@ -976,10 +976,9 @@
       box-sizing: border-box;
       padding: 6px 10px 16px;
       background: var(--panel);
-      border: 1px solid color-mix(in srgb, var(--line) 80%, transparent);
-      border-top: 0;
-      border-left: 0;
-      border-right: 0;
+      border: 0;
+      border-right: 1px solid color-mix(in srgb, var(--line) 70%, transparent);
+      border-bottom: 1px solid color-mix(in srgb, var(--line) 70%, transparent);
       /* Downward shadow only — no sideways spill past the header edges */
       box-shadow: 0 8px 12px -6px rgba(40, 32, 20, 0.22);
       z-index: 31;
@@ -1020,6 +1019,7 @@
     }
     html.phone-portrait #app.cat-open #cat-backdrop {
       display: block;
+      pointer-events: none;
     }
 
     html.phone-portrait #catalog button.eq {
@@ -1027,16 +1027,43 @@
       border-radius: 10px;
       margin: 0 0 2px;
     }
+    /* active colors set below with unified gray palette */
+    html.phone-portrait #catalog .eq-name { font-size: 12px; font-weight: 500; line-height: 1.28; color: #6d6458; }
+    html.phone-portrait #catalog .eq-formula { font-size: 11px; opacity: 1; margin-top: 3px; color: #8a8278; }
+    /* Dropdown: no orange/green status — unified gray; selected = very light gray */
+    html.phone-portrait #catalog button.eq,
+    html.phone-portrait #catalog button.eq.perfect,
+    html.phone-portrait #catalog button.eq.recovered,
+    html.phone-portrait #catalog button.eq.legacy {
+      color: #6d6458;
+    }
+    html.phone-portrait #catalog button.eq.perfect .eq-name,
+    html.phone-portrait #catalog button.eq.recovered .eq-name,
+    html.phone-portrait #catalog button.eq.legacy .eq-name,
+    html.phone-portrait #catalog button.eq.perfect .eq-formula,
+    html.phone-portrait #catalog button.eq.recovered .eq-formula,
+    html.phone-portrait #catalog button.eq.legacy .eq-formula {
+      color: inherit;
+    }
+    html.phone-portrait #catalog button.eq.perfect.active,
+    html.phone-portrait #catalog button.eq.recovered.active,
+    html.phone-portrait #catalog button.eq.legacy.active {
+      background: #e4e0d8;
+    }
     html.phone-portrait #catalog button.eq.active {
-      background: #d5d0c6;
+      background: #e4e0d8;
     }
     html.phone-portrait #catalog button.eq.active .eq-name,
     html.phone-portrait #catalog button.eq.active .eq-formula {
-      color: #1c1814;
+      color: #c4bbb0 !important;
       opacity: 1;
     }
-    html.phone-portrait #catalog .eq-name { font-size: 12px; font-weight: 500; line-height: 1.28; color: #1c1814; }
-    html.phone-portrait #catalog .eq-formula { font-size: 10px; opacity: 0.7; margin-top: 3px; color: #6d6458; }
+    html.phone-portrait #catalog h2.book,
+    html.phone-portrait #catalog h3.topic,
+    html.phone-portrait #catalog h3.special,
+    html.phone-portrait #catalog h4.unit {
+      color: #6d6458;
+    }
     html.phone-portrait main {
       flex-direction: column;
       align-items: stretch;
@@ -1069,18 +1096,23 @@
     html.phone-portrait #practice {
       flex: 1 1 auto;
       min-height: 0;
-      /* Sit in the mid gap, a bit above dead center, reserving room for the answer */
+      /* Full-bleed so titles/eq center on the phone, not only in the right column */
+      width: 100vw;
+      max-width: 100vw;
+      margin-left: calc(100% - 100vw);
       justify-content: flex-end;
       align-items: center;
       gap: 0;
       overflow: auto;
-      padding: 0 4px 48px;
+      padding: 0 12px 48px;
+      box-sizing: border-box;
     }
     html.phone-portrait #stage {
       align-items: center;
       text-align: center;
       width: 100%;
       max-width: 100%;
+      margin-left: 0;
       padding: 0 6px;
       box-sizing: border-box;
       overflow: visible;
@@ -1116,15 +1148,18 @@
       box-sizing: border-box;
     }
     html.phone-portrait #blank {
-      font-size: clamp(14px, 3.5cqw, 16px);
-      flex-wrap: wrap;
+      font-size: 16px;
+      flex-wrap: nowrap;
+      flex-wrap: nowrap !important;
+      white-space: nowrap;
       column-gap: 0.2em;
-      row-gap: 0.16em;
+      row-gap: 0;
       justify-content: center;
       line-height: 1.35;
       text-align: center;
       max-width: 100%;
       font-weight: 400;
+      width: max-content;
     }
     html.phone-portrait #blank .eq-coef.fill {
       font-weight: 600;
@@ -1132,13 +1167,15 @@
     }
     html.phone-portrait #answer,
     html.phone-portrait #answer.eqline {
-      flex-wrap: wrap;
+      flex-wrap: nowrap !important;
+      white-space: nowrap;
       column-gap: 0.2em;
-      row-gap: 0.16em;
+      row-gap: 0;
       justify-content: center;
       line-height: 1.35;
       text-align: center;
       max-width: 100%;
+      width: max-content;
     }
     html.phone-portrait .eq-blank { border-radius: 5px; }
     /* Selection is a subtle chip on the equation □ / filled coef (no underline row) */
@@ -1221,21 +1258,22 @@
     html.phone-portrait #answer,
     html.phone-portrait #answer:empty {
       display: flex !important;
-      min-height: 3em;
+      min-height: 2.4em;
       margin: 12px auto 0;
+      overflow: visible;
     }
     html.phone-portrait #answer.eqline {
       margin: 12px auto 0 !important;
       text-align: center;
       justify-content: center;
-      font-size: 17px !important;
-      font-weight: 600;
-      line-height: 1.4;
-      color: #1c1814;
+      font-size: 18px;
+      font-weight: 700;
+      line-height: 1.35;
+      color: #143d28;
     }
     html.phone-portrait #answer.eqline .eq-coef {
-      color: #2e5a3d !important;
-      font-weight: 700;
+      color: #0f6b38 !important;
+      font-weight: 800;
     }
     html.phone-portrait #status { margin-top: 6px; }
     html.phone-portrait #keypad {
@@ -1275,7 +1313,7 @@
       box-sizing: border-box;
     }
     html.phone-portrait #keypad button[data-k="del"],
-    html.phone-portrait #keypad button[data-k="space"],
+    html.phone-portrait #keypad button[data-k="next"],
     html.phone-portrait #keypad #next-btn {
       font-size: 14px;
       font-weight: 600;
@@ -1287,6 +1325,13 @@
       width: var(--key);
       min-width: var(--key);
       max-width: var(--key);
+    }
+    html.phone-portrait #keypad button[data-k="next"] {
+      width: 78px;
+      min-width: 78px;
+      max-width: 78px;
+      font-size: 13px;
+      letter-spacing: 0.04em;
     }
     html.phone-portrait #mark { display: none !important; }
     html.phone-portrait #status { font-size: 11px; margin: 10px auto 0; text-align: center; }
@@ -1455,7 +1500,7 @@
       border-color: var(--line);
     }
     html.phone-landscape #keypad button[data-k="del"],
-    html.phone-landscape #keypad button[data-k="space"],
+    html.phone-landscape #keypad button[data-k="next"],
     html.phone-landscape #keypad #next-btn {
       font-size: clamp(11px, 2.4cqh, 13px);
       font-weight: 650;
@@ -1503,9 +1548,9 @@
         <button type="button" data-k="7">7</button>
         <button type="button" data-k="8">8</button>
         <button type="button" data-k="9">9</button>
-        <button type="button" data-k="space" aria-label="空格">空格</button>
-        <button type="button" data-k="0" disabled aria-disabled="true">0</button>
         <button type="button" data-k="del" aria-label="删除">删除</button>
+        <button type="button" data-k="0" disabled aria-disabled="true">0</button>
+        <button type="button" data-k="next" aria-label="下一题">下一题</button>
       </div>
     </aside>
   </main>
@@ -4627,17 +4672,21 @@ function floatToWav(float32, sampleRate) {
   }
 
   function clickNext() {
-    const t = nextCardTarget();
-    if (t.kind === "card") {
-      clearOkTimer();
-      card = t.card;
-      showCard();
-      return;
+    clearOkTimer();
+    clearCommitTimer();
+    clearPopTimer();
+    clearShakeTimer();
+    clearFlyers();
+    const order = catalogOrder();
+    if (!order.length) return;
+    let idx = -1;
+    if (card) {
+      for (let i = 0; i < order.length; i++) {
+        if (order[i].id === card.id) { idx = i; break; }
+      }
     }
-    if ((t.kind === "end-drill" || t.kind === "all-done") && mode === "ok") {
-      clearOkTimer();
-      nextCard();
-    }
+    card = order[(idx + 1) % order.length] || order[0];
+    showCard();
   }
 
   function nextCard() {
@@ -4862,6 +4911,9 @@ function floatToWav(float32, sampleRate) {
   }
 
   function eqAvailWidth() {
+    if (document.documentElement.classList.contains("phone-portrait")) {
+      return Math.max(0, (window.innerWidth || 375) - 28);
+    }
     const host = document.getElementById("practice") || el.wrap || el.blank;
     if (!host) return 0;
     const markW = el.mark ? el.mark.offsetWidth : 0;
@@ -4913,9 +4965,7 @@ function floatToWav(float32, sampleRate) {
         alignEqSpecies();
       }
     }
-    if (document.documentElement.classList.contains("phone-portrait") && el.answer) {
-      el.answer.style.fontSize = "";
-    }
+    /* Keep fitted sizes on blank + answer so long ion equations stay one line */
   }
 
   function markActive() {
@@ -4954,8 +5004,7 @@ function floatToWav(float32, sampleRate) {
     const found = CARDS.filter(function (c) { return c.id === id; })[0];
     if (!found) return;
     card = found;
-    catalogExpanded = false;
-    applyCatalogFold();
+    /* Keep dropdown open — only the header chevron closes it */
     showCard();
   }
 
@@ -5362,7 +5411,7 @@ function floatToWav(float32, sampleRate) {
       ev.preventDefault();
       const k = btn.getAttribute("data-k");
       if (k === "del") delDigit();
-      else if (k === "space") skipSlot();
+      else if (k === "next") clickNext();
       else typeDigit(k);
     });
   }
@@ -5378,9 +5427,9 @@ function floatToWav(float32, sampleRate) {
     } else if (key === "Backspace") {
       ev.preventDefault();
       delDigit();
-    } else if (key === " " || key === "Spacebar" || key === "Tab") {
+    } else if (key === "Enter") {
       ev.preventDefault();
-      skipSlot();
+      clickNext();
     } else if (key === "ArrowLeft") {
       ev.preventDefault();
       if (!busy() && cur > 0) { cur -= 1; highlightSlots(); }
@@ -5420,22 +5469,10 @@ function floatToWav(float32, sampleRate) {
   function tryLockLandscape() { /* portrait is upright; do not force landscape */ }
   renderCatalog();
   (function hookCatalogDropdown() {
+    /* Backdrop is visual only; tap-outside must NOT close (only header chevron). */
     const back = document.getElementById("cat-backdrop");
-    if (back && !back._bound) {
-      back._bound = true;
-      back.addEventListener("click", function () {
-        catalogExpanded = false;
-        applyCatalogFold();
-      });
-    }
-    if (!document._catDropEsc) {
-      document._catDropEsc = true;
-      document.addEventListener("keydown", function (ev) {
-        if (ev.key === "Escape" && catalogExpanded) {
-          catalogExpanded = false;
-          applyCatalogFold();
-        }
-      });
+    if (back) {
+      back.style.pointerEvents = "none";
     }
   })();
   renderRedoBar();
