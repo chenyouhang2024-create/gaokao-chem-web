@@ -786,10 +786,10 @@
       --panel: color-mix(in srgb, #f3eee4 86%, #1c1814 6%);
       --surface: color-mix(in srgb, #f3eee4 80%, #ffffff 20%);
       --key-face: color-mix(in srgb, #f3eee4 74%, #1c1814 10%);
-      --r: 11px;
-      --r-sm: 8px;
-      --key: 58px;
-      --key-gap: 7px;
+      --r: 14px;
+      --r-sm: 9px;
+      --key: 64px;
+      --key-gap: 8px;
     }
     @media (prefers-color-scheme: dark) {
       html.phone-landscape {
@@ -809,8 +809,8 @@
       color: var(--ink);
     }
     html.phone-landscape #catalog-shell {
-      width: min(240px, 32cqw);
-      min-width: 156px;
+      width: min(260px, 36cqw);
+      min-width: 148px;
       background: var(--panel);
       border-right-color: var(--line);
     }
@@ -856,19 +856,21 @@
       flex-direction: column;
       align-items: stretch;
       justify-content: space-between;
-      gap: 8px;
-      padding: calc(8px + var(--sat)) calc(14px + var(--sar)) calc(8px + var(--sab)) 10px;
+      gap: 10px;
+      padding: calc(10px + var(--sat)) calc(12px + var(--sar)) calc(10px + var(--sab)) 10px;
       background: var(--bg);
     }
     html.phone-landscape #controls {
+      flex: 0 1 auto;
       justify-content: flex-end;
-      align-items: flex-end;
+      align-items: center;
       align-self: stretch;
       gap: 0;
       width: 100%;
       max-width: 100%;
+      max-height: 56%;
       padding-top: 0;
-      padding-right: 2px;
+      padding-right: 0;
       margin-top: auto;
     }
     html.phone-landscape #fs-btn {
@@ -894,90 +896,110 @@
     }
     html.phone-landscape #practice {
       flex: 1 1 auto;
+      min-height: 38%;
       justify-content: flex-start;
-      align-items: stretch;
+      align-items: center;
       gap: 0;
       overflow: auto;
-      padding-top: 4px;
-      padding-right: 52px; /* room for absolute 全屏 */
+      padding-top: 6px;
+      padding-right: 8px;
+      padding-left: 8px;
+    }
+    html.phone-landscape #stage {
+      align-items: center;
+      text-align: center;
+      width: 100%;
+      max-width: 100%;
+      padding-right: 48px; /* keep clear of absolute 全屏 */
+      box-sizing: border-box;
+      overflow: hidden;
     }
     html.phone-landscape #task {
       font-size: 11px;
       font-weight: 650;
-      margin: 0 0 3px;
+      margin: 0 0 4px;
       letter-spacing: 0.1em;
       color: var(--muted);
-      text-align: left;
+      text-align: center;
     }
     html.phone-landscape #prompt {
-      font-size: clamp(14px, 3.4cqh, 17px);
-      font-weight: 600;
+      font-size: clamp(15px, 3.6cqh, 18px);
+      font-weight: 650;
       letter-spacing: 0.02em;
       line-height: 1.3;
-      margin: 0 0 6px;
-      text-align: left;
+      margin: 0 0 10px;
+      text-align: center;
     }
     html.phone-landscape #eq-wrap {
-      margin: 0;
-      padding: 0.15em 0 0;
-      row-gap: 0.28em;
+      margin: 0 auto;
+      padding: 0.2em 0 0;
+      row-gap: 0.32em;
       column-gap: 0.28em;
       width: max-content;
       max-width: 100%;
+      justify-content: center;
+      justify-items: center;
+      box-sizing: border-box;
     }
     html.phone-landscape #blank,
     html.phone-landscape #answer,
     html.phone-landscape #answer.eqline {
-      font-size: clamp(17px, 5cqh, 22px);
-      flex-wrap: nowrap;
-      column-gap: 0.22em;
-      row-gap: 0;
-      justify-content: flex-start;
-      line-height: 1.2;
+      font-size: clamp(15px, min(4.6cqh, 3.4cqw), 24px);
+      flex-wrap: wrap;
+      column-gap: 0.2em;
+      row-gap: 0.12em;
+      justify-content: center;
+      line-height: 1.25;
+      text-align: center;
+      max-width: 100%;
     }
     html.phone-landscape .eq-blank {
-      border-radius: 4px;
+      border-radius: 5px;
     }
     html.phone-landscape #howto {
       display: block;
       font-size: 10px;
-      line-height: 1.35;
+      line-height: 1.4;
       letter-spacing: 0.01em;
-      margin: 4px 0 0;
-      text-align: left;
-      max-width: 36em;
+      margin: 8px auto 0;
+      text-align: center;
+      max-width: 28em;
     }
     html.phone-landscape #keypad {
-      --key: 58px;
-      --key-gap: 7px;
+      /* Size keys by the shorter phone axis so short landscape stays two stacked zones */
+      --key: clamp(48px, min(12.5cqw, 15cqh), 72px);
+      --key-gap: clamp(6px, min(1.2cqw, 1.6cqh), 10px);
       grid-template-columns: repeat(3, var(--key));
       width: max-content;
+      max-height: 100%;
       gap: var(--key-gap);
-      margin: 0;
+      margin: 0 auto;
       padding: 0;
-      align-self: flex-end;
+      align-self: center;
     }
     html.phone-landscape #keypad button,
     html.phone-landscape #keypad #next-btn {
       width: var(--key);
-      height: 48px;
-      font-size: 22px;
+      height: calc(var(--key) - 8px);
+      max-height: calc((56cqh - 3 * var(--key-gap)) / 4);
+      font-size: clamp(18px, 4.2cqh, 24px);
       font-weight: 600;
-      border-radius: 11px;
+      border-radius: clamp(11px, 2cqw, 15px);
       background: var(--key-face);
       border-color: var(--line);
     }
     html.phone-landscape #keypad button[data-k="del"],
     html.phone-landscape #keypad #next-btn {
-      font-size: 12px;
+      font-size: clamp(11px, 2.4cqh, 13px);
       font-weight: 650;
       letter-spacing: 0.04em;
       padding: 0;
     }
     html.phone-landscape #mark { font-size: 1.3em; }
-    html.phone-landscape #status { font-size: 11px; margin: 4px 0 0; text-align: left; }
-    html.phone-landscape .verdict { font-size: 12px; margin: 0; text-align: left; }
+    html.phone-landscape #status { font-size: 11px; margin: 6px auto 0; text-align: center; }
+    html.phone-landscape .verdict { font-size: 12px; margin: 0; text-align: center; }
     html.phone-landscape #answer.eqline { margin: 0; }
+    html.phone-landscape #eq-wrap > .verdict { justify-self: center; }
   </style>
 </head>
 <body>
