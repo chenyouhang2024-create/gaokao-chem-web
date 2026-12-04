@@ -681,13 +681,32 @@
       padding-bottom: 4px;
       border-bottom: 1px solid var(--line);
     }
-    #catalog h3.topic {
-      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
-      font-size: 11.5px;
+    #catalog h3.topic,
+    #catalog h3.special {
+      font-family: var(--ui);
+      font-size: 12px;
       font-weight: 650;
+      color: var(--ink);
+      margin: 14px 0 4px;
+      letter-spacing: 0;
+    }
+    #catalog h4.unit {
+      font-family: var(--ui);
+      font-size: 11px;
+      font-weight: 600;
       color: var(--muted);
-      margin: 10px 0 4px;
-      letter-spacing: 0.04em;
+      margin: 8px 0 3px;
+      letter-spacing: 0;
+    }
+    #catalog .cat-note {
+      font-family: var(--ui);
+      font-size: 11px;
+      line-height: 1.45;
+      color: var(--muted);
+      margin: 2px 0 10px;
+      padding: 6px 8px;
+      border-left: 2px solid var(--line);
+      background: transparent;
     }
     #catalog .mode-switch {
       display: inline-block;
@@ -844,7 +863,11 @@
     html.phone-landscape #catalog .cat-kicker { font-size: 10px; }
     html.phone-landscape #catalog .cat-title { font-size: 13px; margin: 0 0 8px; white-space: nowrap; letter-spacing: 0; }
     html.phone-landscape #catalog h2.book { font-size: 12px; margin: 12px 0 2px; }
-    html.phone-landscape #catalog h3.topic, html.phone-landscape #catalog h2 { font-size: 11px; margin: 8px 0 3px; }
+    html.phone-landscape #catalog h3.topic,
+    html.phone-landscape #catalog h3.special { font-size: 11px; margin: 10px 0 3px; }
+    html.phone-landscape #catalog h4.unit { font-size: 10px; margin: 6px 0 2px; }
+    html.phone-landscape #catalog .cat-note { font-size: 10px; margin: 2px 0 8px; padding: 4px 6px; }
+    html.phone-landscape #catalog h2 { font-size: 11px; margin: 8px 0 3px; }
     html.phone-landscape #catalog button.eq { padding: 4px 6px; }
     html.phone-landscape #catalog .eq-name { font-size: 10px; }
     html.phone-landscape #catalog .eq-formula { font-size: 13px; }
@@ -1195,20 +1218,20 @@ const GAOKAO_DEF = [
   {"id":"nahco3-naoh","book":"必修第一册","topic":"专题3 第二单元 金属钠及钠的化合物","prompt":"碳酸氢钠与氢氧化钠","answer":"NaHCO3 + NaOH → Na2CO3 + H2O","conds":[],"coeffs":[1,1,1,1]},
   {"id":"hou","book":"必修第一册","topic":"专题3 第二单元 金属钠及钠的化合物","prompt":"侯氏制碱法","answer":"NaCl + NH3 + CO2 + H2O → NaHCO3↓ + NH4Cl","conds":[],"coeffs":[1,1,1,1,1,1]},
   {"id":"nacl-melt","book":"必修第一册","topic":"专题3 第二单元 金属钠及钠的化合物","prompt":"电解熔融氯化钠","answer":"2NaCl(熔融) --通电--> 2Na + Cl2↑","conds":[["通电","电解"]],"coeffs":[2,2,1]},
-  {"id":"ion-baso4","book":"必修第一册","topic":"专题3 离子反应","prompt":"钡离子与硫酸根离子","answer":"Ba2+ + SO42- → BaSO4↓","conds":[],"coeffs":[1,1,1],"ion":1},
-  {"id":"ion-agcl","book":"必修第一册","topic":"专题3 离子反应","prompt":"银离子与氯离子","answer":"Ag+ + Cl- → AgCl↓","conds":[],"coeffs":[1,1,1],"ion":1},
-  {"id":"ion-h2o","book":"必修第一册","topic":"专题3 离子反应","prompt":"强酸与强碱中和","answer":"H+ + OH- → H2O","conds":[],"coeffs":[1,1,1],"ion":1},
-  {"id":"ion-co3","book":"必修第一册","topic":"专题3 离子反应","prompt":"碳酸钠与足量盐酸","answer":"CO32- + 2H+ → CO2↑ + H2O","conds":[],"coeffs":[1,2,1,1],"ion":1},
-  {"id":"ion-hco3","book":"必修第一册","topic":"专题3 离子反应","prompt":"碳酸氢钠与盐酸","answer":"HCO3- + H+ → CO2↑ + H2O","conds":[],"coeffs":[1,1,1,1],"ion":1},
-  {"id":"ion-caco3-h","book":"必修第一册","topic":"专题3 离子反应","prompt":"碳酸钙与盐酸","answer":"CaCO3 + 2H+ → Ca2+ + CO2↑ + H2O","conds":[],"coeffs":[1,2,1,1,1],"ion":1},
-  {"id":"ion-cuoh2","book":"必修第一册","topic":"专题3 离子反应","prompt":"硫酸铜与氢氧化钠溶液","answer":"Cu2+ + 2OH- → Cu(OH)2↓","conds":[],"coeffs":[1,2,1],"ion":1},
-  {"id":"ion-fe-cu","book":"必修第一册","topic":"专题3 离子反应","prompt":"铁与硫酸铜溶液","answer":"Fe + Cu2+ → Fe2+ + Cu","conds":[],"coeffs":[1,1,1,1],"ion":1},
-  {"id":"ion-baoh2-h2so4","book":"必修第一册","topic":"专题3 离子反应","prompt":"氢氧化钡与稀硫酸","answer":"Ba2+ + 2OH- + 2H+ + SO42- → BaSO4↓ + 2H2O","conds":[],"coeffs":[1,2,2,1,1,2],"ion":1},
-  {"id":"ion-caoh2-co2","book":"必修第一册","topic":"专题3 离子反应","prompt":"澄清石灰水通入少量二氧化碳","answer":"Ca2+ + 2OH- + CO2 → CaCO3↓ + H2O","conds":[],"coeffs":[1,2,1,1,1],"ion":1},
-  {"id":"ion-caco3-co2","book":"必修第一册","topic":"专题3 离子反应","prompt":"澄清石灰水通入过量二氧化碳（沉淀溶解）","answer":"CaCO3 + CO2 + H2O → Ca2+ + 2HCO3-","conds":[],"coeffs":[1,1,1,1,2],"ion":1},
-  {"id":"ion-oh-co2-few","book":"必修第一册","topic":"专题3 离子反应","prompt":"氢氧化钠溶液通入少量二氧化碳","answer":"2OH- + CO2 → CO32- + H2O","conds":[],"coeffs":[2,1,1,1],"ion":1},
-  {"id":"ion-oh-co2-xs","book":"必修第一册","topic":"专题3 离子反应","prompt":"氢氧化钠溶液通入过量二氧化碳","answer":"OH- + CO2 → HCO3-","conds":[],"coeffs":[1,1,1],"ion":1},
-  {"id":"ion-fe2o3-h","book":"必修第一册","topic":"专题3 离子反应","prompt":"氧化铁与盐酸","answer":"Fe2O3 + 6H+ → 2Fe3+ + 3H2O","conds":[],"coeffs":[1,6,2,3],"ion":1},
+  {"id":"ion-baso4","book":"必修第一册","topic":"专题3 第二单元 金属钠及钠的化合物","prompt":"钡离子与硫酸根离子","answer":"Ba2+ + SO42- → BaSO4↓","conds":[],"coeffs":[1,1,1],"ion":1},
+  {"id":"ion-agcl","book":"必修第一册","topic":"专题3 第二单元 金属钠及钠的化合物","prompt":"银离子与氯离子","answer":"Ag+ + Cl- → AgCl↓","conds":[],"coeffs":[1,1,1],"ion":1},
+  {"id":"ion-h2o","book":"必修第一册","topic":"专题3 第二单元 金属钠及钠的化合物","prompt":"强酸与强碱中和","answer":"H+ + OH- → H2O","conds":[],"coeffs":[1,1,1],"ion":1},
+  {"id":"ion-co3","book":"必修第一册","topic":"专题3 第二单元 金属钠及钠的化合物","prompt":"碳酸钠与足量盐酸","answer":"CO32- + 2H+ → CO2↑ + H2O","conds":[],"coeffs":[1,2,1,1],"ion":1},
+  {"id":"ion-hco3","book":"必修第一册","topic":"专题3 第二单元 金属钠及钠的化合物","prompt":"碳酸氢钠与盐酸","answer":"HCO3- + H+ → CO2↑ + H2O","conds":[],"coeffs":[1,1,1,1],"ion":1},
+  {"id":"ion-caco3-h","book":"必修第一册","topic":"专题3 第二单元 金属钠及钠的化合物","prompt":"碳酸钙与盐酸","answer":"CaCO3 + 2H+ → Ca2+ + CO2↑ + H2O","conds":[],"coeffs":[1,2,1,1,1],"ion":1},
+  {"id":"ion-cuoh2","book":"必修第一册","topic":"专题3 第二单元 金属钠及钠的化合物","prompt":"硫酸铜与氢氧化钠溶液","answer":"Cu2+ + 2OH- → Cu(OH)2↓","conds":[],"coeffs":[1,2,1],"ion":1},
+  {"id":"ion-fe-cu","book":"必修第一册","topic":"专题3 第二单元 金属钠及钠的化合物","prompt":"铁与硫酸铜溶液","answer":"Fe + Cu2+ → Fe2+ + Cu","conds":[],"coeffs":[1,1,1,1],"ion":1},
+  {"id":"ion-baoh2-h2so4","book":"必修第一册","topic":"专题3 第二单元 金属钠及钠的化合物","prompt":"氢氧化钡与稀硫酸","answer":"Ba2+ + 2OH- + 2H+ + SO42- → BaSO4↓ + 2H2O","conds":[],"coeffs":[1,2,2,1,1,2],"ion":1},
+  {"id":"ion-caoh2-co2","book":"必修第一册","topic":"专题3 第二单元 金属钠及钠的化合物","prompt":"澄清石灰水通入少量二氧化碳","answer":"Ca2+ + 2OH- + CO2 → CaCO3↓ + H2O","conds":[],"coeffs":[1,2,1,1,1],"ion":1},
+  {"id":"ion-caco3-co2","book":"必修第一册","topic":"专题3 第二单元 金属钠及钠的化合物","prompt":"澄清石灰水通入过量二氧化碳（沉淀溶解）","answer":"CaCO3 + CO2 + H2O → Ca2+ + 2HCO3-","conds":[],"coeffs":[1,1,1,1,2],"ion":1},
+  {"id":"ion-oh-co2-few","book":"必修第一册","topic":"专题3 第二单元 金属钠及钠的化合物","prompt":"氢氧化钠溶液通入少量二氧化碳","answer":"2OH- + CO2 → CO32- + H2O","conds":[],"coeffs":[2,1,1,1],"ion":1},
+  {"id":"ion-oh-co2-xs","book":"必修第一册","topic":"专题3 第二单元 金属钠及钠的化合物","prompt":"氢氧化钠溶液通入过量二氧化碳","answer":"OH- + CO2 → HCO3-","conds":[],"coeffs":[1,1,1],"ion":1},
+  {"id":"ion-fe2o3-h","book":"必修第一册","topic":"专题3 第二单元 金属钠及钠的化合物","prompt":"氧化铁与盐酸","answer":"Fe2O3 + 6H+ → 2Fe3+ + 3H2O","conds":[],"coeffs":[1,6,2,3],"ion":1},
   {"id":"mgcl2-melt","book":"必修第一册","topic":"专题3 第三单元 海洋化学资源的综合应用","prompt":"电解熔融氯化镁","answer":"MgCl2(熔融) --通电--> Mg + Cl2↑","conds":[["通电","电解"]],"coeffs":[1,1,1]},
   {"id":"ion-cl2-br","book":"必修第一册","topic":"专题3 第三单元 海洋化学资源的综合应用","prompt":"海水提溴：氯气氧化溴离子","answer":"Cl2 + 2Br- → 2Cl- + Br2","conds":[],"coeffs":[1,2,2,1],"ion":1},
   {"id":"br2-so2","book":"必修第一册","topic":"专题3 第三单元 海洋化学资源的综合应用","prompt":"海水提溴：二氧化硫吸收溴","answer":"Br2 + SO2 + 2H2O → H2SO4 + 2HBr","conds":[],"coeffs":[1,1,2,1,2]},
@@ -1404,16 +1427,298 @@ function buildGaokaoCards() {
 
 const GAOKAO_CARDS = buildGaokaoCards();
 
+/* Official 苏教版 2019 catalog skeleton: special → unit. Empty whole specials get a short note. */
+const GAOKAO_TOC = [
+  {
+    book: "必修第一册",
+    specials: [
+      {
+        name: "专题1 物质的分类及计量",
+        units: [
+          { name: "第一单元 物质及其反应的分类" },
+          { name: "第二单元 物质的化学计量" },
+          { name: "第三单元 物质的分散系" }
+        ]
+      },
+      {
+        name: "专题2 研究物质的基本方法",
+        note: "本专题以实验方法与结构为主，暂无系数填空"
+      },
+      {
+        name: "专题3 从海水中获得的化学物质",
+        units: [
+          { name: "第一单元 氯气及氯的化合物" },
+          { name: "第二单元 金属钠及钠的化合物" },
+          { name: "第三单元 海洋化学资源的综合应用" }
+        ]
+      },
+      {
+        name: "专题4 硫与环境保护",
+        units: [
+          { name: "第一单元 含硫化合物的性质" },
+          { name: "第二单元 硫及其化合物的相互转化" },
+          { name: "第三单元 防治二氧化硫对环境的污染" }
+        ]
+      },
+      {
+        name: "专题5 微观结构与物质的多样性",
+        units: [
+          { name: "第一单元 元素周期律和元素周期表" },
+          { name: "第二单元 微粒之间的相互作用" },
+          { name: "第三单元 从微观结构看物质的多样性" }
+        ]
+      }
+    ]
+  },
+  {
+    book: "必修第二册",
+    specials: [
+      {
+        name: "专题6 化学反应与能量变化",
+        units: [
+          { name: "第一单元 化学反应速率与反应限度" },
+          { name: "第二单元 化学反应中的热" },
+          { name: "第三单元 化学能与电能的转化" }
+        ]
+      },
+      {
+        name: "专题7 氮与社会可持续发展",
+        units: [
+          { name: "第一单元 氮的固定" },
+          { name: "第二单元 重要的含氮化工原料" },
+          { name: "第三单元 含氮化合物的合理使用" }
+        ]
+      },
+      {
+        name: "专题8 有机化合物的获得与应用",
+        units: [
+          { name: "第一单元 化石燃料与有机化合物" },
+          { name: "第二单元 食品中的有机化合物" },
+          { name: "第三单元 人工合成有机化合物" }
+        ]
+      },
+      {
+        name: "专题9 金属与人类文明",
+        units: [
+          { name: "第一单元 金属的冶炼方法" },
+          { name: "第二单元 探究铁及其化合物的转化" },
+          { name: "第三单元 金属材料的性能及应用" }
+        ]
+      }
+    ]
+  },
+  {
+    book: "选择性必修1 化学反应原理",
+    specials: [
+      {
+        name: "专题1 化学反应与能量",
+        units: [
+          { name: "第一单元 化学反应的热效应" },
+          { name: "第二单元 化学能与电能的转化" },
+          { name: "第三单元 金属的腐蚀与防护" }
+        ]
+      },
+      {
+        name: "专题2 化学反应速率与化学平衡",
+        units: [
+          { name: "第一单元 化学反应速率" },
+          { name: "第二单元 化学反应的方向与限度" },
+          { name: "第三单元 化学平衡的移动" }
+        ]
+      },
+      {
+        name: "专题3 水溶液中的离子反应",
+        units: [
+          { name: "第一单元 弱电解质的电离平衡" },
+          { name: "第二单元 溶液的酸碱性" },
+          { name: "第三单元 盐类的水解" },
+          { name: "第四单元 沉淀溶解平衡" }
+        ]
+      }
+    ]
+  },
+  {
+    book: "选择性必修2 物质结构与性质",
+    specials: [
+      { name: "专题1 揭示物质结构的奥秘", note: "本专题以结构研究方法为主，暂无系数填空" },
+      { name: "专题2 原子结构与元素性质", note: "本专题以原子结构与周期律为主，暂无系数填空" },
+      { name: "专题3 微粒间作用力与物质性质", note: "本专题以晶体与作用力为主，暂无系数填空" },
+      {
+        name: "专题4 分子空间结构与物质性质",
+        units: [
+          { name: "第一单元 分子的空间结构" },
+          { name: "第二单元 配合物的形成和应用" }
+        ]
+      }
+    ]
+  },
+  {
+    book: "选择性必修3 有机化学基础",
+    specials: [
+      { name: "专题1 有机化学的发展及研究思路", note: "本专题以研究思路为主，暂无系数填空" },
+      { name: "专题2 有机物的结构与分类", note: "本专题以结构与命名为主，暂无系数填空" },
+      {
+        name: "专题3 石油化工的基础物质——烃",
+        units: [
+          { name: "第一单元 脂肪烃的性质及应用" },
+          { name: "第二单元 芳香烃" }
+        ]
+      },
+      {
+        name: "专题4 生活中常用的有机物——烃的含氧衍生物",
+        units: [
+          { name: "第一单元 醇和酚" },
+          { name: "第二单元 醛、羧酸" }
+        ]
+      },
+      {
+        name: "专题5 药物合成的重要原料——卤代烃、胺、酰胺",
+        units: [
+          { name: "第一单元 卤代烃" },
+          { name: "第二单元 胺和酰胺" },
+          { name: "第三单元 有机合成设计" }
+        ]
+      },
+      { name: "专题6 生命活动的物质基础——糖类、油脂、蛋白质", note: "本专题以生物大分子为主，暂无系数填空" }
+    ]
+  }
+];
+
+/* Map legacy flat topic strings / ids → { special, unit }. 离子反应 = 3.2.3 under 钠单元. */
+const GAOKAO_TOPIC_ALIAS = {
+  "专题1 第三单元 物质的分散系": ["专题1 物质的分类及计量", "第三单元 物质的分散系"],
+  "专题3 第一单元 氯气及氯的化合物": ["专题3 从海水中获得的化学物质", "第一单元 氯气及氯的化合物"],
+  "专题3 第二单元 金属钠及钠的化合物": ["专题3 从海水中获得的化学物质", "第二单元 金属钠及钠的化合物"],
+  "专题3 离子反应": ["专题3 从海水中获得的化学物质", "第二单元 金属钠及钠的化合物"],
+  "专题3 第三单元 海洋化学资源的综合应用": ["专题3 从海水中获得的化学物质", "第三单元 海洋化学资源的综合应用"],
+  "专题4 硫与环境保护": null,
+  "专题5 第一单元 元素周期律和元素周期表": ["专题5 微观结构与物质的多样性", "第一单元 元素周期律和元素周期表"],
+  "专题5 第三单元 从微观结构看物质的多样性": ["专题5 微观结构与物质的多样性", "第三单元 从微观结构看物质的多样性"],
+  "专题6 化学反应与能量变化": null,
+  "专题7 氮与社会可持续发展": null,
+  "专题8 第一单元 化石燃料与有机化合物": ["专题8 有机化合物的获得与应用", "第一单元 化石燃料与有机化合物"],
+  "专题8 第二单元 食品中的有机化合物": ["专题8 有机化合物的获得与应用", "第二单元 食品中的有机化合物"],
+  "专题8 第三单元 人工合成有机化合物": ["专题8 有机化合物的获得与应用", "第三单元 人工合成有机化合物"],
+  "专题9 第一单元 金属的冶炼方法": ["专题9 金属与人类文明", "第一单元 金属的冶炼方法"],
+  "专题9 第二单元 探究铁及其化合物的转化": ["专题9 金属与人类文明", "第二单元 探究铁及其化合物的转化"],
+  "专题9 第三单元 金属材料的性能及应用": ["专题9 金属与人类文明", "第三单元 金属材料的性能及应用"],
+  "专题1 第二单元 化学能与电能的转化": ["专题1 化学反应与能量", "第二单元 化学能与电能的转化"],
+  "专题1 第三单元 金属的腐蚀与防护": ["专题1 化学反应与能量", "第三单元 金属的腐蚀与防护"],
+  "专题2 化学反应速率与化学平衡": ["专题2 化学反应速率与化学平衡", "第三单元 化学平衡的移动"],
+  "专题3 第一单元 弱电解质的电离平衡": ["专题3 水溶液中的离子反应", "第一单元 弱电解质的电离平衡"],
+  "专题3 第三单元 盐类的水解": ["专题3 水溶液中的离子反应", "第三单元 盐类的水解"],
+  "专题3 第四单元 沉淀溶解平衡": ["专题3 水溶液中的离子反应", "第四单元 沉淀溶解平衡"],
+  "专题4 第二单元 配合物的形成和应用": ["专题4 分子空间结构与物质性质", "第二单元 配合物的形成和应用"],
+  "专题3 第一单元 脂肪烃的性质及应用": ["专题3 石油化工的基础物质——烃", "第一单元 脂肪烃的性质及应用"],
+  "专题3 第二单元 芳香烃": ["专题3 石油化工的基础物质——烃", "第二单元 芳香烃"],
+  "专题4 第一单元 醇和酚": ["专题4 生活中常用的有机物——烃的含氧衍生物", "第一单元 醇和酚"],
+  "专题4 第二单元 醛、羧酸": ["专题4 生活中常用的有机物——烃的含氧衍生物", "第二单元 醛、羧酸"],
+  "专题5 第一单元 卤代烃": ["专题5 药物合成的重要原料——卤代烃、胺、酰胺", "第一单元 卤代烃"]
+};
+
+const GAOKAO_ID_UNIT = {
+  /* 必修一 专题4 */
+  "fe-s": ["专题4 硫与环境保护", "第一单元 含硫化合物的性质"],
+  "cu-s": ["专题4 硫与环境保护", "第一单元 含硫化合物的性质"],
+  "s-o2": ["专题4 硫与环境保护", "第一单元 含硫化合物的性质"],
+  "so2-water": ["专题4 硫与环境保护", "第一单元 含硫化合物的性质"],
+  "so3-water": ["专题4 硫与环境保护", "第一单元 含硫化合物的性质"],
+  "cu-h2so4": ["专题4 硫与环境保护", "第一单元 含硫化合物的性质"],
+  "c-h2so4": ["专题4 硫与环境保护", "第一单元 含硫化合物的性质"],
+  "so2-ox": ["专题4 硫与环境保护", "第二单元 硫及其化合物的相互转化"],
+  "so2-h2s": ["专题4 硫与环境保护", "第二单元 硫及其化合物的相互转化"],
+  "so2-cl2": ["专题4 硫与环境保护", "第二单元 硫及其化合物的相互转化"],
+  "so2-naoh": ["专题4 硫与环境保护", "第二单元 硫及其化合物的相互转化"],
+  "so2-naoh-xs": ["专题4 硫与环境保护", "第二单元 硫及其化合物的相互转化"],
+  "fes2": ["专题4 硫与环境保护", "第三单元 防治二氧化硫对环境的污染"],
+  /* 必修二 专题6 */
+  "baoh2-nh4cl": ["专题6 化学反应与能量变化", "第二单元 化学反应中的热"],
+  "anode-zn": ["专题6 化学反应与能量变化", "第三单元 化学能与电能的转化"],
+  "cathode-h": ["专题6 化学反应与能量变化", "第三单元 化学能与电能的转化"],
+  /* 必修二 专题7 */
+  "n2-o2": ["专题7 氮与社会可持续发展", "第一单元 氮的固定"],
+  "mg-n2": ["专题7 氮与社会可持续发展", "第一单元 氮的固定"],
+  "haber": ["专题7 氮与社会可持续发展", "第一单元 氮的固定"],
+  "no-o2": ["专题7 氮与社会可持续发展", "第二单元 重要的含氮化工原料"],
+  "no2-water": ["专题7 氮与社会可持续发展", "第二单元 重要的含氮化工原料"],
+  "nh3-hcl": ["专题7 氮与社会可持续发展", "第二单元 重要的含氮化工原料"],
+  "nh3-ox": ["专题7 氮与社会可持续发展", "第二单元 重要的含氮化工原料"],
+  "nh4cl-heat": ["专题7 氮与社会可持续发展", "第二单元 重要的含氮化工原料"],
+  "nh4hco3-heat": ["专题7 氮与社会可持续发展", "第二单元 重要的含氮化工原料"],
+  "nh3-lab": ["专题7 氮与社会可持续发展", "第二单元 重要的含氮化工原料"],
+  "ion-nh4": ["专题7 氮与社会可持续发展", "第二单元 重要的含氮化工原料"],
+  "hno3-decomp": ["专题7 氮与社会可持续发展", "第三单元 含氮化合物的合理使用"],
+  "cu-hno3c": ["专题7 氮与社会可持续发展", "第三单元 含氮化合物的合理使用"],
+  "cu-hno3d": ["专题7 氮与社会可持续发展", "第三单元 含氮化合物的合理使用"],
+  "ion-cu-hno3d": ["专题7 氮与社会可持续发展", "第三单元 含氮化合物的合理使用"],
+  "c-hno3": ["专题7 氮与社会可持续发展", "第三单元 含氮化合物的合理使用"]
+};
+
+function resolveGaokaoPlace(card) {
+  if (GAOKAO_ID_UNIT[card.id]) return GAOKAO_ID_UNIT[card.id];
+  const alias = GAOKAO_TOPIC_ALIAS[card.topic];
+  if (alias) return alias;
+  /* Fallback: try "专题N 第M单元 …" already hierarchical */
+  const m = String(card.topic || "").match(/^(专题\d+[^\s]*)\s+(第.+)$/);
+  if (m) {
+    /* Keep specialty name incomplete — use as unit under raw special token */
+    return [m[1], m[2]];
+  }
+  return [card.topic || "未分类", ""];
+}
+
 function gaokaoGroups() {
-  const out = [];
-  let last = null;
+  const bucket = {};
+  function key(book, special, unit) {
+    return book + "\0" + special + "\0" + (unit || "");
+  }
   for (let i = 0; i < GAOKAO_CARDS.length; i++) {
     const c = GAOKAO_CARDS[i];
-    if (!last || last.book !== c.book || last.title !== c.topic) {
-      last = { book: c.book, title: c.topic, ids: [] };
-      out.push(last);
+    const place = resolveGaokaoPlace(c);
+    const special = place[0];
+    const unit = place[1] || "";
+    const k = key(c.book, special, unit);
+    if (!bucket[k]) bucket[k] = { book: c.book, special: special, unit: unit, title: unit || special, ids: [] };
+    bucket[k].ids.push(c.id);
+  }
+  const out = [];
+  for (let b = 0; b < GAOKAO_TOC.length; b++) {
+    const book = GAOKAO_TOC[b];
+    for (let s = 0; s < book.specials.length; s++) {
+      const sp = book.specials[s];
+      if (sp.note && !sp.units) {
+        out.push({ book: book.book, special: sp.name, unit: "", title: sp.name, ids: [], note: sp.note });
+        continue;
+      }
+      const units = sp.units || [];
+      let any = false;
+      const unitRows = [];
+      for (let u = 0; u < units.length; u++) {
+        const un = units[u].name;
+        const k = key(book.book, sp.name, un);
+        const hit = bucket[k];
+        if (hit && hit.ids.length) {
+          any = true;
+          unitRows.push({ book: book.book, special: sp.name, unit: un, title: un, ids: hit.ids.slice() });
+        }
+      }
+      if (!any && sp.note) {
+        out.push({ book: book.book, special: sp.name, unit: "", title: sp.name, ids: [], note: sp.note });
+      } else {
+        for (let i = 0; i < unitRows.length; i++) out.push(unitRows[i]);
+      }
     }
-    last.ids.push(c.id);
+  }
+  /* Append any unmatched cards so nothing disappears */
+  const seen = {};
+  for (let i = 0; i < out.length; i++) {
+    for (let j = 0; j < out[i].ids.length; j++) seen[out[i].ids[j]] = true;
+  }
+  for (let i = 0; i < GAOKAO_CARDS.length; i++) {
+    const c = GAOKAO_CARDS[i];
+    if (seen[c.id]) continue;
+    const place = resolveGaokaoPlace(c);
+    out.push({ book: c.book, special: place[0], unit: place[1] || "", title: place[1] || place[0], ids: [c.id] });
   }
   return out;
 }
@@ -3732,10 +4037,11 @@ function floatToWav(float32, sampleRate) {
       units.unshift({ id: "all", title: "全书", ids: all });
       return units;
     }
-    // Gaokao: book-level units (必修课程按册) plus topic units so finishing a 专题 also unlocks redo.
+    // Gaokao: book-level + special-level (专题) redo unlocks.
     const order = [];
     const map = {};
-    const topics = [];
+    const specials = [];
+    const specialMap = {};
     for (let g = 0; g < CATALOG_GROUPS.length; g++) {
       const group = CATALOG_GROUPS[g];
       const book = group.book;
@@ -3744,19 +4050,22 @@ function floatToWav(float32, sampleRate) {
         map[book] = { id: "book:" + book, title: book, ids: [] };
         order.push(map[book]);
       }
-      for (let i = 0; i < group.ids.length; i++) {
+      for (let i = 0; i < (group.ids || []).length; i++) {
         const id = group.ids[i];
         if (map[book].ids.indexOf(id) < 0) map[book].ids.push(id);
       }
-      if (group.ids && group.ids.length) {
-        topics.push({
-          id: "topic:" + book + "|" + group.title,
-          title: book + " · " + group.title,
-          ids: group.ids.slice()
-        });
+      if (group.special && group.ids && group.ids.length) {
+        const sid = "topic:" + book + "|" + group.special;
+        if (!specialMap[sid]) {
+          specialMap[sid] = { id: sid, title: book + " · " + group.special, ids: [] };
+          specials.push(specialMap[sid]);
+        }
+        for (let i = 0; i < group.ids.length; i++) {
+          if (specialMap[sid].ids.indexOf(group.ids[i]) < 0) specialMap[sid].ids.push(group.ids[i]);
+        }
       }
     }
-    return order.concat(topics);
+    return order.concat(specials);
   }
 
   function unitComplete(unit) {
@@ -4028,6 +4337,7 @@ function floatToWav(float32, sampleRate) {
     sw.textContent = APP_MODE === "junior" ? "切换到高考版" : "切换到初中版";
     box.appendChild(sw);
     let lastBook = "";
+    let lastSpecial = "";
     const byId = {};
     for (let i = 0; i < CARDS.length; i++) byId[CARDS[i].id] = CARDS[i];
     for (let g = 0; g < CATALOG_GROUPS.length; g++) {
@@ -4038,11 +4348,37 @@ function floatToWav(float32, sampleRate) {
         hb.textContent = group.book;
         box.appendChild(hb);
         lastBook = group.book;
+        lastSpecial = "";
       }
-      const h = document.createElement(group.book ? "h3" : "h2");
-      if (group.book) h.className = "topic";
-      h.textContent = group.title;
-      box.appendChild(h);
+      if (APP_MODE !== "junior" && group.special && group.special !== lastSpecial) {
+        const hs = document.createElement("h3");
+        hs.className = "special";
+        hs.textContent = group.special;
+        box.appendChild(hs);
+        lastSpecial = group.special;
+      }
+      if (group.note && (!group.ids || !group.ids.length)) {
+        const note = document.createElement("p");
+        note.className = "cat-note";
+        note.textContent = group.note;
+        box.appendChild(note);
+        continue;
+      }
+      if (APP_MODE === "junior") {
+        const h = document.createElement("h2");
+        h.textContent = group.title;
+        box.appendChild(h);
+      } else if (group.unit) {
+        const hu = document.createElement("h4");
+        hu.className = "unit";
+        hu.textContent = group.unit;
+        box.appendChild(hu);
+      } else if (!group.special) {
+        const h = document.createElement("h3");
+        h.className = "topic";
+        h.textContent = group.title;
+        box.appendChild(h);
+      }
       for (let i = 0; i < group.ids.length; i++) {
         const item = byId[group.ids[i]];
         if (!item) continue;
