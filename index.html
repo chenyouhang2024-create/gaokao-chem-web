@@ -43,33 +43,49 @@
       overflow: hidden;
       padding: 0;
     }
-    #catalog {
+    #catalog-shell {
       flex: 4 1 0%;
       width: 100%;
       min-height: 0;
-      overflow-y: scroll;
-      overflow-x: auto;
-      scrollbar-gutter: stable;
-      scrollbar-width: auto;
-      scrollbar-color: color-mix(in srgb, var(--ink) 42%, var(--bg)) color-mix(in srgb, var(--ink) 8%, var(--bg));
-      padding: calc(14px + env(safe-area-inset-top)) 20px 12px;
+      display: flex;
+      flex-direction: row;
+      align-items: stretch;
       border-bottom: 1px solid var(--line);
-      text-align: left;
       background: color-mix(in srgb, var(--bg) 88%, var(--ink) 4%);
     }
+    #catalog {
+      flex: 1 1 auto;
+      width: auto;
+      min-width: 0;
+      min-height: 0;
+      overflow-y: auto;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding: calc(14px + env(safe-area-inset-top)) 20px 12px;
+      text-align: left;
+      background: transparent;
+    }
     #catalog::-webkit-scrollbar {
+      width: 0;
+      height: 0;
+      display: none;
+    }
+    #catalog-rail {
+      flex: 0 0 14px;
       width: 14px;
-    }
-    #catalog::-webkit-scrollbar-track {
+      position: relative;
       background: color-mix(in srgb, var(--ink) 8%, var(--bg));
+      cursor: pointer;
+      touch-action: none;
     }
-    #catalog::-webkit-scrollbar-thumb {
+    #catalog-thumb {
+      position: absolute;
+      top: 0;
+      left: 2px;
+      right: 2px;
+      min-height: 28px;
+      border-radius: 6px;
       background: color-mix(in srgb, var(--ink) 42%, var(--bg));
-      border-radius: 7px;
-      border: 3px solid color-mix(in srgb, var(--ink) 8%, var(--bg));
-    }
-    #catalog::-webkit-scrollbar-thumb:hover {
-      background: color-mix(in srgb, var(--ink) 55%, var(--bg));
     }
     #catalog .cat-kicker {
       font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
@@ -231,7 +247,7 @@
     }
     body.wechat #wechat-tip { display: block; }
     body.wechat { padding-top: 4.6em; }
-    body.wechat #catalog { height: auto; min-height: 0; }
+    body.wechat #catalog-shell { height: auto; min-height: 0; }
     @media (max-width: 720px) {
       body.wechat { padding-top: 5.2em; }
     }
@@ -239,7 +255,10 @@
 </head>
 <body>
   <p id="wechat-tip" hidden>微信里通常不能用麦克风。请点右上角「…」，选择「在浏览器中打开」，或把链接复制到 Chrome、Safari 或 Edge。</p>
-  <aside id="catalog" aria-label="初中可练习的方程式"></aside>
+  <div id="catalog-shell">
+    <aside id="catalog" aria-label="初中可练习的方程式"></aside>
+    <div id="catalog-rail" aria-hidden="true"><div id="catalog-thumb"></div></div>
+  </div>
   <main>
     <p id="task"></p>
     <p id="prompt"></p>
@@ -2358,6 +2377,7 @@ function floatToWav(float32, sampleRate) {
     if (r.top < cat.top || r.bottom > cat.bottom) {
       act.scrollIntoView({ block: "nearest" });
     }
+    requestAnimationFrame(syncCatalogBar);
   }
 
   function selectCard(id) {
@@ -2826,10 +2846,73 @@ function floatToWav(float32, sampleRate) {
     };
   }
 
+
+  function syncCatalogBar() {
+    const box = el.catalog;
+    const rail = document.getElementById("catalog-rail");
+    const thumb = document.getElementById("catalog-thumb");
+    if (!box || !rail || !thumb) return;
+    const sh = box.scrollHeight;
+    const ch = box.clientHeight;
+    const rh = rail.clientHeight;
+    if (rh <= 0) return;
+    if (sh <= ch + 1) {
+      thumb.style.height = rh + "px";
+      thumb.style.transform = "translateY(0)";
+      thumb.dataset.max = "0";
+      thumb.dataset.th = String(rh);
+      return;
+    }
+    const th = Math.max(28, Math.round(rh * ch / sh));
+    const max = Math.max(0, rh - th);
+    const top = max * box.scrollTop / (sh - ch);
+    thumb.style.height = th + "px";
+    thumb.style.transform = "translateY(" + top + "px)";
+    thumb.dataset.max = String(max);
+    thumb.dataset.th = String(th);
+  }
+
+  function bindCatalogBar() {
+    const box = el.catalog;
+    const rail = document.getElementById("catalog-rail");
+    const thumb = document.getElementById("catalog-thumb");
+    if (!box || !rail || !thumb || rail.dataset.bound === "1") return;
+    rail.dataset.bound = "1";
+    box.addEventListener("scroll", syncCatalogBar, { passive: true });
+    window.addEventListener("resize", syncCatalogBar);
+    let drag = null;
+    function scrollFromY(clientY) {
+      const th = parseFloat(thumb.dataset.th || thumb.offsetHeight) || 28;
+      const rect = rail.getBoundingClientRect();
+      const max = Math.max(0, rail.clientHeight - th);
+      let y = clientY - rect.top - th / 2;
+      y = Math.max(0, Math.min(max, y));
+      const range = box.scrollHeight - box.clientHeight;
+      if (max > 0) box.scrollTop = range * y / max;
+    }
+    rail.addEventListener("pointerdown", function (ev) {
+      ev.preventDefault();
+      scrollFromY(ev.clientY);
+      rail.setPointerCapture(ev.pointerId);
+      drag = ev.pointerId;
+    });
+    rail.addEventListener("pointermove", function (ev) {
+      if (drag !== ev.pointerId) return;
+      scrollFromY(ev.clientY);
+    });
+    function endDrag(ev) {
+      if (drag === ev.pointerId) drag = null;
+    }
+    rail.addEventListener("pointerup", endDrag);
+    rail.addEventListener("pointercancel", endDrag);
+    requestAnimationFrame(syncCatalogBar);
+  }
+
   recs = loadRecs();
   booted = true;
   showWeChatTip();
   renderCatalog();
+  bindCatalogBar();
   card = nextUnpassed("") || catalogOrder()[0] || CARDS[0];
   showCard();
   prepareAsr();
