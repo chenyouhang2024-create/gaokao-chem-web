@@ -978,8 +978,37 @@
       background: var(--panel);
       border: 1px solid color-mix(in srgb, var(--line) 80%, transparent);
       border-top: 0;
-      box-shadow: 0 10px 28px rgba(40, 32, 20, 0.16);
+      border-left: 0;
+      border-right: 0;
+      /* Downward shadow only — no sideways spill past the header edges */
+      box-shadow: 0 8px 12px -6px rgba(40, 32, 20, 0.22);
       z-index: 31;
+    }
+    html.phone-portrait #catalog-shell.expanded .cat-list button.eq,
+    html.phone-portrait #catalog-shell.expanded .cat-list .eq-head,
+    html.phone-portrait #catalog-shell.expanded .cat-list .eq-name,
+    html.phone-portrait #catalog-shell.expanded .cat-list .eq-formula,
+    html.phone-portrait #catalog-shell.expanded .cat-list h2,
+    html.phone-portrait #catalog-shell.expanded .cat-list h3,
+    html.phone-portrait #catalog-shell.expanded .cat-list h4,
+    html.phone-portrait #catalog-shell.expanded .cat-list .cat-note {
+      max-width: 100%;
+      min-width: 0;
+      box-sizing: border-box;
+      overflow-x: hidden;
+    }
+    html.phone-portrait #catalog-shell.expanded .cat-list button.eq {
+      overflow: hidden;
+    }
+    html.phone-portrait #catalog-shell.expanded .cat-list .eq-name {
+      white-space: normal;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+    html.phone-portrait #catalog-shell.expanded .cat-list .eq-formula {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
     html.phone-portrait #catalog-shell.expanded .cat-list::-webkit-scrollbar { width: 0; height: 0; display: none; }
     html.phone-portrait #cat-backdrop {
@@ -4665,6 +4694,9 @@ function floatToWav(float32, sampleRate) {
     if (head) {
       head.setAttribute("aria-expanded", open ? "true" : "false");
       head.setAttribute("aria-haspopup", "listbox");
+    }
+    if (open && typeof fitCatalogFormulas === "function") {
+      requestAnimationFrame(function () { fitCatalogFormulas(); });
     }
   }
 
