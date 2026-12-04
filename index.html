@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="color-scheme" content="light dark" />
-  <title>初中化学方程式语音默写</title>
+  <title>高考化学方程式配平系数</title>
   <style>
     :root {
       --bg: #f3eee4;
@@ -158,7 +158,7 @@
       font-weight: 600;
       min-height: 0;
       max-width: 100%;
-      margin: 0 0 28px;
+      margin: 0 0 14px;
     }
     #mic {
       width: 88px;
@@ -228,6 +228,89 @@
       max-width: 100%;
       min-width: 0;
     }
+    .eqline {
+      font-family: "Iowan Old Style", "Times New Roman", "Songti SC", serif;
+      width: 100%;
+      max-width: 100%;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: flex-end;
+      column-gap: 0.28em;
+      row-gap: 0.35em;
+      line-height: 1.2;
+    }
+    #blank {
+      font-size: clamp(17px, 3.2vw, 28px);
+      margin: 0 0 10px;
+    }
+    #blank:empty, #howto:empty { display: none; }
+    #howto {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+      font-size: 12px;
+      color: var(--muted);
+      margin: 0 0 22px;
+      max-width: 100%;
+      letter-spacing: 0.02em;
+    }
+    .eq-term, .eq-op, .eq-arrow { white-space: nowrap; display: inline-flex; align-items: baseline; }
+    .eq-arrow {
+      flex-direction: column;
+      align-items: center;
+      line-height: 1;
+      padding: 0 0.15em;
+    }
+    .eq-cond {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+      font-size: 0.5em;
+      color: var(--muted);
+      margin-bottom: 0.1em;
+      white-space: nowrap;
+    }
+    .eq-line { font-size: 1em; }
+    .eq-blank {
+      display: inline-block;
+      width: 1.05em;
+      height: 1.05em;
+      border: 1.5px solid currentColor;
+      border-radius: 4px;
+      margin-right: 0.12em;
+      vertical-align: -0.12em;
+      opacity: 0.75;
+    }
+    .eq-coef { margin-right: 0.04em; color: var(--ok); font-weight: 650; }
+    #answer.eqline { margin-top: 10px; }
+    #catalog .eq-formula .eq-blank { width: 0.9em; height: 0.9em; border-width: 1px; border-radius: 2px; }
+    #catalog .eq-formula .eq-coef { color: inherit; font-weight: inherit; }
+    #catalog .eq-formula .eq-term, #catalog .eq-formula .eq-op, #catalog .eq-formula .eq-arrow { display: inline-flex; }
+    #catalog .eq-formula .eq-arrow { vertical-align: bottom; }
+    #catalog h2.book {
+      font-size: 13px;
+      color: var(--ink);
+      letter-spacing: 0.12em;
+      margin: 20px 0 2px;
+      padding-bottom: 4px;
+      border-bottom: 1px solid var(--line);
+    }
+    #catalog h3.topic {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+      font-size: 11.5px;
+      font-weight: 650;
+      color: var(--muted);
+      margin: 10px 0 4px;
+      letter-spacing: 0.04em;
+    }
+    #catalog .mode-switch {
+      display: inline-block;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+      font-size: 12px;
+      color: var(--ink);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 3px 10px;
+      margin: 0 0 6px;
+      text-decoration: none;
+    }
     #task:empty, #status:empty, .verdict:empty, #heard:empty, #answer:empty { display: none; }
   
     @media (max-width: 720px) {
@@ -246,9 +329,11 @@
         letter-spacing: 0.14em;
       }
       #prompt {
-        font-size: clamp(18px, 5.2vw, 24px);
-        margin: 0 0 22px;
+        font-size: clamp(16px, 4.6vw, 22px);
+        margin: 0 0 12px;
       }
+      #blank { font-size: clamp(15px, 4.4vw, 22px); }
+      #howto { font-size: 11px; margin: 0 0 18px; }
       #mic { width: 88px; height: 88px; }
       #mic svg { width: 34px; height: 34px; }
       #status, #heard, #answer {
@@ -267,6 +352,8 @@
   <main>
     <p id="task"></p>
     <p id="prompt"></p>
+    <p id="blank" class="eqline" aria-live="polite"></p>
+    <p id="howto">按顺序说出每个空的数字，如「二、一、二」；系数是 1 也要说。也可以读整条方程式。</p>
     <button type="button" id="mic" data-mode="idle" aria-label="开始说">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 14a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v5a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.93V21h2v-3.07A7 7 0 0 0 19 11h-2z"/></svg>
     </button>
@@ -288,7 +375,7 @@ const U3 = "金属";
 const U4 = "酸碱盐";
 const U5 = "实验室制取";
 
-const CARDS = [
+const JUNIOR_CARDS = [
   C("p-o2", U1, "红磷在氧气中燃烧。写出化学方程式。", "4P + 5O2 --点燃--> 2P2O5", ["4P", "5O2"], ["2P2O5"], "to", [["点燃"]], [], [{ left: ["P4", "5O2"], right: ["2P2O5"], arrow: "to" }, { left: ["P4", "5O2"], right: ["P4O10"], arrow: "to" }, { left: ["4P", "5O2"], right: ["P4O10"], arrow: "to" }]),
   C("s-o2", U1, "硫在氧气中燃烧。写出化学方程式。", "S + O2 --点燃--> SO2", ["S", "O2"], ["SO2"], "to", [["点燃"]]),
   C("c-o2", U1, "碳在氧气中充分燃烧。写出化学方程式。", "C + O2 --点燃--> CO2", ["C", "O2"], ["CO2"], "to", [["点燃"]]),
@@ -367,7 +454,488 @@ const CARDS = [
   C("zn-h2so4", U5, "锌与稀硫酸制取氢气。写出化学方程式。", "Zn + H2SO4 → ZnSO4 + H2↑", ["Zn", "H2SO4"], ["ZnSO4", "H2↑"], "to"),
   C("caco3-hcl", U5, "大理石（或石灰石）与稀盐酸制取二氧化碳。写出化学方程式。", "CaCO3 + 2HCl → CaCl2 + CO2↑ + H2O", ["CaCO3", "2HCl"], ["CaCl2", "CO2↑", "H2O"], "to"),
 ];
-const STORE = "chuzhong-chem-eq-v1";
+const GAOKAO_DEF = [
+  {"id": "ion-baso4", "book": "必修第一册", "topic": "第一章 离子反应", "prompt": "钡离子与硫酸根离子", "answer": "Ba2+ + SO42- → BaSO4↓", "conds": [], "coeffs": [1, 1, 1], "ion": 1},
+  {"id": "ion-agcl", "book": "必修第一册", "topic": "第一章 离子反应", "prompt": "银离子与氯离子", "answer": "Ag+ + Cl- → AgCl↓", "conds": [], "coeffs": [1, 1, 1], "ion": 1},
+  {"id": "ion-h2o", "book": "必修第一册", "topic": "第一章 离子反应", "prompt": "强酸与强碱中和", "answer": "H+ + OH- → H2O", "conds": [], "coeffs": [1, 1, 1], "ion": 1},
+  {"id": "ion-co3", "book": "必修第一册", "topic": "第一章 离子反应", "prompt": "碳酸钠与足量盐酸", "answer": "CO32- + 2H+ → CO2↑ + H2O", "conds": [], "coeffs": [1, 2, 1, 1], "ion": 1},
+  {"id": "ion-hco3", "book": "必修第一册", "topic": "第一章 离子反应", "prompt": "碳酸氢钠与盐酸", "answer": "HCO3- + H+ → CO2↑ + H2O", "conds": [], "coeffs": [1, 1, 1, 1], "ion": 1},
+  {"id": "ion-caco3-h", "book": "必修第一册", "topic": "第一章 离子反应", "prompt": "碳酸钙与盐酸", "answer": "CaCO3 + 2H+ → Ca2+ + CO2↑ + H2O", "conds": [], "coeffs": [1, 2, 1, 1, 1], "ion": 1},
+  {"id": "ion-cuoh2", "book": "必修第一册", "topic": "第一章 离子反应", "prompt": "硫酸铜与氢氧化钠溶液", "answer": "Cu2+ + 2OH- → Cu(OH)2↓", "conds": [], "coeffs": [1, 2, 1], "ion": 1},
+  {"id": "ion-fe-cu", "book": "必修第一册", "topic": "第一章 离子反应", "prompt": "铁与硫酸铜溶液", "answer": "Fe + Cu2+ → Fe2+ + Cu", "conds": [], "coeffs": [1, 1, 1, 1], "ion": 1},
+  {"id": "ion-baoh2-h2so4", "book": "必修第一册", "topic": "第一章 离子反应", "prompt": "氢氧化钡与稀硫酸", "answer": "Ba2+ + 2OH- + 2H+ + SO42- → BaSO4↓ + 2H2O", "conds": [], "coeffs": [1, 2, 2, 1, 1, 2], "ion": 1},
+  {"id": "ion-caoh2-co2", "book": "必修第一册", "topic": "第一章 离子反应", "prompt": "澄清石灰水通入少量二氧化碳", "answer": "Ca2+ + 2OH- + CO2 → CaCO3↓ + H2O", "conds": [], "coeffs": [1, 2, 1, 1, 1], "ion": 1},
+  {"id": "ion-fe2o3-h", "book": "必修第一册", "topic": "第一章 离子反应", "prompt": "氧化铁与盐酸", "answer": "Fe2O3 + 6H+ → 2Fe3+ + 3H2O", "conds": [], "coeffs": [1, 6, 2, 3], "ion": 1},
+  {"id": "fe-colloid", "book": "必修第一册", "topic": "第一章 氧化还原与胶体", "prompt": "制备氢氧化铁胶体", "answer": "FeCl3 + 3H2O --加热--> Fe(OH)3(胶体) + 3HCl", "conds": [["加热", "煮沸"]], "coeffs": [1, 3, 1, 3]},
+  {"id": "h2-cuo", "book": "必修第一册", "topic": "第一章 氧化还原与胶体", "prompt": "氢气还原氧化铜", "answer": "H2 + CuO --加热--> Cu + H2O", "conds": [["加热"]], "coeffs": [1, 1, 1, 1]},
+  {"id": "co-fe2o3", "book": "必修第一册", "topic": "第一章 氧化还原与胶体", "prompt": "一氧化碳还原氧化铁", "answer": "Fe2O3 + 3CO --高温--> 2Fe + 3CO2", "conds": [["高温"]], "coeffs": [1, 3, 2, 3]},
+  {"id": "kmno4-hcl", "book": "必修第一册", "topic": "第一章 氧化还原与胶体", "prompt": "高锰酸钾与浓盐酸", "answer": "2KMnO4 + 16HCl(浓) → 2KCl + 2MnCl2 + 5Cl2↑ + 8H2O", "conds": [], "coeffs": [2, 16, 2, 2, 5, 8]},
+  {"id": "na-o2", "book": "必修第一册", "topic": "第二章 钠及其化合物", "prompt": "钠在常温下与氧气", "answer": "4Na + O2 → 2Na2O", "conds": [], "coeffs": [4, 1, 2]},
+  {"id": "na-burn", "book": "必修第一册", "topic": "第二章 钠及其化合物", "prompt": "钠在空气中燃烧", "answer": "2Na + O2 --点燃--> Na2O2", "conds": [["点燃", "加热"]], "coeffs": [2, 1, 1]},
+  {"id": "na-water", "book": "必修第一册", "topic": "第二章 钠及其化合物", "prompt": "钠与水", "answer": "2Na + 2H2O → 2NaOH + H2↑", "conds": [], "coeffs": [2, 2, 2, 1]},
+  {"id": "ion-na-water", "book": "必修第一册", "topic": "第二章 钠及其化合物", "prompt": "钠与水", "answer": "2Na + 2H2O → 2Na+ + 2OH- + H2↑", "conds": [], "coeffs": [2, 2, 2, 2, 1], "ion": 1},
+  {"id": "na2o-water", "book": "必修第一册", "topic": "第二章 钠及其化合物", "prompt": "氧化钠与水", "answer": "Na2O + H2O → 2NaOH", "conds": [], "coeffs": [1, 1, 2]},
+  {"id": "na2o2-water", "book": "必修第一册", "topic": "第二章 钠及其化合物", "prompt": "过氧化钠与水", "answer": "2Na2O2 + 2H2O → 4NaOH + O2↑", "conds": [], "coeffs": [2, 2, 4, 1]},
+  {"id": "na2o2-co2", "book": "必修第一册", "topic": "第二章 钠及其化合物", "prompt": "过氧化钠与二氧化碳", "answer": "2Na2O2 + 2CO2 → 2Na2CO3 + O2", "conds": [], "coeffs": [2, 2, 2, 1]},
+  {"id": "nahco3-heat", "book": "必修第一册", "topic": "第二章 钠及其化合物", "prompt": "碳酸氢钠受热分解", "answer": "2NaHCO3 --加热--> Na2CO3 + CO2↑ + H2O", "conds": [["加热"]], "coeffs": [2, 1, 1, 1]},
+  {"id": "na2co3-hcl", "book": "必修第一册", "topic": "第二章 钠及其化合物", "prompt": "碳酸钠与足量盐酸", "answer": "Na2CO3 + 2HCl → 2NaCl + CO2↑ + H2O", "conds": [], "coeffs": [1, 2, 2, 1, 1]},
+  {"id": "nahco3-hcl", "book": "必修第一册", "topic": "第二章 钠及其化合物", "prompt": "碳酸氢钠与盐酸", "answer": "NaHCO3 + HCl → NaCl + CO2↑ + H2O", "conds": [], "coeffs": [1, 1, 1, 1, 1]},
+  {"id": "na2co3-co2", "book": "必修第一册", "topic": "第二章 钠及其化合物", "prompt": "碳酸钠溶液通入二氧化碳", "answer": "Na2CO3 + CO2 + H2O → 2NaHCO3", "conds": [], "coeffs": [1, 1, 1, 2]},
+  {"id": "nahco3-naoh", "book": "必修第一册", "topic": "第二章 钠及其化合物", "prompt": "碳酸氢钠与氢氧化钠", "answer": "NaHCO3 + NaOH → Na2CO3 + H2O", "conds": [], "coeffs": [1, 1, 1, 1]},
+  {"id": "hou", "book": "必修第一册", "topic": "第二章 钠及其化合物", "prompt": "侯氏制碱法", "answer": "NaCl + NH3 + CO2 + H2O → NaHCO3↓ + NH4Cl", "conds": [], "coeffs": [1, 1, 1, 1, 1, 1]},
+  {"id": "na-cl2", "book": "必修第一册", "topic": "第二章 氯及其化合物", "prompt": "钠在氯气中燃烧", "answer": "2Na + Cl2 --点燃--> 2NaCl", "conds": [["点燃"]], "coeffs": [2, 1, 2]},
+  {"id": "fe-cl2", "book": "必修第一册", "topic": "第二章 氯及其化合物", "prompt": "铁在氯气中燃烧", "answer": "2Fe + 3Cl2 --点燃--> 2FeCl3", "conds": [["点燃"]], "coeffs": [2, 3, 2]},
+  {"id": "cu-cl2", "book": "必修第一册", "topic": "第二章 氯及其化合物", "prompt": "铜在氯气中燃烧", "answer": "Cu + Cl2 --点燃--> CuCl2", "conds": [["点燃"]], "coeffs": [1, 1, 1]},
+  {"id": "h2-cl2", "book": "必修第一册", "topic": "第二章 氯及其化合物", "prompt": "氢气在氯气中燃烧", "answer": "H2 + Cl2 --点燃--> 2HCl", "conds": [["点燃", "光照"]], "coeffs": [1, 1, 2]},
+  {"id": "cl2-water", "book": "必修第一册", "topic": "第二章 氯及其化合物", "prompt": "氯气与水（可逆）", "answer": "Cl2 + H2O ⇌ HCl + HClO", "conds": [], "coeffs": [1, 1, 1, 1]},
+  {"id": "ion-cl2-water", "book": "必修第一册", "topic": "第二章 氯及其化合物", "prompt": "氯气与水（可逆）", "answer": "Cl2 + H2O ⇌ H+ + Cl- + HClO", "conds": [], "coeffs": [1, 1, 1, 1, 1], "ion": 1},
+  {"id": "hclo-light", "book": "必修第一册", "topic": "第二章 氯及其化合物", "prompt": "次氯酸见光分解", "answer": "2HClO --光照--> 2HCl + O2↑", "conds": [["光照"]], "coeffs": [2, 2, 1]},
+  {"id": "cl2-naoh", "book": "必修第一册", "topic": "第二章 氯及其化合物", "prompt": "氯气与氢氧化钠溶液", "answer": "Cl2 + 2NaOH → NaCl + NaClO + H2O", "conds": [], "coeffs": [1, 2, 1, 1, 1]},
+  {"id": "ion-cl2-naoh", "book": "必修第一册", "topic": "第二章 氯及其化合物", "prompt": "氯气与氢氧化钠溶液", "answer": "Cl2 + 2OH- → Cl- + ClO- + H2O", "conds": [], "coeffs": [1, 2, 1, 1, 1], "ion": 1},
+  {"id": "cl2-lime", "book": "必修第一册", "topic": "第二章 氯及其化合物", "prompt": "氯气与石灰乳制漂白粉", "answer": "2Cl2 + 2Ca(OH)2 → CaCl2 + Ca(ClO)2 + 2H2O", "conds": [], "coeffs": [2, 2, 1, 1, 2]},
+  {"id": "bleach-co2", "book": "必修第一册", "topic": "第二章 氯及其化合物", "prompt": "漂白粉在空气中失效", "answer": "Ca(ClO)2 + CO2 + H2O → CaCO3↓ + 2HClO", "conds": [], "coeffs": [1, 1, 1, 1, 2]},
+  {"id": "mno2-hcl", "book": "必修第一册", "topic": "第二章 氯及其化合物", "prompt": "实验室制氯气", "answer": "MnO2 + 4HCl(浓) --加热--> MnCl2 + Cl2↑ + 2H2O", "conds": [["加热"]], "coeffs": [1, 4, 1, 1, 2]},
+  {"id": "ion-mno2-hcl", "book": "必修第一册", "topic": "第二章 氯及其化合物", "prompt": "实验室制氯气", "answer": "MnO2 + 4H+ + 2Cl- --加热--> Mn2+ + Cl2↑ + 2H2O", "conds": [["加热"]], "coeffs": [1, 4, 2, 1, 1, 2], "ion": 1},
+  {"id": "fe-steam", "book": "必修第一册", "topic": "第三章 铁及其化合物", "prompt": "铁与水蒸气（高温）", "answer": "3Fe + 4H2O(g) --高温--> Fe3O4 + 4H2", "conds": [["高温"]], "coeffs": [3, 4, 1, 4]},
+  {"id": "fe-hcl", "book": "必修第一册", "topic": "第三章 铁及其化合物", "prompt": "铁与盐酸", "answer": "Fe + 2HCl → FeCl2 + H2↑", "conds": [], "coeffs": [1, 2, 1, 1]},
+  {"id": "fe2o3-hcl", "book": "必修第一册", "topic": "第三章 铁及其化合物", "prompt": "氧化铁与盐酸", "answer": "Fe2O3 + 6HCl → 2FeCl3 + 3H2O", "conds": [], "coeffs": [1, 6, 2, 3]},
+  {"id": "feso4-naoh", "book": "必修第一册", "topic": "第三章 铁及其化合物", "prompt": "硫酸亚铁与氢氧化钠", "answer": "FeSO4 + 2NaOH → Fe(OH)2↓ + Na2SO4", "conds": [], "coeffs": [1, 2, 1, 1]},
+  {"id": "feoh2-ox", "book": "必修第一册", "topic": "第三章 铁及其化合物", "prompt": "氢氧化亚铁在空气中被氧化", "answer": "4Fe(OH)2 + O2 + 2H2O → 4Fe(OH)3", "conds": [], "coeffs": [4, 1, 2, 4]},
+  {"id": "fecl3-naoh", "book": "必修第一册", "topic": "第三章 铁及其化合物", "prompt": "氯化铁与氢氧化钠", "answer": "FeCl3 + 3NaOH → Fe(OH)3↓ + 3NaCl", "conds": [], "coeffs": [1, 3, 1, 3]},
+  {"id": "feoh3-heat", "book": "必修第一册", "topic": "第三章 铁及其化合物", "prompt": "氢氧化铁受热分解", "answer": "2Fe(OH)3 --加热--> Fe2O3 + 3H2O", "conds": [["加热"]], "coeffs": [2, 1, 3]},
+  {"id": "fecl2-cl2", "book": "必修第一册", "topic": "第三章 铁及其化合物", "prompt": "氯化亚铁溶液通入氯气", "answer": "2FeCl2 + Cl2 → 2FeCl3", "conds": [], "coeffs": [2, 1, 2]},
+  {"id": "ion-fe2-cl2", "book": "必修第一册", "topic": "第三章 铁及其化合物", "prompt": "亚铁离子被氯气氧化", "answer": "2Fe2+ + Cl2 → 2Fe3+ + 2Cl-", "conds": [], "coeffs": [2, 1, 2, 2], "ion": 1},
+  {"id": "fecl3-fe", "book": "必修第一册", "topic": "第三章 铁及其化合物", "prompt": "氯化铁溶液与铁粉", "answer": "2FeCl3 + Fe → 3FeCl2", "conds": [], "coeffs": [2, 1, 3]},
+  {"id": "ion-fe3-fe", "book": "必修第一册", "topic": "第三章 铁及其化合物", "prompt": "铁离子与铁", "answer": "2Fe3+ + Fe → 3Fe2+", "conds": [], "coeffs": [2, 1, 3], "ion": 1},
+  {"id": "ion-fe3-cu", "book": "必修第一册", "topic": "第三章 铁及其化合物", "prompt": "氯化铁溶液腐蚀铜板", "answer": "2Fe3+ + Cu → 2Fe2+ + Cu2+", "conds": [], "coeffs": [2, 1, 2, 1], "ion": 1},
+  {"id": "ion-fe2-h2o2", "book": "必修第一册", "topic": "第三章 铁及其化合物", "prompt": "酸性条件下过氧化氢氧化亚铁离子", "answer": "2Fe2+ + H2O2 + 2H+ → 2Fe3+ + 2H2O", "conds": [], "coeffs": [2, 1, 2, 2, 2], "ion": 1},
+  {"id": "al-naoh", "book": "必修第一册", "topic": "第三章 铝与金属材料", "prompt": "铝与氢氧化钠溶液", "answer": "2Al + 2NaOH + 6H2O → 2Na[Al(OH)4] + 3H2↑", "conds": [], "coeffs": [2, 2, 6, 2, 3], "variants": [{"left": ["2Al", "2NaOH", "2H2O"], "right": ["2NaAlO2", "3H2↑"], "arrow": "to"}]},
+  {"id": "ion-al-naoh", "book": "必修第一册", "topic": "第三章 铝与金属材料", "prompt": "铝与氢氧化钠溶液", "answer": "2Al + 2OH- + 6H2O → 2[Al(OH)4]- + 3H2↑", "conds": [], "coeffs": [2, 2, 6, 2, 3], "ion": 1, "variants": [{"left": ["2Al", "2OH-", "2H2O"], "right": ["2AlO2-", "3H2↑"], "arrow": "to"}]},
+  {"id": "al-hcl", "book": "必修第一册", "topic": "第三章 铝与金属材料", "prompt": "铝与盐酸", "answer": "2Al + 6HCl → 2AlCl3 + 3H2↑", "conds": [], "coeffs": [2, 6, 2, 3]},
+  {"id": "al2o3-hcl", "book": "必修第一册", "topic": "第三章 铝与金属材料", "prompt": "氧化铝与盐酸", "answer": "Al2O3 + 6HCl → 2AlCl3 + 3H2O", "conds": [], "coeffs": [1, 6, 2, 3]},
+  {"id": "al2o3-naoh", "book": "必修第一册", "topic": "第三章 铝与金属材料", "prompt": "氧化铝与氢氧化钠溶液", "answer": "Al2O3 + 2NaOH + 3H2O → 2Na[Al(OH)4]", "conds": [], "coeffs": [1, 2, 3, 2], "variants": [{"left": ["Al2O3", "2NaOH"], "right": ["2NaAlO2", "H2O"], "arrow": "to"}]},
+  {"id": "aloh3-hcl", "book": "必修第一册", "topic": "第三章 铝与金属材料", "prompt": "氢氧化铝与盐酸", "answer": "Al(OH)3 + 3HCl → AlCl3 + 3H2O", "conds": [], "coeffs": [1, 3, 1, 3]},
+  {"id": "aloh3-naoh", "book": "必修第一册", "topic": "第三章 铝与金属材料", "prompt": "氢氧化铝与氢氧化钠溶液", "answer": "Al(OH)3 + NaOH → Na[Al(OH)4]", "conds": [], "coeffs": [1, 1, 1], "variants": [{"left": ["Al(OH)3", "NaOH"], "right": ["NaAlO2", "2H2O"], "arrow": "to"}]},
+  {"id": "ion-al-nh3", "book": "必修第一册", "topic": "第三章 铝与金属材料", "prompt": "铝盐与氨水制氢氧化铝", "answer": "Al3+ + 3NH3·H2O → Al(OH)3↓ + 3NH4+", "conds": [], "coeffs": [1, 3, 1, 3], "ion": 1},
+  {"id": "aloh3-heat", "book": "必修第一册", "topic": "第三章 铝与金属材料", "prompt": "氢氧化铝受热分解", "answer": "2Al(OH)3 --加热--> Al2O3 + 3H2O", "conds": [["加热"]], "coeffs": [2, 1, 3]},
+  {"id": "k-water", "book": "必修第一册", "topic": "第四章 碱金属与卤素", "prompt": "钾与水", "answer": "2K + 2H2O → 2KOH + H2↑", "conds": [], "coeffs": [2, 2, 2, 1]},
+  {"id": "h2-f2", "book": "必修第一册", "topic": "第四章 碱金属与卤素", "prompt": "氢气与氟气（暗处爆炸）", "answer": "H2 + F2 → 2HF", "conds": [], "coeffs": [1, 1, 2]},
+  {"id": "cl2-kbr", "book": "必修第一册", "topic": "第四章 碱金属与卤素", "prompt": "氯气与溴化钾溶液", "answer": "Cl2 + 2KBr → 2KCl + Br2", "conds": [], "coeffs": [1, 2, 2, 1]},
+  {"id": "cl2-ki", "book": "必修第一册", "topic": "第四章 碱金属与卤素", "prompt": "氯气与碘化钾溶液", "answer": "Cl2 + 2KI → 2KCl + I2", "conds": [], "coeffs": [1, 2, 2, 1]},
+  {"id": "br2-ki", "book": "必修第一册", "topic": "第四章 碱金属与卤素", "prompt": "溴水与碘化钾溶液", "answer": "Br2 + 2KI → 2KBr + I2", "conds": [], "coeffs": [1, 2, 2, 1]},
+  {"id": "fe-s", "book": "必修第二册", "topic": "第五章 硫及其化合物", "prompt": "铁与硫加热", "answer": "Fe + S --加热--> FeS", "conds": [["加热"]], "coeffs": [1, 1, 1]},
+  {"id": "cu-s", "book": "必修第二册", "topic": "第五章 硫及其化合物", "prompt": "铜与硫加热", "answer": "2Cu + S --加热--> Cu2S", "conds": [["加热"]], "coeffs": [2, 1, 1]},
+  {"id": "s-o2", "book": "必修第二册", "topic": "第五章 硫及其化合物", "prompt": "硫在氧气中燃烧", "answer": "S + O2 --点燃--> SO2", "conds": [["点燃"]], "coeffs": [1, 1, 1]},
+  {"id": "so2-water", "book": "必修第二册", "topic": "第五章 硫及其化合物", "prompt": "二氧化硫与水（可逆）", "answer": "SO2 + H2O ⇌ H2SO3", "conds": [], "coeffs": [1, 1, 1]},
+  {"id": "so2-ox", "book": "必修第二册", "topic": "第五章 硫及其化合物", "prompt": "二氧化硫催化氧化（可逆）", "answer": "2SO2 + O2 ⇌ 2SO3", "conds": [["催化剂"], ["加热"]], "coeffs": [2, 1, 2], "rc": "催化剂、加热"},
+  {"id": "so2-h2s", "book": "必修第二册", "topic": "第五章 硫及其化合物", "prompt": "二氧化硫与硫化氢", "answer": "SO2 + 2H2S → 3S↓ + 2H2O", "conds": [], "coeffs": [1, 2, 3, 2]},
+  {"id": "so2-cl2", "book": "必修第二册", "topic": "第五章 硫及其化合物", "prompt": "二氧化硫与氯水", "answer": "SO2 + Cl2 + 2H2O → H2SO4 + 2HCl", "conds": [], "coeffs": [1, 1, 2, 1, 2]},
+  {"id": "so2-naoh", "book": "必修第二册", "topic": "第五章 硫及其化合物", "prompt": "二氧化硫与足量氢氧化钠", "answer": "SO2 + 2NaOH → Na2SO3 + H2O", "conds": [], "coeffs": [1, 2, 1, 1]},
+  {"id": "so3-water", "book": "必修第二册", "topic": "第五章 硫及其化合物", "prompt": "三氧化硫与水", "answer": "SO3 + H2O → H2SO4", "conds": [], "coeffs": [1, 1, 1]},
+  {"id": "cu-h2so4", "book": "必修第二册", "topic": "第五章 硫及其化合物", "prompt": "铜与浓硫酸加热", "answer": "Cu + 2H2SO4(浓) --加热--> CuSO4 + SO2↑ + 2H2O", "conds": [["加热"]], "coeffs": [1, 2, 1, 1, 2]},
+  {"id": "c-h2so4", "book": "必修第二册", "topic": "第五章 硫及其化合物", "prompt": "木炭与浓硫酸加热", "answer": "C + 2H2SO4(浓) --加热--> CO2↑ + 2SO2↑ + 2H2O", "conds": [["加热"]], "coeffs": [1, 2, 1, 2, 2]},
+  {"id": "fes2", "book": "必修第二册", "topic": "第五章 硫及其化合物", "prompt": "黄铁矿煅烧", "answer": "4FeS2 + 11O2 --高温--> 2Fe2O3 + 8SO2", "conds": [["高温"]], "coeffs": [4, 11, 2, 8]},
+  {"id": "n2-o2", "book": "必修第二册", "topic": "第五章 氮及其化合物", "prompt": "氮气与氧气（放电）", "answer": "N2 + O2 --放电--> 2NO", "conds": [["放电", "高温"]], "coeffs": [1, 1, 2]},
+  {"id": "mg-n2", "book": "必修第二册", "topic": "第五章 氮及其化合物", "prompt": "镁在氮气中燃烧", "answer": "3Mg + N2 --点燃--> Mg3N2", "conds": [["点燃"]], "coeffs": [3, 1, 1]},
+  {"id": "haber", "book": "必修第二册", "topic": "第五章 氮及其化合物", "prompt": "工业合成氨（可逆）", "answer": "N2 + 3H2 ⇌ 2NH3", "conds": [["催化剂"], ["高温"], ["高压"]], "coeffs": [1, 3, 2], "rc": "高温、高压、催化剂"},
+  {"id": "no-o2", "book": "必修第二册", "topic": "第五章 氮及其化合物", "prompt": "一氧化氮与氧气", "answer": "2NO + O2 → 2NO2", "conds": [], "coeffs": [2, 1, 2]},
+  {"id": "no2-water", "book": "必修第二册", "topic": "第五章 氮及其化合物", "prompt": "二氧化氮与水", "answer": "3NO2 + H2O → 2HNO3 + NO", "conds": [], "coeffs": [3, 1, 2, 1]},
+  {"id": "nh3-hcl", "book": "必修第二册", "topic": "第五章 氮及其化合物", "prompt": "氨气与氯化氢", "answer": "NH3 + HCl → NH4Cl", "conds": [], "coeffs": [1, 1, 1]},
+  {"id": "nh3-ox", "book": "必修第二册", "topic": "第五章 氮及其化合物", "prompt": "氨的催化氧化", "answer": "4NH3 + 5O2 --催化剂,加热--> 4NO + 6H2O", "conds": [["催化剂"], ["加热"]], "coeffs": [4, 5, 4, 6]},
+  {"id": "nh4cl-heat", "book": "必修第二册", "topic": "第五章 氮及其化合物", "prompt": "氯化铵受热分解", "answer": "NH4Cl --加热--> NH3↑ + HCl↑", "conds": [["加热"]], "coeffs": [1, 1, 1]},
+  {"id": "nh4hco3-heat", "book": "必修第二册", "topic": "第五章 氮及其化合物", "prompt": "碳酸氢铵受热分解", "answer": "NH4HCO3 --加热--> NH3↑ + H2O + CO2↑", "conds": [["加热"]], "coeffs": [1, 1, 1, 1]},
+  {"id": "nh3-lab", "book": "必修第二册", "topic": "第五章 氮及其化合物", "prompt": "实验室制氨气", "answer": "2NH4Cl + Ca(OH)2 --加热--> CaCl2 + 2NH3↑ + 2H2O", "conds": [["加热"]], "coeffs": [2, 1, 1, 2, 2]},
+  {"id": "ion-nh4", "book": "必修第二册", "topic": "第五章 氮及其化合物", "prompt": "铵盐与强碱加热", "answer": "NH4+ + OH- --加热--> NH3↑ + H2O", "conds": [["加热"]], "coeffs": [1, 1, 1, 1], "ion": 1},
+  {"id": "hno3-decomp", "book": "必修第二册", "topic": "第五章 氮及其化合物", "prompt": "浓硝酸见光分解", "answer": "4HNO3 --光照--> 4NO2↑ + O2↑ + 2H2O", "conds": [["光照", "加热"]], "coeffs": [4, 4, 1, 2]},
+  {"id": "cu-hno3c", "book": "必修第二册", "topic": "第五章 氮及其化合物", "prompt": "铜与浓硝酸", "answer": "Cu + 4HNO3(浓) → Cu(NO3)2 + 2NO2↑ + 2H2O", "conds": [], "coeffs": [1, 4, 1, 2, 2]},
+  {"id": "cu-hno3d", "book": "必修第二册", "topic": "第五章 氮及其化合物", "prompt": "铜与稀硝酸", "answer": "3Cu + 8HNO3(稀) → 3Cu(NO3)2 + 2NO↑ + 4H2O", "conds": [], "coeffs": [3, 8, 3, 2, 4]},
+  {"id": "ion-cu-hno3d", "book": "必修第二册", "topic": "第五章 氮及其化合物", "prompt": "铜与稀硝酸", "answer": "3Cu + 8H+ + 2NO3- → 3Cu2+ + 2NO↑ + 4H2O", "conds": [], "coeffs": [3, 8, 2, 3, 2, 4], "ion": 1},
+  {"id": "c-hno3", "book": "必修第二册", "topic": "第五章 氮及其化合物", "prompt": "木炭与浓硝酸加热", "answer": "C + 4HNO3(浓) --加热--> CO2↑ + 4NO2↑ + 2H2O", "conds": [["加热"]], "coeffs": [1, 4, 1, 4, 2]},
+  {"id": "sio2-c", "book": "必修第二册", "topic": "第五章 无机非金属材料（硅）", "prompt": "工业制粗硅", "answer": "SiO2 + 2C --高温--> Si + 2CO↑", "conds": [["高温"]], "coeffs": [1, 2, 1, 2]},
+  {"id": "sio2-naoh", "book": "必修第二册", "topic": "第五章 无机非金属材料（硅）", "prompt": "二氧化硅与氢氧化钠", "answer": "SiO2 + 2NaOH → Na2SiO3 + H2O", "conds": [], "coeffs": [1, 2, 1, 1]},
+  {"id": "sio2-hf", "book": "必修第二册", "topic": "第五章 无机非金属材料（硅）", "prompt": "二氧化硅与氢氟酸", "answer": "SiO2 + 4HF → SiF4↑ + 2H2O", "conds": [], "coeffs": [1, 4, 1, 2]},
+  {"id": "sio2-cao", "book": "必修第二册", "topic": "第五章 无机非金属材料（硅）", "prompt": "二氧化硅与氧化钙（高温）", "answer": "SiO2 + CaO --高温--> CaSiO3", "conds": [["高温"]], "coeffs": [1, 1, 1]},
+  {"id": "glass", "book": "必修第二册", "topic": "第五章 无机非金属材料（硅）", "prompt": "制玻璃：二氧化硅与纯碱", "answer": "SiO2 + Na2CO3 --高温--> Na2SiO3 + CO2↑", "conds": [["高温"]], "coeffs": [1, 1, 1, 1]},
+  {"id": "na2sio3-hcl", "book": "必修第二册", "topic": "第五章 无机非金属材料（硅）", "prompt": "硅酸钠与盐酸", "answer": "Na2SiO3 + 2HCl → 2NaCl + H2SiO3↓", "conds": [], "coeffs": [1, 2, 2, 1]},
+  {"id": "baoh2-nh4cl", "book": "必修第二册", "topic": "第六章 化学反应与能量", "prompt": "氢氧化钡晶体与氯化铵（吸热）", "answer": "Ba(OH)2·8H2O + 2NH4Cl → BaCl2 + 2NH3↑ + 10H2O", "conds": [], "coeffs": [1, 2, 1, 2, 10]},
+  {"id": "anode-zn", "book": "必修第二册", "topic": "第六章 化学反应与能量", "prompt": "铜锌原电池负极（稀硫酸）", "answer": "Zn - 2e- → Zn2+", "conds": [], "coeffs": [1, 2, 1], "el": 1},
+  {"id": "cathode-h", "book": "必修第二册", "topic": "第六章 化学反应与能量", "prompt": "铜锌原电池正极（稀硫酸）", "answer": "2H+ + 2e- → H2↑", "conds": [], "coeffs": [2, 2, 1], "el": 1},
+  {"id": "ch4-o2", "book": "必修第二册", "topic": "第七章 有机化合物", "prompt": "甲烷燃烧", "answer": "CH4 + 2O2 --点燃--> CO2 + 2H2O", "conds": [["点燃"]], "coeffs": [1, 2, 1, 2]},
+  {"id": "ch4-cl2", "book": "必修第二册", "topic": "第七章 有机化合物", "prompt": "甲烷与氯气（光照）", "answer": "CH4 + Cl2 --光照--> CH3Cl + HCl", "conds": [["光照"]], "coeffs": [1, 1, 1, 1]},
+  {"id": "ethene-br2", "book": "必修第二册", "topic": "第七章 有机化合物", "prompt": "乙烯与溴", "answer": "CH2=CH2 + Br2 → CH2BrCH2Br", "conds": [], "coeffs": [1, 1, 1]},
+  {"id": "ethene-h2", "book": "必修第二册", "topic": "第七章 有机化合物", "prompt": "乙烯与氢气加成", "answer": "CH2=CH2 + H2 --催化剂,加热--> CH3CH3", "conds": [["催化剂"]], "coeffs": [1, 1, 1]},
+  {"id": "ethene-h2o", "book": "必修第二册", "topic": "第七章 有机化合物", "prompt": "乙烯与水加成", "answer": "CH2=CH2 + H2O --催化剂,加热--> CH3CH2OH", "conds": [["催化剂"]], "coeffs": [1, 1, 1]},
+  {"id": "etoh-na", "book": "必修第二册", "topic": "第七章 有机化合物", "prompt": "乙醇与钠", "answer": "2CH3CH2OH + 2Na → 2CH3CH2ONa + H2↑", "conds": [], "coeffs": [2, 2, 2, 1]},
+  {"id": "etoh-burn", "book": "必修第二册", "topic": "第七章 有机化合物", "prompt": "乙醇燃烧", "answer": "CH3CH2OH + 3O2 --点燃--> 2CO2 + 3H2O", "conds": [["点燃"]], "coeffs": [1, 3, 2, 3]},
+  {"id": "etoh-ox", "book": "必修第二册", "topic": "第七章 有机化合物", "prompt": "乙醇催化氧化", "answer": "2CH3CH2OH + O2 --Cu,加热--> 2CH3CHO + 2H2O", "conds": [["Cu", "Ag", "催化剂"], ["加热"]], "coeffs": [2, 1, 2, 2]},
+  {"id": "esterify", "book": "必修第二册", "topic": "第七章 有机化合物", "prompt": "乙酸与乙醇酯化（可逆）", "answer": "CH3COOH + CH3CH2OH ⇌ CH3COOCH2CH3 + H2O", "conds": [["浓硫酸"], ["加热"]], "coeffs": [1, 1, 1, 1], "rc": "浓硫酸、加热"},
+  {"id": "acetic-nahco3", "book": "必修第二册", "topic": "第七章 有机化合物", "prompt": "乙酸与碳酸氢钠", "answer": "CH3COOH + NaHCO3 → CH3COONa + CO2↑ + H2O", "conds": [], "coeffs": [1, 1, 1, 1, 1]},
+  {"id": "glucose", "book": "必修第二册", "topic": "第七章 有机化合物", "prompt": "葡萄糖发酵生成乙醇", "answer": "C6H12O6 --酒化酶--> 2CH3CH2OH + 2CO2↑", "conds": [["酒化酶", "酶"]], "coeffs": [1, 2, 2]},
+  {"id": "hgo", "book": "必修第二册", "topic": "第八章 金属冶炼与海水资源", "prompt": "加热氧化汞", "answer": "2HgO --加热--> 2Hg + O2↑", "conds": [["加热"]], "coeffs": [2, 2, 1]},
+  {"id": "nacl-melt", "book": "必修第二册", "topic": "第八章 金属冶炼与海水资源", "prompt": "电解熔融氯化钠", "answer": "2NaCl(熔融) --通电--> 2Na + Cl2↑", "conds": [["通电", "电解"]], "coeffs": [2, 2, 1]},
+  {"id": "mgcl2-melt", "book": "必修第二册", "topic": "第八章 金属冶炼与海水资源", "prompt": "电解熔融氯化镁", "answer": "MgCl2(熔融) --通电--> Mg + Cl2↑", "conds": [["通电", "电解"]], "coeffs": [1, 1, 1]},
+  {"id": "al2o3-melt", "book": "必修第二册", "topic": "第八章 金属冶炼与海水资源", "prompt": "电解熔融氧化铝", "answer": "2Al2O3(熔融) --通电,冰晶石--> 4Al + 3O2↑", "conds": [["通电", "电解"]], "coeffs": [2, 4, 3]},
+  {"id": "thermite", "book": "必修第二册", "topic": "第八章 金属冶炼与海水资源", "prompt": "铝热反应", "answer": "2Al + Fe2O3 --高温--> 2Fe + Al2O3", "conds": [["高温"]], "coeffs": [2, 1, 2, 1]},
+  {"id": "ion-cl2-br", "book": "必修第二册", "topic": "第八章 金属冶炼与海水资源", "prompt": "海水提溴：氯气氧化溴离子", "answer": "Cl2 + 2Br- → 2Cl- + Br2", "conds": [], "coeffs": [1, 2, 2, 1], "ion": 1},
+  {"id": "br2-so2", "book": "必修第二册", "topic": "第八章 金属冶炼与海水资源", "prompt": "海水提溴：二氧化硫吸收溴", "answer": "Br2 + SO2 + 2H2O → H2SO4 + 2HBr", "conds": [], "coeffs": [1, 1, 2, 1, 2]},
+  {"id": "ion-i-h2o2", "book": "必修第二册", "topic": "第八章 金属冶炼与海水资源", "prompt": "海带提碘：酸性过氧化氢氧化碘离子", "answer": "2I- + H2O2 + 2H+ → I2 + 2H2O", "conds": [], "coeffs": [2, 1, 2, 1, 2], "ion": 1},
+  {"id": "no2-n2o4", "book": "选择性必修1", "topic": "化学平衡", "prompt": "二氧化氮聚合（可逆）", "answer": "2NO2 ⇌ N2O4", "conds": [], "coeffs": [2, 1]},
+  {"id": "cr2o7", "book": "选择性必修1", "topic": "化学平衡", "prompt": "重铬酸根与铬酸根转化（可逆）", "answer": "Cr2O72- + H2O ⇌ 2CrO42- + 2H+", "conds": [], "coeffs": [1, 1, 2, 2], "ion": 1},
+  {"id": "fe-scn", "book": "选择性必修1", "topic": "化学平衡", "prompt": "铁离子与硫氰根（可逆）", "answer": "Fe3+ + 3SCN- ⇌ Fe(SCN)3", "conds": [], "coeffs": [1, 3, 1], "ion": 1},
+  {"id": "co3-hyd", "book": "选择性必修1", "topic": "水溶液中的离子反应", "prompt": "碳酸根水解（第一步）", "answer": "CO32- + H2O ⇌ HCO3- + OH-", "conds": [], "coeffs": [1, 1, 1, 1], "ion": 1},
+  {"id": "nh4-hyd", "book": "选择性必修1", "topic": "水溶液中的离子反应", "prompt": "铵根离子水解", "answer": "NH4+ + H2O ⇌ NH3·H2O + H+", "conds": [], "coeffs": [1, 1, 1, 1], "ion": 1},
+  {"id": "fe3-hyd", "book": "选择性必修1", "topic": "水溶液中的离子反应", "prompt": "铁离子水解", "answer": "Fe3+ + 3H2O ⇌ Fe(OH)3 + 3H+", "conds": [], "coeffs": [1, 3, 1, 3], "ion": 1},
+  {"id": "al3-hco3", "book": "选择性必修1", "topic": "水溶液中的离子反应", "prompt": "泡沫灭火器原理", "answer": "Al3+ + 3HCO3- → Al(OH)3↓ + 3CO2↑", "conds": [], "coeffs": [1, 3, 1, 3], "ion": 1},
+  {"id": "agcl-i", "book": "选择性必修1", "topic": "水溶液中的离子反应", "prompt": "氯化银转化为碘化银", "answer": "AgCl + I- → AgI + Cl-", "conds": [], "coeffs": [1, 1, 1, 1], "ion": 1},
+  {"id": "caso4-co3", "book": "选择性必修1", "topic": "水溶液中的离子反应", "prompt": "锅炉水垢中硫酸钙的转化", "answer": "CaSO4 + CO32- → CaCO3 + SO42-", "conds": [], "coeffs": [1, 1, 1, 1], "ion": 1},
+  {"id": "electrolysis-nacl", "book": "选择性必修1", "topic": "电化学", "prompt": "电解饱和食盐水", "answer": "2NaCl + 2H2O --通电--> 2NaOH + H2↑ + Cl2↑", "conds": [["通电", "电解"]], "coeffs": [2, 2, 2, 1, 1]},
+  {"id": "ion-electrolysis-nacl", "book": "选择性必修1", "topic": "电化学", "prompt": "电解饱和食盐水", "answer": "2Cl- + 2H2O --通电--> 2OH- + H2↑ + Cl2↑", "conds": [["通电", "电解"]], "coeffs": [2, 2, 2, 1, 1], "ion": 1},
+  {"id": "electrolysis-cucl2", "book": "选择性必修1", "topic": "电化学", "prompt": "电解氯化铜溶液", "answer": "CuCl2 --通电--> Cu + Cl2↑", "conds": [["通电", "电解"]], "coeffs": [1, 1, 1]},
+  {"id": "electrolysis-cuso4", "book": "选择性必修1", "topic": "电化学", "prompt": "电解硫酸铜溶液", "answer": "2CuSO4 + 2H2O --通电--> 2Cu + O2↑ + 2H2SO4", "conds": [["通电", "电解"]], "coeffs": [2, 2, 2, 1, 2]},
+  {"id": "pb-battery", "book": "选择性必修1", "topic": "电化学", "prompt": "铅酸蓄电池放电总反应", "answer": "Pb + PbO2 + 2H2SO4 → 2PbSO4 + 2H2O", "conds": [], "coeffs": [1, 1, 2, 2, 2]},
+  {"id": "fuel-acid-pos", "book": "选择性必修1", "topic": "电化学", "prompt": "氢氧燃料电池正极（酸性）", "answer": "O2 + 4H+ + 4e- → 2H2O", "conds": [], "coeffs": [1, 4, 4, 2], "el": 1},
+  {"id": "fuel-base-neg", "book": "选择性必修1", "topic": "电化学", "prompt": "氢氧燃料电池负极（碱性）", "answer": "H2 + 2OH- - 2e- → 2H2O", "conds": [], "coeffs": [1, 2, 2, 2], "el": 1},
+  {"id": "o2-corrosion", "book": "选择性必修1", "topic": "电化学", "prompt": "钢铁吸氧腐蚀正极", "answer": "O2 + 2H2O + 4e- → 4OH-", "conds": [], "coeffs": [1, 2, 4, 4], "el": 1},
+  {"id": "fe-anode", "book": "选择性必修1", "topic": "电化学", "prompt": "钢铁腐蚀负极", "answer": "Fe - 2e- → Fe2+", "conds": [], "coeffs": [1, 2, 1], "el": 1},
+  {"id": "cu-cathode", "book": "选择性必修1", "topic": "电化学", "prompt": "电解精炼铜阴极", "answer": "Cu2+ + 2e- → Cu", "conds": [], "coeffs": [1, 2, 1], "el": 1},
+  {"id": "cu-nh3", "book": "选择性必修2", "topic": "配合物", "prompt": "铜离子与过量氨水", "answer": "Cu2+ + 4NH3 → [Cu(NH3)4]2+", "conds": [], "coeffs": [1, 4, 1], "ion": 1},
+  {"id": "agcl-nh3", "book": "选择性必修2", "topic": "配合物", "prompt": "氯化银溶于氨水", "answer": "AgCl + 2NH3 → [Ag(NH3)2]+ + Cl-", "conds": [], "coeffs": [1, 2, 1, 1], "ion": 1},
+  {"id": "c2h2-lab", "book": "选择性必修3", "topic": "烃", "prompt": "实验室制乙炔", "answer": "CaC2 + 2H2O → Ca(OH)2 + C2H2↑", "conds": [], "coeffs": [1, 2, 1, 1]},
+  {"id": "c2h2-br2", "book": "选择性必修3", "topic": "烃", "prompt": "乙炔与足量溴", "answer": "CH≡CH + 2Br2 → CHBr2CHBr2", "conds": [], "coeffs": [1, 2, 1]},
+  {"id": "c6h6-br2", "book": "选择性必修3", "topic": "烃", "prompt": "苯与液溴（溴化铁催化）", "answer": "C6H6 + Br2 --FeBr3--> C6H5Br + HBr", "conds": [["FeBr3", "溴化铁", "铁", "催化剂"]], "coeffs": [1, 1, 1, 1]},
+  {"id": "c6h6-hno3", "book": "选择性必修3", "topic": "烃", "prompt": "苯的硝化", "answer": "C6H6 + HNO3 --浓硫酸,加热--> C6H5NO2 + H2O", "conds": [["浓硫酸"]], "coeffs": [1, 1, 1, 1]},
+  {"id": "etbr-water", "book": "选择性必修3", "topic": "烃的衍生物", "prompt": "溴乙烷水解", "answer": "CH3CH2Br + NaOH --水,加热--> CH3CH2OH + NaBr", "conds": [["加热"]], "coeffs": [1, 1, 1, 1]},
+  {"id": "etbr-elim", "book": "选择性必修3", "topic": "烃的衍生物", "prompt": "溴乙烷消去", "answer": "CH3CH2Br + NaOH --乙醇,加热--> CH2=CH2↑ + NaBr + H2O", "conds": [["乙醇", "醇"], ["加热"]], "coeffs": [1, 1, 1, 1, 1]},
+  {"id": "ethene-lab", "book": "选择性必修3", "topic": "烃的衍生物", "prompt": "乙醇消去制乙烯（170℃）", "answer": "CH3CH2OH --浓硫酸,170℃--> CH2=CH2↑ + H2O", "conds": [["浓硫酸"], ["170C", "170度", "170℃"]], "coeffs": [1, 1, 1], "forbid": ["140C", "140度", "140℃"]},
+  {"id": "phenol-naoh", "book": "选择性必修3", "topic": "烃的衍生物", "prompt": "苯酚与氢氧化钠", "answer": "C6H5OH + NaOH → C6H5ONa + H2O", "conds": [], "coeffs": [1, 1, 1, 1]},
+  {"id": "phenol-br", "book": "选择性必修3", "topic": "烃的衍生物", "prompt": "苯酚与浓溴水", "answer": "C6H5OH + 3Br2 → C6H2Br3OH↓ + 3HBr", "conds": [], "coeffs": [1, 3, 1, 3]},
+  {"id": "phenolate-co2", "book": "选择性必修3", "topic": "烃的衍生物", "prompt": "苯酚钠溶液通入二氧化碳", "answer": "C6H5ONa + CO2 + H2O → C6H5OH + NaHCO3", "conds": [], "coeffs": [1, 1, 1, 1, 1]},
+  {"id": "silver-mirror", "book": "选择性必修3", "topic": "烃的衍生物", "prompt": "乙醛银镜反应", "answer": "CH3CHO + 2Ag(NH3)2OH --水浴加热--> CH3COONH4 + 2Ag↓ + 3NH3 + H2O", "conds": [["加热", "水浴"]], "coeffs": [1, 2, 1, 2, 3, 1]},
+  {"id": "cho-cuoh2", "book": "选择性必修3", "topic": "烃的衍生物", "prompt": "乙醛与新制氢氧化铜", "answer": "CH3CHO + 2Cu(OH)2 + NaOH --加热--> CH3COONa + Cu2O↓ + 3H2O", "conds": [["加热"]], "coeffs": [1, 2, 1, 1, 1, 3]},
+  {"id": "ester-base", "book": "选择性必修3", "topic": "烃的衍生物", "prompt": "乙酸乙酯碱性水解", "answer": "CH3COOCH2CH3 + NaOH --加热--> CH3COONa + CH3CH2OH", "conds": [["加热"]], "coeffs": [1, 1, 1, 1]}
+];
+const ION_SHOW = {"H+": "H⁺", "OH-": "OH⁻", "Na+": "Na⁺", "Ag+": "Ag⁺", "Cl-": "Cl⁻", "Ba2+": "Ba²⁺", "SO42-": "SO₄²⁻", "CO32-": "CO₃²⁻", "HCO3-": "HCO₃⁻", "Ca2+": "Ca²⁺", "Cu2+": "Cu²⁺", "Fe2+": "Fe²⁺", "Fe3+": "Fe³⁺", "ClO-": "ClO⁻", "Mn2+": "Mn²⁺", "[Al(OH)4]-": "[Al(OH)₄]⁻", "Al3+": "Al³⁺", "NH4+": "NH₄⁺", "NO3-": "NO₃⁻", "Br-": "Br⁻", "I-": "I⁻", "Cr2O72-": "Cr₂O₇²⁻", "CrO42-": "CrO₄²⁻", "SCN-": "SCN⁻", "Zn2+": "Zn²⁺", "e-": "e⁻", "[Cu(NH3)4]2+": "[Cu(NH₃)₄]²⁺", "[Ag(NH3)2]+": "[Ag(NH₃)₂]⁺", "AlO2-": "AlO₂⁻"};
+
+/* ---------- 高考版 / 初中版 ---------- */
+const APP_MODE = /[?&]mode=(junior|chuzhong|cz)\b/i.test(String((typeof location !== "undefined" && location.search) || "")) ? "junior" : "gaokao";
+
+function eqTerms(answer) {
+  /* Split an answer string into ordered terms (display order) with sides and signs. */
+  const s = String(answer || "");
+  let arrow = "to";
+  let cond = "";
+  let body = s;
+  const m = s.match(/\s*--([^>]*)-->\s*/);
+  let parts;
+  if (m) {
+    cond = m[1];
+    parts = [s.slice(0, m.index), s.slice(m.index + m[0].length)];
+  } else if (s.indexOf("⇌") >= 0) {
+    arrow = "rev";
+    parts = s.split(/\s*⇌\s*/);
+  } else {
+    parts = s.split(/\s*→\s*/);
+  }
+  const terms = [];
+  for (let side = 0; side < 2; side++) {
+    const chunk = String(parts[side] || "").trim();
+    const bits = chunk.split(/\s+(?=[+\-]\s)/);
+    for (let i = 0; i < bits.length; i++) {
+      let t = bits[i].trim();
+      let sign = 1;
+      if (t.indexOf("+ ") === 0) t = t.slice(2).trim();
+      else if (t.indexOf("- ") === 0) { t = t.slice(2).trim(); sign = -1; }
+      const mm = t.match(/^(\d*)(.*)$/);
+      terms.push({ side: side, sign: sign, c: mm[1] ? parseInt(mm[1], 10) : 1, f: mm[2], raw: t });
+    }
+  }
+  return { arrow: arrow, cond: cond, terms: terms };
+}
+
+function buildGaokaoCards() {
+  const list = [];
+  for (let i = 0; i < GAOKAO_DEF.length; i++) {
+    const d = GAOKAO_DEF[i];
+    const p = eqTerms(d.answer);
+    const left = [];
+    const right = [];
+    for (let k = 0; k < p.terms.length; k++) {
+      const t = p.terms[k];
+      /* a "- 2e-" term on the left moves to the right side for grading */
+      const onLeft = (t.side === 0) === (t.sign > 0);
+      (onLeft ? left : right).push(t.raw);
+    }
+    const accept = [];
+    if (d.el) {
+      accept.push(noSpace(d.answer));
+      accept.push(noSpace(d.answer).replace(/→/g, "="));
+    }
+    const card = C(d.id, d.topic, d.prompt, d.answer, left, right, p.arrow, d.conds, d.forbid, d.variants, accept);
+    card.book = d.book;
+    card.topic = d.topic;
+    card.ion = !!d.ion;
+    card.el = !!d.el;
+    card.rc = d.rc || "";
+    card.coeffs = d.coeffs;
+    list.push(card);
+  }
+  return list;
+}
+
+const GAOKAO_CARDS = buildGaokaoCards();
+
+function gaokaoGroups() {
+  const out = [];
+  let last = null;
+  for (let i = 0; i < GAOKAO_CARDS.length; i++) {
+    const c = GAOKAO_CARDS[i];
+    if (!last || last.book !== c.book || last.title !== c.topic) {
+      last = { book: c.book, title: c.topic, ids: [] };
+      out.push(last);
+    }
+    last.ids.push(c.id);
+  }
+  return out;
+}
+
+function cardCoeffs(card) {
+  if (card && card.coeffs) return card.coeffs.slice();
+  const p = eqTerms(card && card.answer);
+  return p.terms.map(function (t) { return t.c; });
+}
+
+/* ---------- display: blanked or full equation ---------- */
+const SUB_DIG = { "0": "₀", "1": "₁", "2": "₂", "3": "₃", "4": "₄", "5": "₅", "6": "₆", "7": "₇", "8": "₈", "9": "₉" };
+function prettyFormula(f) {
+  let tail = "";
+  let core = String(f || "");
+  const st = core.match(/((?:\((?:浓|稀|g|胶体|熔融|s|aq|l)\))?[↑↓]?)$/);
+  if (st && st[1]) { tail = st[1]; core = core.slice(0, core.length - tail.length); }
+  if (Object.prototype.hasOwnProperty.call(ION_SHOW, core)) return ION_SHOW[core] + tail;
+  core = core.replace(/([A-Za-z\)\]])(\d+)/g, function (_, a, d) {
+    return a + d.split("").map(function (x) { return SUB_DIG[x]; }).join("");
+  });
+  return core + tail;
+}
+
+function eqParts(card, blank) {
+  const p = eqTerms(card.answer);
+  const out = [];
+  let lastSide = 0;
+  for (let i = 0; i < p.terms.length; i++) {
+    const t = p.terms[i];
+    if (t.side !== lastSide) {
+      out.push({ kind: "arrow", arrow: p.arrow, cond: p.arrow === "rev" ? (card.rc || "") : String(p.cond || "").replace(/,/g, "、") });
+      lastSide = t.side;
+    } else if (i > 0) {
+      out.push({ kind: "op", text: t.sign < 0 ? "−" : "+" });
+    }
+    out.push({ kind: "term", c: t.c, f: prettyFormula(t.f), blank: blank });
+  }
+  return out;
+}
+
+function eqPlain(card, blank) {
+  const parts = eqParts(card, blank);
+  return parts.map(function (x) {
+    if (x.kind === "op") return " " + x.text + " ";
+    if (x.kind === "arrow") return x.cond ? " —" + x.cond + "→ " : (x.arrow === "rev" ? " ⇌ " : " → ");
+    return (x.blank ? "□" : (x.c === 1 ? "" : String(x.c))) + x.f;
+  }).join("");
+}
+
+function renderEq(node, card, blank) {
+  if (!node) return;
+  node.innerHTML = "";
+  if (!card) return;
+  const parts = eqParts(card, blank);
+  for (let i = 0; i < parts.length; i++) {
+    const x = parts[i];
+    const span = document.createElement("span");
+    if (x.kind === "op") {
+      span.className = "eq-op";
+      span.textContent = x.text;
+    } else if (x.kind === "arrow") {
+      span.className = "eq-arrow";
+      const top = document.createElement("span");
+      top.className = "eq-cond";
+      top.textContent = x.cond || "\u00a0";
+      const line = document.createElement("span");
+      line.className = "eq-line";
+      line.textContent = x.arrow === "rev" ? "⇌" : "⟶";
+      span.appendChild(top);
+      span.appendChild(line);
+    } else {
+      span.className = "eq-term";
+      if (x.blank) {
+        const b = document.createElement("span");
+        b.className = "eq-blank";
+        b.textContent = "\u00a0";
+        span.appendChild(b);
+      } else if (x.c !== 1) {
+        const k = document.createElement("span");
+        k.className = "eq-coef";
+        k.textContent = String(x.c);
+        span.appendChild(k);
+      }
+      span.appendChild(document.createTextNode(x.f));
+    }
+    node.appendChild(span);
+    if (i < parts.length - 1) node.appendChild(document.createTextNode(" "));
+  }
+}
+
+/* ---------- spoken coefficients ---------- */
+const NUM_HOMO = {
+  幺: "一", 衣: "一", 依: "一", 医: "一", 壹: "一", 伊: "一",
+  贰: "二", 儿: "二", 而: "二", 尔: "二", 耳: "二",
+  叁: "三", 伞: "三", 散: "三", 山: "三",
+  肆: "四", 寺: "四", 似: "四",
+  伍: "五", 午: "五", 舞: "五", 武: "五", 吾: "五", 无: "五",
+  陆: "六", 溜: "六", 刘: "六", 留: "六",
+  柒: "七", 期: "七", 妻: "七", 漆: "七", 其: "七", 起: "七",
+  捌: "八", 吧: "八", 巴: "八", 爸: "八", 拔: "八", 把: "八", 罢: "八",
+  玖: "九", 久: "九", 酒: "九", 就: "九",
+  拾: "十", 石: "十", 时: "十", 实: "十", 食: "十"
+};
+const COEFF_FILLER = /系数|配平|分别是|分别为|依次是|依次为|依次|分别|答案是|答案|应该是|应该|我觉得|我说|就是|然后|还有|空格|填空|填|是|为|等于|生成|箭头|加上|加|和|个|啊|呃|嗯|哦|吧$|呢|了|的/g;
+
+function coeffDigits(raw) {
+  let s = String(raw == null ? "" : raw);
+  s = s.replace(/[，。、,.；;：:!！?？\s"'“”‘’（）()\-—_·]+/g, "");
+  s = s.replace(COEFF_FILLER, "");
+  let o = "";
+  for (let i = 0; i < s.length; i++) {
+    const ch = s[i];
+    o += Object.prototype.hasOwnProperty.call(NUM_HOMO, ch) ? NUM_HOMO[ch] : ch;
+  }
+  if (!o) return "";
+  if (!/^[0-9零〇一二两俩三四五六七八九十]+$/.test(o)) return "";
+  return o.replace(/两|俩/g, "二");
+}
+
+function spellings(n) {
+  const out = [String(n)];
+  const D = ["零", "一", "二", "三", "四", "五", "六", "七", "八", "九"];
+  if (n < 10) out.push(D[n]);
+  else if (n < 20) {
+    out.push("十" + (n % 10 ? D[n % 10] : ""));
+    out.push("一十" + (n % 10 ? D[n % 10] : ""));
+    out.push("一" + D[n % 10]);
+  } else if (n < 100) {
+    out.push(D[Math.floor(n / 10)] + "十" + (n % 10 ? D[n % 10] : ""));
+    out.push(D[Math.floor(n / 10)] + D[n % 10]);
+  }
+  return out;
+}
+
+function digitsMatch(str, expected) {
+  /* Can str be read as exactly the expected coefficient sequence? */
+  const memo = {};
+  function go(pos, k) {
+    const key = pos + ":" + k;
+    if (key in memo) return memo[key];
+    let ok = false;
+    if (k === expected.length) ok = pos === str.length;
+    else {
+      const sp = spellings(expected[k]);
+      for (let i = 0; i < sp.length && !ok; i++) {
+        if (str.substr(pos, sp[i].length) === sp[i]) ok = go(pos + sp[i].length, k + 1);
+      }
+    }
+    memo[key] = ok;
+    return ok;
+  }
+  return go(0, 0);
+}
+
+function readDigits(str) {
+  /* Greedy reading for display only. */
+  const D = { 零: 0, 〇: 0, 一: 1, 二: 2, 三: 3, 四: 4, 五: 5, 六: 6, 七: 7, 八: 8, 九: 9 };
+  const out = [];
+  let i = 0;
+  while (i < str.length) {
+    const ch = str[i];
+    if (/[0-9]/.test(ch)) { out.push(parseInt(ch, 10)); i += 1; continue; }
+    if (ch === "十") {
+      const nx = D[str[i + 1]];
+      if (nx != null && nx > 0) { out.push(10 + nx); i += 2; } else { out.push(10); i += 1; }
+      continue;
+    }
+    const d = D[ch];
+    if (d != null && str[i + 1] === "十") {
+      const nx = D[str[i + 2]];
+      if (nx != null && nx > 0) { out.push(d * 10 + nx); i += 3; } else { out.push(d * 10); i += 2; }
+      continue;
+    }
+    if (d != null) out.push(d);
+    i += 1;
+  }
+  return out;
+}
+
+function gradeCoeffSpeech(card, raw) {
+  const exp = cardCoeffs(card);
+  const cands = [String(raw || ""), fixSTT(String(raw || ""))];
+  let firstDigits = "";
+  for (let i = 0; i < cands.length; i++) {
+    const d = coeffDigits(cands[i]);
+    if (!d) continue;
+    if (!firstDigits) firstDigits = d;
+    if (digitsMatch(d, exp)) return { numeric: true, ok: true, said: exp.slice() };
+  }
+  if (!firstDigits) return { numeric: false, ok: false, said: [] };
+  return { numeric: true, ok: false, said: readDigits(firstDigits) };
+}
+
+function gradeBlank(card, transcripts) {
+  const list = (Array.isArray(transcripts) ? transcripts : [transcripts]).filter(Boolean);
+  let numericMiss = null;
+  for (let i = 0; i < list.length; i++) {
+    const r = gradeCoeffSpeech(card, list[i]);
+    if (r.ok) return { ok: true, heard: "听到系数：" + r.said.join("、"), via: "coeff" };
+    if (r.numeric && !numericMiss) numericMiss = r;
+  }
+  /* full equation read aloud: coefficients and species must match; conditions are shown, not required */
+  const relaxed = Object.assign({}, card, { conds: [] });
+  const full = gradeSpoken(relaxed, list);
+  if (full.ok) return { ok: true, heard: full.heard, via: "full" };
+  if (numericMiss) return { ok: false, heard: "听到系数：" + (numericMiss.said.length ? numericMiss.said.join("、") : "（没听清）"), via: "coeff" };
+  return { ok: false, heard: full.heard, via: "full" };
+}
+
+const GAOKAO_SAY = {
+  "anode-zn": "锌失去两个电子，生成锌离子",
+  "cathode-h": "两个氢离子得到两个电子，生成氢气",
+  "fuel-acid-pos": "氧气加四个氢离子，得到四个电子，生成两个水",
+  "fuel-base-neg": "氢气加两个氢氧根离子，失去两个电子，生成两个水",
+  "o2-corrosion": "氧气加两个水，得到四个电子，生成四个氢氧根离子",
+  "fe-anode": "铁失去两个电子，生成亚铁离子",
+  "cu-cathode": "铜离子得到两个电子，生成铜",
+  "nacl-melt": "两个熔融氯化钠，在通电条件下，生成两个钠加氯气",
+  "mgcl2-melt": "熔融氯化镁，在通电条件下，生成镁加氯气",
+  "al2o3-melt": "两个熔融氧化铝，在通电、冰晶石条件下，生成四个铝加三个氧气",
+  "ethene-br2": "乙烯加溴，生成一，二二溴乙烷",
+  "c2h2-br2": "乙炔加两个溴，生成一，一，二，二四溴乙烷",
+  "etoh-ox": "两个乙醇加氧气，在铜作催化剂、加热条件下，生成两个乙醛加两个水",
+  "c6h6-br2": "苯加溴，在溴化铁作催化剂条件下，生成溴苯加溴化氢",
+  "etbr-water": "溴乙烷加氢氧化钠，在水溶液中加热，生成乙醇加溴化钠",
+  "etbr-elim": "溴乙烷加氢氧化钠，在乙醇溶液中加热，生成乙烯气体加溴化钠加水",
+  "fe-colloid": "氯化铁加三个水，在加热条件下，生成氢氧化铁胶体加三个氯化氢"
+};
+
+function answerSpeech(card) {
+  if (card && GAOKAO_SAY[card.id] && APP_MODE !== "junior") return GAOKAO_SAY[card.id];
+  return speakEquation(card.answer);
+}
+
+function coeffSpeakText(card) {
+  const exp = cardCoeffs(card);
+  return "系数依次是：" + exp.map(intToCn).join("、") + "。";
+}
+
+const CARDS = APP_MODE === "junior" ? JUNIOR_CARDS : GAOKAO_CARDS;
+const STORE = APP_MODE === "junior" ? "chuzhong-chem-eq-v1" : "gaokao-chem-blank-v1";
 const BOX_DAYS = [0, 1, 2, 4, 7, 15];
 const INSERTS = ["→", "⇌", "↑", "↓", "加热", "点燃", "(浓)", "(稀)", "(g)", "+", "=", "℃"];
 
@@ -435,7 +1003,7 @@ function tidy(raw) {
   s = s.split("<==>").join("⇌").split("<=>").join("⇌").split("<->").join("⇌");
   s = s.split("⇋").join("⇌").split("↔").join("⇌");
   s = s.split("--->").join("→").split("-->").join("→").split("=>").join("→").split("->").join("→");
-  s = s.replace(/-+→/g, "→");
+  s = s.replace(/-{2,}→/g, "→");
   let p = "";
   let i = 0;
   while (i < s.length) {
@@ -642,7 +1210,7 @@ function saveRecs(recs) {
   }
 }
 
-const REQUIRED1 = [
+const JUNIOR_REQUIRED = [
   "p-o2","s-o2","c-o2","c-o2-incomplete","fe-o2","mg-o2","al-o2","cu-o2","h2-o2","co-o2",
   "ch4-o2","electrolysis-water","h2-cuo","cuo-c","c-fe2o3","c-co2","co-cuo","co-fe2o3","co2-h2o","h2co3-decomp",
   "caoh2-co2","caco3-co2","naoh-co2","caco3-heat","cao-water","malachite","na-water","fe-cuso4","zn-cuso4","mg-cuso4",
@@ -653,13 +1221,16 @@ const REQUIRED1 = [
   "cuso4-5h2o-heat","so2-naoh","kmno4","kclo3","h2o2","zn-h2so4","caco3-hcl"
 ];
 
-const CATALOG_GROUPS = [
+const JUNIOR_GROUPS = [
   { title: "氧气与氢气", ids: ["p-o2","s-o2","c-o2","c-o2-incomplete","fe-o2","mg-o2","al-o2","cu-o2","h2-o2","co-o2","ch4-o2","electrolysis-water","h2-cuo"] },
   { title: "碳和二氧化碳", ids: ["cuo-c","c-fe2o3","c-co2","co-cuo","co-fe2o3","co2-h2o","h2co3-decomp","caoh2-co2","caco3-co2","naoh-co2","caco3-heat","cao-water","malachite"] },
   { title: "金属", ids: ["na-water","fe-cuso4","zn-cuso4","mg-cuso4","cu-agno3","fe-agno3","zn-hcl","fe-hcl","mg-hcl","al-hcl","fe-h2so4","mg-h2so4","al-h2so4"] },
   { title: "酸碱盐", ids: ["naoh-hcl","naoh-h2so4","caoh2-hcl","koh-hcl","cuoh2-h2so4","cuoh2-hcl","aloh3-hcl","baoh2-h2so4","fe2o3-hcl","fe2o3-h2so4","cuo-hcl","cuo-h2so4","mgo-h2so4","al2o3-hcl","na2co3-hcl","nahco3-hcl","na2co3-h2so4","mgco3-hcl","naoh-cuso4","fecl3-naoh","naoh-mgcl2","caoh2-na2co3","cacl2-na2co3","nacl-agno3","hcl-agno3","h2so4-bacl2","bacl2-na2so4","nahco3-heat","nh4cl-naoh","nh4cl-caoh2","cuso4-water","cuso4-5h2o-heat","so2-naoh"] },
   { title: "实验室制取", ids: ["kmno4","kclo3","h2o2","zn-h2so4","caco3-hcl"] }
 ];
+
+const REQUIRED1 = APP_MODE === "junior" ? JUNIOR_REQUIRED : GAOKAO_CARDS.map(function (c) { return c.id; });
+const CATALOG_GROUPS = APP_MODE === "junior" ? JUNIOR_GROUPS : gaokaoGroups();
 
 function practiceCards() {
   const set = {};
@@ -669,7 +1240,9 @@ function practiceCards() {
 }
 
 function taskHint(card) {
-  return "写出化学方程式";
+  if (card && card.el) return "填上电极反应式的系数";
+  if (card && card.ion) return "填上离子方程式的系数";
+  return "填上配平系数";
 }
 
 function chooseCard(recs, avoid, now) {
@@ -1069,6 +1642,33 @@ const NAME_FORMULA = [
   ["磷", "P"],
 ];
 
+
+const GAOKAO_NAMES = [
+  ["一水合氨", "NH3·H2O"], ["氨水", "NH3·H2O"], ["氢氧化钾", "KOH"], ["溴化钾", "KBr"], ["碘化钾", "KI"],
+  ["碘单质", "I2"], ["碘", "I2"], ["氟气", "F2"], ["液溴", "Br2"], ["溴水", "Br2"], ["溴单质", "Br2"],
+  ["硫化亚铁", "FeS"], ["硫化亚铜", "Cu2S"], ["亚硫酸", "H2SO3"], ["硅酸钙", "CaSiO3"], ["碳酸氢铵", "NH4HCO3"],
+  ["二硫化亚铁", "FeS2"], ["黄铁矿", "FeS2"], ["氮化镁", "Mg3N2"], ["氧化汞", "HgO"], ["汞", "Hg"],
+  ["钠离子", "Na+"], ["次氯酸根离子", "ClO-"], ["次氯酸根", "ClO-"], ["锰离子", "Mn2+"],
+  ["四羟基合铝酸根离子", "[Al(OH)4]-"], ["四羟基合铝酸根", "[Al(OH)4]-"], ["偏铝酸根离子", "AlO2-"], ["偏铝酸根", "AlO2-"],
+  ["硝酸根离子", "NO3-"], ["硝酸根", "NO3-"], ["溴离子", "Br-"], ["碘离子", "I-"],
+  ["重铬酸根离子", "Cr2O72-"], ["重铬酸根", "Cr2O72-"], ["铬酸根离子", "CrO42-"], ["铬酸根", "CrO42-"],
+  ["硫氰根离子", "SCN-"], ["硫氰根", "SCN-"], ["硫氰化铁", "Fe(SCN)3"], ["碘化银", "AgI"], ["硫酸钙", "CaSO4"],
+  ["四氨合铜离子", "[Cu(NH3)4]2+"], ["二氨合银离子", "[Ag(NH3)2]+"], ["氢氧化二氨合银", "Ag(NH3)2OH"], ["银氨溶液", "Ag(NH3)2OH"],
+  ["二氧化铅", "PbO2"], ["硫酸铅", "PbSO4"], ["铅", "Pb"],
+  ["溴苯", "C6H5Br"], ["硝基苯", "C6H5NO2"], ["苯酚钠", "C6H5ONa"], ["苯酚", "C6H5OH"], ["三溴苯酚", "C6H2Br3OH"], ["苯", "C6H6"],
+  ["溴乙烷", "CH3CH2Br"], ["溴化钠", "NaBr"], ["溴化氢", "HBr"], ["乙酸铵", "CH3COONH4"], ["氧化亚铜", "Cu2O"],
+  ["葡萄糖", "C6H12O6"], ["四溴乙烷", "CHBr2CHBr2"], ["二溴乙烷", "CH2BrCH2Br"], ["氢氧化铁胶体", "Fe(OH)3(胶体)"],
+  ["八水合氢氧化钡", "Ba(OH)2·8H2O"], ["氢氧化钡晶体", "Ba(OH)2·8H2O"], ["四氟化硅", "SiF4"], ["电子", "e-"], ["氟化氢", "HF"], ["氢氟酸", "HF"], ["溴", "Br2"], ["熔融氯化钠", "NaCl(熔融)"], ["熔融氯化镁", "MgCl2(熔融)"], ["熔融氧化铝", "Al2O3(熔融)"]
+];
+for (let i = 0; i < GAOKAO_NAMES.length; i++) {
+  const nm = GAOKAO_NAMES[i];
+  let have = false;
+  for (let j = 0; j < NAME_FORMULA.length; j++) if (NAME_FORMULA[j][0] === nm[0]) { have = true; break; }
+  if (!have) NAME_FORMULA.push(nm);
+  else if (nm[0] === "溴") {
+    for (let j = 0; j < NAME_FORMULA.length; j++) if (NAME_FORMULA[j][0] === "溴") NAME_FORMULA[j] = nm;
+  }
+}
 NAME_FORMULA.sort((a, b) => b[0].length - a[0].length);
 STT_FIX.sort((a, b) => b[0].length - a[0].length);
 
@@ -1223,6 +1823,23 @@ const COMMON_SPEAK = {
   N: "氮",
   P: "磷",
 };
+(function () {
+  const firstName = {};
+  for (let i = 0; i < GAOKAO_NAMES.length; i++) {
+    const f = GAOKAO_NAMES[i][1];
+    if (!firstName[f] && GAOKAO_NAMES[i][0] !== "碘" && GAOKAO_NAMES[i][0] !== "苯" ) firstName[f] = GAOKAO_NAMES[i][0];
+  }
+  firstName.I2 = "碘"; firstName.C6H6 = "苯"; firstName.Br2 = "溴";
+  firstName["Ba(OH)2·8H2O"] = "八水合氢氧化钡"; firstName["NH3·H2O"] = "一水合氨";
+  const keys = Object.keys(firstName);
+  for (let i = 0; i < keys.length; i++) {
+    const f = keys[i];
+    const pf = parseTerm(f).f;
+    if (!COMMON_SPEAK[f]) COMMON_SPEAK[f] = firstName[f];
+    if (!COMMON_SPEAK[pf]) COMMON_SPEAK[pf] = firstName[f];
+  }
+})();
+
 
 function replaceAll(s, a, b) {
   return s.split(a).join(b);
@@ -2047,6 +2664,8 @@ function floatToWav(float32, sampleRate) {
     verdict: document.getElementById("verdict"),
     answer: document.getElementById("answer"),
     heard: document.getElementById("heard"),
+    blank: document.getElementById("blank"),
+    howto: document.getElementById("howto"),
   };
 
   let recs = {};
@@ -2346,9 +2965,12 @@ function floatToWav(float32, sampleRate) {
   function showCard() {
     if (el.task) el.task.textContent = taskHint(card);
     el.prompt.textContent = shortPrompt(card);
+    renderEq(el.blank, card, true);
+    fitLine(el.blank);
     el.verdict.textContent = "";
     el.verdict.className = "verdict";
     el.answer.textContent = "";
+    el.answer.className = "";
     el.heard.textContent = "";
     paintMic();
     markActive();
@@ -2404,7 +3026,7 @@ function floatToWav(float32, sampleRate) {
     const order = catalogOrder();
     card = order[0] || card;
     showCard();
-    setMode("idle", "初中方程式都练完了，可以从头再来，或点左边再练。");
+    setMode("idle", APP_MODE === "junior" ? "初中方程式都练完了，可以从头再来，或点左边再练。" : "高考方程式都练完了，可以从头再来，或点左边再练。");
   }
 
   function renderCatalog() {
@@ -2413,17 +3035,31 @@ function floatToWav(float32, sampleRate) {
     box.innerHTML = "";
     const kicker = document.createElement("div");
     kicker.className = "cat-kicker";
-    kicker.textContent = "初中化学";
+    kicker.textContent = APP_MODE === "junior" ? "初中化学" : "高考化学";
     box.appendChild(kicker);
     const title = document.createElement("div");
     title.className = "cat-title";
-    title.textContent = "九年级方程式";
+    title.textContent = APP_MODE === "junior" ? "九年级方程式 · 填系数" : "人教版新教材 · 填系数";
     box.appendChild(title);
+    const sw = document.createElement("a");
+    sw.className = "mode-switch";
+    sw.href = APP_MODE === "junior" ? "?mode=gaokao" : "?mode=junior";
+    sw.textContent = APP_MODE === "junior" ? "切换到高考版" : "切换到初中版";
+    box.appendChild(sw);
+    let lastBook = "";
     const byId = {};
     for (let i = 0; i < CARDS.length; i++) byId[CARDS[i].id] = CARDS[i];
     for (let g = 0; g < CATALOG_GROUPS.length; g++) {
       const group = CATALOG_GROUPS[g];
-      const h = document.createElement("h2");
+      if (group.book && group.book !== lastBook) {
+        const hb = document.createElement("h2");
+        hb.className = "book";
+        hb.textContent = group.book;
+        box.appendChild(hb);
+        lastBook = group.book;
+      }
+      const h = document.createElement(group.book ? "h3" : "h2");
+      if (group.book) h.className = "topic";
       h.textContent = group.title;
       box.appendChild(h);
       for (let i = 0; i < group.ids.length; i++) {
@@ -2438,12 +3074,39 @@ function floatToWav(float32, sampleRate) {
         name.textContent = shortPrompt(item);
         const formula = document.createElement("span");
         formula.className = "eq-formula";
-        formula.textContent = item.answer;
+        renderEq(formula, item, !isPassed(item.id));
         b.appendChild(name);
         b.appendChild(formula);
         b.addEventListener("click", function () { selectCard(item.id); });
         box.appendChild(b);
       }
+    }
+  }
+
+  function fitOne(n) {
+    if (!n) return;
+    n.style.transform = "";
+    const max = n.clientWidth;
+    if (max <= 0) return;
+    if (n.scrollWidth <= max + 0.5) return;
+    n.style.transformOrigin = "left center";
+    n.style.transform = "scale(" + (max / n.scrollWidth) + ")";
+  }
+
+  function fitLine(n) {
+    if (!n || !n.firstChild) return;
+    n.style.fontSize = "";
+    const base = parseFloat(window.getComputedStyle(n).fontSize) || 20;
+    let size = base;
+    for (let k = 0; k < 8; k++) {
+      const kids = n.children;
+      if (!kids.length) return;
+      const top0 = kids[0].offsetTop;
+      const lastKid = kids[kids.length - 1];
+      if (Math.abs(lastKid.offsetTop + lastKid.offsetHeight - (kids[0].offsetTop + kids[0].offsetHeight)) < 4 || size <= base * 0.62) return;
+      size = size * 0.92;
+      n.style.fontSize = size.toFixed(1) + "px";
+      void top0;
     }
   }
 
@@ -2454,7 +3117,14 @@ function floatToWav(float32, sampleRate) {
     for (let i = 0; i < nodes.length; i++) {
       const on = nodes[i].dataset.id === card.id;
       nodes[i].classList.toggle("active", on);
-      nodes[i].classList.toggle("passed", isPassed(nodes[i].dataset.id));
+      const wasPassed = nodes[i].classList.contains("passed");
+      const nowPassed = isPassed(nodes[i].dataset.id);
+      nodes[i].classList.toggle("passed", nowPassed);
+      if (nowPassed && !wasPassed) {
+        const item = CARDS.filter(function (c) { return c.id === nodes[i].dataset.id; })[0];
+        const fNode = nodes[i].querySelector(".eq-formula");
+        if (item && fNode) { renderEq(fNode, item, false); fitOne(fNode); }
+      }
       if (on) act = nodes[i];
     }
     if (!act) return;
@@ -2671,13 +3341,21 @@ function floatToWav(float32, sampleRate) {
       return;
     }
     el.heard.textContent = fixSTT(clean[0]);
-    const result = gradeSpoken(card, clean);
+    const result = gradeBlank(card, clean);
+    if (result.heard) el.heard.textContent = result.heard;
     const ok = result.ok;
     recs[card.id] = applyResult(recs[card.id], ok, Date.now());
     if (booted) saveRecs(recs);
     el.verdict.textContent = ok ? "对了" : "错了";
     el.verdict.className = "verdict " + (ok ? "ok" : "bad");
-    el.answer.textContent = card.answer;
+    if (ok) {
+      renderEq(el.blank, card, false);
+      fitLine(el.blank);
+    } else {
+      renderEq(el.answer, card, false);
+      el.answer.className = "eqline";
+      fitLine(el.answer);
+    }
     markActive();
     setMode("speaking", ok ? "对了" : "错了，正在读出正确答案");
     const seed = Date.now();
@@ -2694,9 +3372,9 @@ function floatToWav(float32, sampleRate) {
       const i = Math.abs(seed) % BAD_LEAD.length;
       speakParts([
         { file: "bad-" + i, text: BAD_LEAD[i], rate: style.rateTalk, pitch: style.pitch },
-        { file: "ans-" + card.id, text: speakEquation(card.answer) + "。", rate: style.rateAnswer, pitch: style.pitch }
+        { file: (APP_MODE === "junior" ? "ans-" : "gk-") + card.id, text: (APP_MODE === "junior" ? "" : coeffSpeakText(card)) + answerSpeech(card) + "。", rate: style.rateAnswer, pitch: style.pitch }
       ], function () {
-        setMode("idle", "对照正确答案后，再点按钮重说一次。");
+        setMode("idle", "对照正确答案后，再点按钮说一次系数。");
       });
     }
   }
@@ -2934,18 +3612,12 @@ function floatToWav(float32, sampleRate) {
 
   recs = loadRecs();
   booted = true;
+  document.title = APP_MODE === "junior" ? "初中化学方程式配平系数" : "高考化学方程式配平系数";
+  el.catalog.setAttribute("aria-label", APP_MODE === "junior" ? "初中可练习的方程式" : "高考可练习的方程式");
   function fitCatalogFormulas() {
     if (!el.catalog) return;
     const nodes = el.catalog.querySelectorAll(".eq-formula");
-    for (let i = 0; i < nodes.length; i++) {
-      const n = nodes[i];
-      n.style.transform = "";
-      const max = n.clientWidth;
-      if (max <= 0) continue;
-      if (n.scrollWidth <= max + 0.5) continue;
-      n.style.transformOrigin = "left center";
-      n.style.transform = "scale(" + (max / n.scrollWidth) + ")";
-    }
+    for (let i = 0; i < nodes.length; i++) fitOne(nodes[i]);
   }
 
   renderCatalog();
