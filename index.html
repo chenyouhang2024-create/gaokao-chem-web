@@ -4,8 +4,16 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="color-scheme" content="light dark" />
+  <meta name="theme-color" content="#f3eee4" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#1c1916" media="(prefers-color-scheme: dark)" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="化学配平" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
+  <link rel="icon" type="image/png" sizes="512x512" href="icons/icon-512.png" />
   <script>
   (function () {
     var PHONE = 600;
@@ -141,7 +149,8 @@
       overflow-y: auto;
       overflow-x: hidden;
       scrollbar-width: none;
-      padding: calc(18px + var(--sat)) 14px calc(28px + var(--sab)) 16px;
+      -webkit-overflow-scrolling: touch;
+      padding: calc(18px + var(--sat)) 14px calc(40px + var(--sab)) 16px;
       text-align: left;
       background: transparent;
     }
@@ -162,6 +171,8 @@
       font-size: 15px;
       font-weight: 650;
       margin: 0 0 14px;
+      white-space: nowrap;
+      letter-spacing: 0;
     }
     #catalog h2 {
       font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
@@ -182,7 +193,7 @@
       cursor: pointer;
       color: inherit;
       margin: 0 0 2px;
-      overflow: hidden;
+      overflow: auto;
     }
     #catalog button.eq:hover { background: color-mix(in srgb, var(--ink) 6%, transparent); }
     #catalog button.eq.active { background: color-mix(in srgb, var(--ink) 10%, transparent); }
@@ -234,6 +245,7 @@
       overflow: visible;
     }
     main {
+      position: relative;
       flex: 1 1 auto;
       width: auto;
       min-width: 0;
@@ -243,22 +255,60 @@
       display: flex;
       flex-direction: column;
       align-items: stretch;
-      justify-content: flex-start;
+      justify-content: center;
       text-align: center;
-      gap: 0;
-      padding: calc(24px + var(--sat)) 20px calc(16px + var(--sab));
+      gap: 18px;
+      padding: calc(40px + var(--sat)) calc(20px + var(--sar)) calc(20px + var(--sab)) 20px;
     }
     #practice {
-      flex: 1 1 auto;
+      flex: 0 1 auto;
       min-height: 0;
       width: 100%;
       overflow: auto;
       scrollbar-width: none;
       display: flex;
       flex-direction: column;
-      align-items: center;
-      justify-content: center;
+      align-items: stretch;
+      justify-content: flex-start;
     }
+    #stage {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      width: max-content;
+      max-width: 100%;
+      margin: 0 auto;
+      text-align: left;
+    }
+    #fs-btn {
+      appearance: none;
+      -webkit-appearance: none;
+      position: absolute;
+      top: calc(8px + var(--sat));
+      right: calc(10px + var(--sar));
+      z-index: 8;
+      margin: 0;
+      padding: 0 11px;
+      min-height: 30px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: color-mix(in srgb, var(--bg) 86%, var(--ink) 8%);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+      font-size: 12px;
+      font-weight: 650;
+      letter-spacing: 0.08em;
+      cursor: pointer;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+      white-space: nowrap;
+    }
+    #fs-btn:active { background: color-mix(in srgb, var(--ink) 10%, var(--bg)); }
+    html:fullscreen,
+    html:-webkit-full-screen {
+      background: var(--bg);
+    }
+
     #practice::-webkit-scrollbar {
       width: 0;
       height: 0;
@@ -270,8 +320,9 @@
       font-weight: 650;
       letter-spacing: 0.16em;
       color: var(--ink);
-      margin: 0 0 10px;
+      margin: 0 0 6px;
       min-height: 0;
+      text-align: left;
     }
     #prompt {
       font-size: clamp(20px, 4vw, 30px);
@@ -280,20 +331,21 @@
       font-weight: 600;
       min-height: 0;
       max-width: 100%;
-      margin: 0 0 14px;
+      margin: 0 0 10px;
+      text-align: left;
     }
     #eq-wrap {
       display: grid;
       grid-template-columns: minmax(0, max-content) auto;
       grid-template-rows: auto auto auto;
       align-items: center;
-      justify-content: center;
+      justify-content: start;
       justify-items: stretch;
-      width: 100%;
+      width: max-content;
       max-width: 100%;
       column-gap: 0.4em;
       row-gap: 0.45em;
-      margin: 0 0 10px;
+      margin: 0;
       padding: 0.15em 0;
       box-sizing: border-box;
       transform-origin: center center;
@@ -343,7 +395,7 @@
       flex: 1 1 auto;
       display: flex;
       flex-direction: column;
-      align-items: center;
+      align-items: stretch;
       justify-content: flex-end;
       gap: 10px;
       min-width: 0;
@@ -353,7 +405,7 @@
       display: flex;
       flex: 0 0 auto;
       flex-wrap: nowrap;
-      justify-content: center;
+      justify-content: flex-end;
       align-items: flex-end;
       gap: 0.3em 0.42em;
       width: 100%;
@@ -368,17 +420,17 @@
       -webkit-appearance: none;
       flex: 0 0 auto;
       align-self: flex-end;
-      margin: 0 0 0 auto;
-      padding: 0 14px;
-      min-height: 34px;
+      margin: 0;
+      padding: 0 16px;
+      min-height: 54px;
       border: 1px solid var(--line);
-      border-radius: 8px;
+      border-radius: 10px;
       background: color-mix(in srgb, var(--bg) 86%, var(--ink) 8%);
       color: var(--ink);
       font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
-      font-size: 13px;
+      font-size: 15px;
       font-weight: 650;
-      letter-spacing: 0.14em;
+      letter-spacing: 0.12em;
       cursor: pointer;
       touch-action: manipulation;
       -webkit-tap-highlight-color: transparent;
@@ -427,7 +479,7 @@
       gap: 8px;
       width: max-content;
       max-width: 100%;
-      margin: 0 8px 0 0;
+      margin: 0;
       padding: 0;
     }
     #keypad button {
@@ -513,13 +565,20 @@
       margin: 0;
     }
     #blank:empty, #howto:empty { display: none; }
+    #howto, #status {
+      box-sizing: border-box;
+      width: 0;
+      min-width: 100%;
+      max-width: 100%;
+    }
     #howto {
       font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
       font-size: 12px;
+      line-height: 1.45;
       color: var(--muted);
-      margin: 0 0 10px;
-      max-width: 100%;
+      margin: 8px 0 0;
       letter-spacing: 0.02em;
+      text-align: left;
     }
     .eq-term, .eq-op, .eq-arrow { white-space: nowrap; display: inline-flex; align-items: baseline; }
     .eq-arrow {
@@ -546,9 +605,23 @@
       vertical-align: -0.12em;
       opacity: 0.75;
     }
-    .eq-coef { margin-right: 0.04em; color: var(--ok); font-weight: 650; }
+    .eq-coef, .eq-blank { font-variant-numeric: tabular-nums; }
+    .eq-coef {
+      display: inline-block;
+      text-align: end;
+      box-sizing: border-box;
+      margin-right: 0.04em;
+      color: var(--ok);
+      font-weight: 650;
+    }
     .eq-coef.fill { color: var(--fill); font-weight: 800; font-size: 1.06em; }
     .eq-coef.wrong { color: var(--bad); font-weight: 800; font-size: 1.06em; }
+    .eq-coef.omitted {
+      visibility: hidden;
+      font-weight: 800;
+      font-size: 1.06em;
+      margin-right: 0.04em;
+    }
     #answer.eqline { margin: 0; }
     #answer.eqline .eq-coef {
       color: var(--ok-coef);
@@ -646,8 +719,8 @@
       display: flex;
       flex-direction: row;
       align-items: flex-end;
-      justify-content: flex-start;
-      gap: 14px;
+      justify-content: flex-end;
+      gap: 18px;
       width: 100%;
       max-width: 100%;
       min-width: 0;
@@ -717,8 +790,8 @@
 
     /* Phone landscape practice layout (native landscape, or CSS-rotated portrait). */
     html.phone-landscape #catalog-shell {
-      width: min(200px, 26cqw);
-      min-width: 132px;
+      width: min(224px, 28cqw);
+      min-width: 148px;
       position: relative;
     }
     /* Light gray edge on the catalog's outer left (below the status bar when the UI is rotated). */
@@ -734,15 +807,15 @@
       z-index: 3;
     }
     html.phone-landscape #catalog {
-      padding: calc(8px + var(--sat)) 8px calc(16px + var(--sab)) calc(10px + var(--sal));
+      padding: calc(8px + var(--sat)) 8px calc(36px + var(--sab)) calc(10px + var(--sal));
     }
     html.phone-landscape #catalog .cat-kicker { font-size: 10px; }
-    html.phone-landscape #catalog .cat-title { font-size: 13px; margin: 0 0 8px; }
+    html.phone-landscape #catalog .cat-title { font-size: 13px; margin: 0 0 8px; white-space: nowrap; letter-spacing: 0; }
     html.phone-landscape #catalog h2.book { font-size: 12px; margin: 12px 0 2px; }
     html.phone-landscape #catalog h3.topic, html.phone-landscape #catalog h2 { font-size: 11px; margin: 8px 0 3px; }
     html.phone-landscape #catalog button.eq { padding: 4px 6px; }
     html.phone-landscape #catalog .eq-name { font-size: 10px; }
-    html.phone-landscape #catalog .eq-formula { font-size: 12px; }
+    html.phone-landscape #catalog .eq-formula { font-size: 13px; }
     html.phone-landscape #catalog .mode-switch { font-size: 11px; padding: 2px 8px; }
     html.phone-landscape #redo-bar {
       max-height: 30%;
@@ -763,40 +836,50 @@
     html.phone-landscape main {
       flex-direction: column;
       align-items: stretch;
-      justify-content: flex-start;
-      gap: 8px;
-      padding: calc(8px + var(--sat)) calc(10px + var(--sar)) calc(8px + var(--sab)) 10px;
+      justify-content: center;
+      gap: 10px;
+      padding: calc(8px + var(--sat)) calc(14px + var(--sar)) calc(8px + var(--sab)) 12px;
+    }
+    html.phone-landscape #fs-btn {
+      top: calc(6px + var(--sat));
+      right: calc(8px + var(--sar));
+      min-height: 28px;
+      padding: 0 10px;
+      font-size: 11px;
+      border-radius: 7px;
     }
     html.phone-landscape #practice {
-      flex: 1 1 auto;
+      flex: 0 1 auto;
       min-width: 0;
       min-height: 0;
-      justify-content: center;
+      justify-content: flex-start;
       align-items: stretch;
       padding-bottom: 0;
+      overflow: auto;
     }
     html.phone-landscape #task {
       font-size: 11px;
       font-weight: 650;
       letter-spacing: 0.1em;
       color: var(--muted);
-      margin: 0 0 4px;
-      text-align: center;
+      margin: 0 0 3px;
+      text-align: left;
     }
     html.phone-landscape #prompt {
       font-size: clamp(14px, 3.4cqh, 17px);
       font-weight: 600;
       letter-spacing: 0.02em;
       line-height: 1.3;
-      margin: 0 0 8px;
-      text-align: center;
+      margin: 0 0 6px;
+      text-align: left;
     }
     html.phone-landscape #eq-wrap {
-      margin: 0 0 6px;
-      padding: 0.08em 0;
+      margin: 0;
+      padding: 0.15em 0 0;
       column-gap: 0.28em;
-      row-gap: 0.4em;
-      width: 100%;
+      row-gap: 0.28em;
+      width: max-content;
+      max-width: 100%;
     }
     html.phone-landscape #blank,
     html.phone-landscape #answer,
@@ -808,18 +891,27 @@
       justify-content: flex-start;
       line-height: 1.2;
     }
-    html.phone-landscape #howto { display: none; }
+    html.phone-landscape #howto {
+      display: block;
+      font-size: 10px;
+      line-height: 1.35;
+      letter-spacing: 0.01em;
+      margin: 4px 0 0;
+      text-align: left;
+    }
     html.phone-landscape #input-row {
       flex: 0 0 auto;
       align-items: flex-end;
-      justify-content: flex-start;
-      gap: 14px;
+      justify-content: flex-end;
+      gap: 16px;
       min-height: 0;
       padding: 0;
     }
     html.phone-landscape #slot-col {
-      justify-content: center;
-      gap: 8px;
+      flex: 1 1 auto;
+      justify-content: flex-end;
+      align-items: stretch;
+      gap: 0;
     }
     html.phone-landscape #slots {
       flex: 0 0 auto;
@@ -828,33 +920,33 @@
       margin: 0;
       font-size: 20px;
       gap: 0.3em 0.42em;
-      justify-content: center;
+      justify-content: flex-end;
       align-items: flex-end;
     }
     html.phone-landscape #next-btn {
-      min-height: 28px;
-      padding: 0 12px;
-      margin-left: auto;
-      font-size: 12px;
-      letter-spacing: 0.12em;
-      border-radius: 7px;
+      min-height: 44px;
+      padding: 0 14px;
+      margin: 0;
+      font-size: 13px;
+      letter-spacing: 0.1em;
+      border-radius: 10px;
     }
     html.phone-landscape .slot { min-width: 1.45em; min-height: 34px; padding: 0 0.06em 3px; }
     html.phone-landscape .slot.wide { min-width: 2.15em; }
     html.phone-landscape #keypad {
       flex: 0 0 auto;
       align-self: flex-end;
-      grid-template-columns: repeat(3, 56px);
+      grid-template-columns: repeat(3, 54px);
       width: max-content;
-      gap: 6px;
-      margin: 0 8px 0 0;
+      gap: 5px;
+      margin: 0;
       padding: 0;
     }
-    html.phone-landscape #keypad button { width: 56px; height: 46px; font-size: 22px; border-radius: 10px; }
+    html.phone-landscape #keypad button { width: 54px; height: 44px; font-size: 21px; border-radius: 10px; }
     html.phone-landscape #keypad button[data-k="del"] { font-size: 13px; letter-spacing: 0.06em; }
     html.phone-landscape #mark { font-size: 1.3em; }
-    html.phone-landscape #status { font-size: 12px; margin: 6px 0 0; text-align: center; }
-    html.phone-landscape .verdict { font-size: 13px; margin: 0; text-align: center; }
+    html.phone-landscape #status { font-size: 11px; margin: 4px 0 0; text-align: left; }
+    html.phone-landscape .verdict { font-size: 12px; margin: 0; text-align: center; }
     html.phone-landscape #answer.eqline { margin: 0; }
 
     /* Portrait phone: rotate the already-landscape UI 90° so it can be used immediately. */
@@ -903,7 +995,9 @@
     <aside id="catalog" aria-label="初中可练习的方程式"></aside>
   </div>
   <main>
+    <button type="button" id="fs-btn" aria-pressed="false" aria-label="全屏">全屏</button>
     <div id="practice">
+      <div id="stage">
       <p id="task"></p>
       <p id="prompt"></p>
       <div id="eq-wrap">
@@ -914,6 +1008,7 @@
       </div>
       <p id="howto">在下划线里填每个空的数字，系数是 1 也要填。用右下角键盘输入，全部填完后自动判断。高考内极少数有两位系数，即使有系统会自动判断。</p>
       <p id="status"></p>
+      </div>
     </div>
     <div id="input-row">
       <div id="slot-col">
@@ -1359,6 +1454,7 @@ function renderEq(node, card, blank, opts) {
       span.setAttribute("data-i", String(idx));
       let showBlank = false;
       let showCoef = false;
+      let omitCoef = false;
       let coefText = "";
       if (filled) {
         const raw = filled[idx];
@@ -1372,6 +1468,10 @@ function renderEq(node, card, blank, opts) {
       } else if (showOnes || x.c !== 1) {
         showCoef = true;
         coefText = String(x.c);
+      } else if (node.classList.contains("eqline") || node.id === "answer") {
+        showCoef = true;
+        omitCoef = true;
+        coefText = "1";
       }
       if (showBlank) {
         const b = document.createElement("span");
@@ -1380,14 +1480,17 @@ function renderEq(node, card, blank, opts) {
         span.appendChild(b);
       } else if (showCoef) {
         const k = document.createElement("span");
-        k.className = coefClass;
+        k.className = coefClass + (omitCoef ? " omitted" : "");
         k.textContent = coefText;
+        if (omitCoef) k.setAttribute("aria-hidden", "true");
         span.appendChild(k);
       }
       span.appendChild(document.createTextNode(x.f));
     }
     node.appendChild(span);
-    if (i < parts.length - 1) node.appendChild(document.createTextNode(" "));
+    if (i < parts.length - 1 && !node.classList.contains("eqline")) {
+      node.appendChild(document.createTextNode(" "));
+    }
   }
 }
 
@@ -3895,6 +3998,51 @@ function floatToWav(float32, sampleRate) {
     n.style.transform = "scale(" + (max / n.scrollWidth) + ")";
   }
 
+  function clearEqAlign() {
+    const lines = [el.blank, el.answer];
+    for (let i = 0; i < lines.length; i++) {
+      const line = lines[i];
+      if (!line) continue;
+      const kids = line.children;
+      for (let k = 0; k < kids.length; k++) {
+        kids[k].style.minWidth = "";
+        const coef = kids[k].querySelector(".eq-coef, .eq-blank");
+        if (coef) coef.style.minWidth = "";
+      }
+    }
+  }
+
+  function alignEqSpecies() {
+    clearEqAlign();
+    const a = el.blank;
+    const b = el.answer;
+    if (!a || !b || !b.classList.contains("eqline") || !b.firstElementChild) return;
+    const ca = a.children, cb = b.children;
+    const n = Math.min(ca.length, cb.length);
+    for (let i = 0; i < n; i++) {
+      const coefA = ca[i].querySelector(".eq-coef, .eq-blank");
+      const coefB = cb[i].querySelector(".eq-coef, .eq-blank");
+      if (coefA && coefB) {
+        const cw = Math.max(coefA.offsetWidth, coefB.offsetWidth);
+        coefA.style.minWidth = cw + "px";
+        coefB.style.minWidth = cw + "px";
+      }
+    }
+    for (let i = 0; i < n; i++) {
+      const w = Math.max(ca[i].offsetWidth, cb[i].offsetWidth);
+      ca[i].style.minWidth = w + "px";
+      cb[i].style.minWidth = w + "px";
+    }
+  }
+
+  function eqAvailWidth() {
+    const host = document.getElementById("practice") || el.wrap || el.blank;
+    if (!host) return 0;
+    const markW = el.mark ? el.mark.offsetWidth : 0;
+    const gap = 8;
+    return Math.max(0, host.clientWidth - markW - gap);
+  }
+
   function fitLine(n) {
     const blank = el.blank;
     const answer = (el.answer && el.answer.classList.contains("eqline") && el.answer.firstChild) ? el.answer : null;
@@ -3907,16 +4055,10 @@ function floatToWav(float32, sampleRate) {
       if (n.firstChild) lines.push(n);
       if (!lines.length) return;
     }
+    clearEqAlign();
     for (let i = 0; i < lines.length; i++) lines[i].style.fontSize = "";
     const base = parseFloat(window.getComputedStyle(lines[0]).fontSize) || 24;
-    let max = lines[0].clientWidth;
-    if (el.wrap) {
-      const cs = window.getComputedStyle(el.wrap);
-      const pad = (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0);
-      const gap = parseFloat(cs.columnGap || cs.gap) || 0;
-      const markW = el.mark ? el.mark.offsetWidth : 0;
-      max = el.wrap.clientWidth - pad - gap - markW;
-    }
+    const max = eqAvailWidth() || lines[0].clientWidth;
     if (max <= 0) return;
     let size = base;
     function overflow() {
@@ -3930,10 +4072,20 @@ function floatToWav(float32, sampleRate) {
       return false;
     }
     for (let k = 0; k < 14; k++) {
-      if (!overflow() || size <= base * 0.48) return;
+      if (!overflow() || size <= base * 0.48) break;
       size = size * 0.9;
       const fs = size.toFixed(1) + "px";
       for (let i = 0; i < lines.length; i++) lines[i].style.fontSize = fs;
+    }
+    if (lines.length > 1) {
+      alignEqSpecies();
+      for (let k = 0; k < 8 && overflow() && size > base * 0.48; k++) {
+        clearEqAlign();
+        size = size * 0.9;
+        const fs = size.toFixed(1) + "px";
+        for (let i = 0; i < lines.length; i++) lines[i].style.fontSize = fs;
+        alignEqSpecies();
+      }
     }
   }
 
@@ -4304,7 +4456,6 @@ function floatToWav(float32, sampleRate) {
           el.verdict.textContent = "须用最简整数比。";
           el.verdict.className = "verdict bad";
         }
-        if (el.answer.scrollIntoView) el.answer.scrollIntoView({ block: "nearest" });
         retryFresh = true;
         replaceOnType = false;
         cur = 0;
@@ -4406,6 +4557,116 @@ function floatToWav(float32, sampleRate) {
   showCard();
 })();
 
+  </script>
+  <script>
+  (function () {
+    function fsEl() {
+      return document.fullscreenElement || document.webkitFullscreenElement || document.webkitCurrentFullScreenElement || null;
+    }
+    function canFs() {
+      var el = document.documentElement;
+      return typeof (el.requestFullscreen || el.webkitRequestFullscreen || el.webkitRequestFullScreen) === "function";
+    }
+    function isStandalone() {
+      return (window.matchMedia && (window.matchMedia("(display-mode: fullscreen)").matches || window.matchMedia("(display-mode: standalone)").matches))
+        || window.navigator.standalone === true;
+    }
+    function requestFs() {
+      var el = document.documentElement;
+      var req = el.requestFullscreen || el.webkitRequestFullscreen || el.webkitRequestFullScreen;
+      if (!req) return Promise.reject(new Error("unsupported"));
+      try {
+        var out = req.call(el, { navigationUI: "hide" });
+        return out && typeof out.then === "function" ? out : Promise.resolve();
+      } catch (e) {
+        return Promise.reject(e);
+      }
+    }
+    function exitFs() {
+      var fn = document.exitFullscreen || document.webkitExitFullscreen || document.webkitCancelFullScreen;
+      if (!fn) return Promise.reject(new Error("unsupported"));
+      try {
+        var out = fn.call(document);
+        return out && typeof out.then === "function" ? out : Promise.resolve();
+      } catch (e) {
+        return Promise.reject(e);
+      }
+    }
+    function tryLock() {
+      try {
+        if (screen.orientation && typeof screen.orientation.lock === "function") {
+          screen.orientation.lock("landscape").catch(function () {});
+        }
+      } catch (e) {}
+    }
+    function safariHint() {
+      return "iOS Safari 普通标签页通常无法隐藏信号和时间。可用 Chrome 或 Edge，或把页面添加到主屏幕。";
+    }
+    function syncBtn() {
+      var btn = document.getElementById("fs-btn");
+      if (!btn) return;
+      var on = !!fsEl();
+      btn.textContent = on ? "退出全屏" : "全屏";
+      btn.setAttribute("aria-pressed", on ? "true" : "false");
+      btn.setAttribute("aria-label", on ? "退出全屏" : "全屏");
+      if (on) btn.title = "退出全屏";
+      else if (!canFs()) btn.title = safariHint();
+      else btn.title = "全屏显示练习页";
+    }
+    var autoTried = false;
+    function tryAutoFs() {
+      if (autoTried || fsEl() || isStandalone() || !canFs()) {
+        syncBtn();
+        return;
+      }
+      autoTried = true;
+      requestFs().then(function () {
+        tryLock();
+        syncBtn();
+      }).catch(function () {
+        autoTried = false;
+        syncBtn();
+      });
+    }
+    function toggleFs() {
+      if (fsEl()) {
+        exitFs().catch(function () {}).then(syncBtn);
+        return;
+      }
+      if (!canFs()) {
+        var btn = document.getElementById("fs-btn");
+        if (btn) btn.title = safariHint();
+        syncBtn();
+        return;
+      }
+      requestFs().then(function () {
+        tryLock();
+      }).catch(function () {
+        var btn = document.getElementById("fs-btn");
+        if (btn) btn.title = safariHint();
+      }).then(syncBtn);
+    }
+    document.addEventListener("fullscreenchange", syncBtn);
+    document.addEventListener("webkitfullscreenchange", syncBtn);
+    document.addEventListener("DOMContentLoaded", function () {
+      syncBtn();
+      var btn = document.getElementById("fs-btn");
+      if (btn) {
+        btn.addEventListener("click", function (ev) {
+          ev.preventDefault();
+          ev.stopPropagation();
+          toggleFs();
+        });
+      }
+    });
+    function onGesture(ev) {
+      if (ev.target && ev.target.closest && ev.target.closest("#fs-btn")) return;
+      tryAutoFs();
+      tryLock();
+    }
+    document.addEventListener("pointerdown", onGesture, { passive: true });
+    document.addEventListener("keydown", onGesture);
+  })();
   </script>
 </body>
 </html>
