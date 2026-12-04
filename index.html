@@ -1,0 +1,2769 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="color-scheme" content="light dark" />
+  <title>高考化学方程式语音默写</title>
+  <style>
+    :root {
+      --bg: #f3eee4;
+      --ink: #1c1814;
+      --muted: #6d6458;
+      --line: #d9d0c3;
+      --mic: #9c3b2e;
+      --mic-ink: #fffaf6;
+      --ok: #2b6a3f;
+      --bad: #9c3b2e;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #1c1916;
+        --ink: #f3eee4;
+        --muted: #b3a899;
+        --line: #3a342c;
+        --mic: #c45a4b;
+        --mic-ink: #1c1916;
+        --ok: #8fcd9f;
+        --bad: #e08a7c;
+      }
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; margin: 0; }
+    body {
+      font-family: "Songti SC", "Source Han Serif SC", "Noto Serif SC", "STSong", "SimSun", serif;
+      background: var(--bg);
+      color: var(--ink);
+      display: flex;
+      flex-direction: row;
+      align-items: stretch;
+      justify-content: flex-start;
+      min-height: 100dvh;
+      padding: 0;
+    }
+    #catalog {
+      flex: 0 0 auto;
+      width: min(320px, 34vw);
+      height: 100dvh;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding: calc(18px + env(safe-area-inset-top)) 12px calc(20px + env(safe-area-inset-bottom)) 16px;
+      border-right: 1px solid var(--line);
+      text-align: left;
+      background: color-mix(in srgb, var(--bg) 88%, var(--ink) 4%);
+    }
+    #catalog .cat-kicker {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+      font-size: 11px;
+      letter-spacing: 0.18em;
+      color: var(--muted);
+      margin: 0 0 4px;
+    }
+    #catalog .cat-title {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+      font-size: 15px;
+      font-weight: 650;
+      margin: 0 0 14px;
+    }
+    #catalog h2 {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+      font-size: 12px;
+      font-weight: 650;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin: 16px 0 6px;
+    }
+    #catalog button.eq {
+      display: block;
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: 0;
+      border-radius: 8px;
+      padding: 7px 8px;
+      cursor: pointer;
+      color: inherit;
+      margin: 0 0 2px;
+    }
+    #catalog button.eq:hover { background: color-mix(in srgb, var(--ink) 6%, transparent); }
+    #catalog button.eq.active { background: color-mix(in srgb, var(--mic) 12%, transparent); }
+    #catalog button.eq.passed { color: var(--ok); }
+    #catalog button.eq.passed .eq-name { color: var(--ok); }
+    #catalog button.eq.passed.active { background: color-mix(in srgb, var(--ok) 16%, transparent); }
+    #catalog .eq-name {
+      display: block;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+      font-size: 11px;
+      color: var(--muted);
+      margin: 0 0 2px;
+    }
+    #catalog .eq-formula {
+      display: block;
+      font-family: "Iowan Old Style", "Times New Roman", "Songti SC", serif;
+      font-size: 12.5px;
+      line-height: 1.4;
+      word-break: break-word;
+    }
+    main {
+      flex: 1 1 auto;
+      width: auto;
+      min-width: 0;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 0;
+      padding: calc(24px + env(safe-area-inset-top)) 28px calc(28px + env(safe-area-inset-bottom));
+    }
+    #task {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+      font-size: clamp(16px, 2.5vw, 20px);
+      font-weight: 650;
+      letter-spacing: 0.16em;
+      color: var(--ink);
+      margin: 0 0 10px;
+      min-height: 1.2em;
+    }
+    #prompt {
+      font-size: clamp(20px, 4vw, 30px);
+      line-height: 1.3;
+      letter-spacing: 0.02em;
+      font-weight: 600;
+      min-height: 1.3em;
+      max-width: 100%;
+      margin: 0 0 28px;
+    }
+    #mic {
+      width: 112px;
+      height: 112px;
+      border: 0;
+      border-radius: 999px;
+      background: var(--mic);
+      color: var(--mic-ink);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      padding: 0;
+      box-shadow: 0 8px 24px color-mix(in srgb, var(--mic) 28%, transparent);
+      transition: background 0.35s ease, box-shadow 0.35s ease, color 0.35s ease;
+    }
+    #mic:focus-visible { outline: 3px solid color-mix(in srgb, var(--mic) 50%, var(--ink)); outline-offset: 4px; }
+    #mic[data-mode="listening"] { animation: pulse 1.4s ease-in-out infinite; }
+    #mic[data-mode="judging"], #mic[data-mode="speaking"] { opacity: 0.7; cursor: default; }
+    #mic svg { width: 44px; height: 44px; fill: currentColor; }
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.06); }
+    }
+    #status {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+      font-size: 15px;
+      color: var(--muted);
+      min-height: 1.5em;
+      margin: 22px 0 0;
+      letter-spacing: 0.04em;
+    }
+    .verdict {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+      font-size: 18px;
+      min-height: 1.4em;
+      margin: 18px 0 0;
+      letter-spacing: 0.12em;
+    }
+    .verdict.ok { color: var(--ok); }
+    .verdict.bad { color: var(--bad); }
+    #answer {
+      font-family: "Iowan Old Style", "Times New Roman", "Songti SC", serif;
+      font-size: clamp(16px, 3.4vw, 22px);
+      line-height: 1.5;
+      margin: 10px 0 0;
+      min-height: 1.5em;
+      word-break: break-word;
+    }
+    #heard {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+      font-size: 15px;
+      color: var(--ink);
+      margin: 6px 0 0;
+      min-height: 1.2em;
+      max-width: 22em;
+    }
+  
+    #wechat-tip {
+      display: none;
+      position: fixed;
+      z-index: 30;
+      left: 0;
+      right: 0;
+      top: 0;
+      margin: 0;
+      padding: calc(10px + env(safe-area-inset-top)) 16px 10px;
+      background: #9c3b2e;
+      color: #fffaf6;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+    body.wechat #wechat-tip { display: block; }
+    body.wechat { padding-top: 4.6em; }
+    body.wechat #catalog { height: auto; min-height: 100dvh; }
+    @media (max-width: 720px) {
+      body.wechat { padding-top: 5.2em; }
+    }
+  </style>
+</head>
+<body>
+  <p id="wechat-tip" hidden>微信里通常不能用麦克风。请点右上角「…」，选择「在浏览器中打开」，或把链接复制到 Chrome、Safari 或 Edge。</p>
+  <aside id="catalog" aria-label="必修一可练习的方程式"></aside>
+  <main>
+    <p id="task"></p>
+    <p id="prompt"></p>
+    <button type="button" id="mic" data-mode="idle" aria-label="开始说">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 14a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v5a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.93V21h2v-3.07A7 7 0 0 0 19 11h-2z"/></svg>
+    </button>
+    <p id="status"></p>
+    <p class="verdict" id="verdict"></p>
+    <p id="heard"></p>
+    <p id="answer"></p>
+  </main>
+  <script>window.SherpaOnnx = window.SherpaOnnx || {};</script>
+  <script src="vendor/sherpa-onnx-asr.js"></script>
+  <script>
+function C(id, unit, prompt, answer, left, right, arrow, conds, forbid, variants, accept) {
+  return { id, unit, prompt, answer, left, right, arrow, conds: conds || [], forbid: forbid || [], variants: variants || [], accept: accept || [] };
+}
+
+const U1 = "金属及其化合物";
+const U2 = "非金属及其化合物";
+const U3 = "实验室制取";
+const U4 = "离子方程式";
+const U5 = "有机化学基础";
+const U6 = "电化学";
+
+const CARDS = [
+  C("na-water", U1, "钠与水反应。写出化学方程式。", "2Na + 2H2O → 2NaOH + H2↑", ["2Na", "2H2O"], ["2NaOH", "H2↑"], "to"),
+  C("na-burn", U1, "钠在空气中燃烧。写出化学方程式。", "2Na + O2 --点燃--> Na2O2", ["2Na", "O2"], ["Na2O2"], "to", [["点燃"]]),
+  C("na2o2-water", U1, "过氧化钠与水反应。写出化学方程式。", "2Na2O2 + 2H2O → 4NaOH + O2↑", ["2Na2O2", "2H2O"], ["4NaOH", "O2↑"], "to"),
+  C("na2o2-co2", U1, "过氧化钠与二氧化碳反应。写出化学方程式。", "2Na2O2 + 2CO2 → 2Na2CO3 + O2", ["2Na2O2", "2CO2"], ["2Na2CO3", "O2"], "to"),
+  C("al-naoh", U1, "铝与氢氧化钠溶液反应。写出化学方程式。", "2Al + 2NaOH + 2H2O → 2NaAlO2 + 3H2↑", ["2Al", "2NaOH", "2H2O"], ["2NaAlO2", "3H2↑"], "to", [], [], [{ left: ["2Al", "2NaOH", "6H2O"], right: ["2Na[Al(OH)4]", "3H2↑"], arrow: "to" }]),
+  C("al2o3-hcl", U1, "氧化铝与盐酸反应。写出化学方程式。", "Al2O3 + 6HCl → 2AlCl3 + 3H2O", ["Al2O3", "6HCl"], ["2AlCl3", "3H2O"], "to"),
+  C("al2o3-naoh", U1, "氧化铝与氢氧化钠溶液反应。写出化学方程式。", "Al2O3 + 2NaOH → 2NaAlO2 + H2O", ["Al2O3", "2NaOH"], ["2NaAlO2", "H2O"], "to", [], [], [{ left: ["Al2O3", "2NaOH", "3H2O"], right: ["2Na[Al(OH)4]"], arrow: "to" }]),
+  C("aloh3-hcl", U1, "氢氧化铝与盐酸反应。写出化学方程式。", "Al(OH)3 + 3HCl → AlCl3 + 3H2O", ["Al(OH)3", "3HCl"], ["AlCl3", "3H2O"], "to"),
+  C("aloh3-naoh", U1, "氢氧化铝与氢氧化钠溶液反应。写出化学方程式。", "Al(OH)3 + NaOH → NaAlO2 + 2H2O", ["Al(OH)3", "NaOH"], ["NaAlO2", "2H2O"], "to", [], [], [{ left: ["Al(OH)3", "NaOH"], right: ["Na[Al(OH)4]"], arrow: "to" }]),
+  C("aloh3-heat", U1, "氢氧化铝受热分解。写出化学方程式。", "2Al(OH)3 --加热--> Al2O3 + 3H2O", ["2Al(OH)3"], ["Al2O3", "3H2O"], "to", [["加热"]]),
+  C("thermite", U1, "铝热反应：铝粉还原氧化铁。写出化学方程式。", "2Al + Fe2O3 --高温--> 2Fe + Al2O3", ["2Al", "Fe2O3"], ["2Fe", "Al2O3"], "to", [["高温"]]),
+  C("fe-cuso4", U1, "铁与硫酸铜溶液反应。写出化学方程式。", "Fe + CuSO4 → FeSO4 + Cu", ["Fe", "CuSO4"], ["FeSO4", "Cu"], "to"),
+  C("fe-steam", U1, "铁与水蒸气在高温下反应。写出化学方程式。", "3Fe + 4H2O(g) --高温--> Fe3O4 + 4H2↑", ["3Fe", "4H2O(g)"], ["Fe3O4", "4H2↑"], "to", [["高温", "加热"]]),
+  C("fecl3-naoh", U1, "氯化铁溶液与氢氧化钠溶液反应。写出化学方程式。", "FeCl3 + 3NaOH → Fe(OH)3↓ + 3NaCl", ["FeCl3", "3NaOH"], ["Fe(OH)3↓", "3NaCl"], "to"),
+  C("feso4-naoh", U1, "硫酸亚铁溶液与氢氧化钠溶液反应。写出化学方程式。", "FeSO4 + 2NaOH → Fe(OH)2↓ + Na2SO4", ["FeSO4", "2NaOH"], ["Fe(OH)2↓", "Na2SO4"], "to"),
+  C("feoh2-ox", U1, "氢氧化亚铁被空气中的氧气氧化。写出化学方程式。", "4Fe(OH)2 + O2 + 2H2O → 4Fe(OH)3", ["4Fe(OH)2", "O2", "2H2O"], ["4Fe(OH)3"], "to"),
+  C("feoh3-heat", U1, "氢氧化铁受热分解。写出化学方程式。", "2Fe(OH)3 --加热--> Fe2O3 + 3H2O", ["2Fe(OH)3"], ["Fe2O3", "3H2O"], "to", [["加热"]]),
+  C("fecl3-fe", U1, "氯化铁溶液与铁粉反应。写出化学方程式。", "2FeCl3 + Fe → 3FeCl2", ["2FeCl3", "Fe"], ["3FeCl2"], "to"),
+  C("fecl2-cl2", U1, "氯化亚铁溶液中通入氯气。写出化学方程式。", "2FeCl2 + Cl2 → 2FeCl3", ["2FeCl2", "Cl2"], ["2FeCl3"], "to"),
+  C("cao-water", U1, "氧化钙与水反应。写出化学方程式。", "CaO + H2O → Ca(OH)2", ["CaO", "H2O"], ["Ca(OH)2"], "to"),
+  C("fe-cl2", U1, "铁在氯气中燃烧。写出化学方程式。", "2Fe + 3Cl2 --点燃--> 2FeCl3", ["2Fe", "3Cl2"], ["2FeCl3"], "to", [["点燃"]]),
+  C("cl2-water", U2, "氯气与水反应。写出化学方程式（注意可逆）。", "Cl2 + H2O ⇌ HCl + HClO", ["Cl2", "H2O"], ["HCl", "HClO"], "rev", [], [], [{ left: ["Cl2", "H2O"], right: ["H+", "Cl-", "HClO"], arrow: "rev" }]),
+  C("hclo-light", U2, "次氯酸见光分解。写出化学方程式。", "2HClO --光照--> 2HCl + O2↑", ["2HClO"], ["2HCl", "O2↑"], "to", [["光照"]]),
+  C("cl2-naoh", U2, "氯气通入冷的氢氧化钠溶液。写出化学方程式。", "Cl2 + 2NaOH → NaCl + NaClO + H2O", ["Cl2", "2NaOH"], ["NaCl", "NaClO", "H2O"], "to"),
+  C("cl2-lime", U2, "氯气与消石灰（氢氧化钙）反应。写出化学方程式。", "2Cl2 + 2Ca(OH)2 → CaCl2 + Ca(ClO)2 + 2H2O", ["2Cl2", "2Ca(OH)2"], ["CaCl2", "Ca(ClO)2", "2H2O"], "to"),
+  C("h2-cl2", U2, "氢气与氯气混合点燃。写出化学方程式。", "H2 + Cl2 --点燃--> 2HCl", ["H2", "Cl2"], ["2HCl"], "to", [["点燃"]]),
+  C("cu-cl2", U2, "铜在氯气中燃烧。写出化学方程式。", "Cu + Cl2 --点燃--> CuCl2", ["Cu", "Cl2"], ["CuCl2"], "to", [["点燃"]]),
+  C("hcl-agno3", U2, "盐酸与硝酸银溶液反应。写出化学方程式。", "HCl + AgNO3 → AgCl↓ + HNO3", ["HCl", "AgNO3"], ["AgCl↓", "HNO3"], "to"),
+  C("so2-ox", U2, "二氧化硫催化氧化成三氧化硫。写出化学方程式（注意可逆）。", "2SO2 + O2 ⇌ 2SO3", ["2SO2", "O2"], ["2SO3"], "rev", [["催化剂", "触媒", "V2O5"], ["加热", "高温"]]),
+  C("so3-water", U2, "三氧化硫与水反应。写出化学方程式。", "SO3 + H2O → H2SO4", ["SO3", "H2O"], ["H2SO4"], "to"),
+  C("cu-h2so4", U2, "铜与浓硫酸加热反应。写出化学方程式。", "Cu + 2H2SO4(浓) --加热--> CuSO4 + SO2↑ + 2H2O", ["Cu", "2H2SO4(浓)"], ["CuSO4", "SO2↑", "2H2O"], "to", [["加热"]]),
+  C("c-h2so4", U2, "木炭与浓硫酸加热反应。写出化学方程式。", "C + 2H2SO4(浓) --加热--> CO2↑ + 2SO2↑ + 2H2O", ["C", "2H2SO4(浓)"], ["CO2↑", "2SO2↑", "2H2O"], "to", [["加热"]]),
+  C("so2-naoh", U2, "二氧化硫通入足量氢氧化钠溶液。写出化学方程式。", "SO2 + 2NaOH → Na2SO3 + H2O", ["SO2", "2NaOH"], ["Na2SO3", "H2O"], "to"),
+  C("n2-o2", U2, "氮气与氧气在放电条件下反应。写出化学方程式。", "N2 + O2 --放电--> 2NO", ["N2", "O2"], ["2NO"], "to", [["放电"]]),
+  C("no-o2", U2, "一氧化氮与氧气反应。写出化学方程式。", "2NO + O2 → 2NO2", ["2NO", "O2"], ["2NO2"], "to"),
+  C("no2-water", U2, "二氧化氮与水反应。写出化学方程式。", "3NO2 + H2O → 2HNO3 + NO", ["3NO2", "H2O"], ["2HNO3", "NO"], "to"),
+  C("cu-hno3c", U2, "铜与浓硝酸反应。写出化学方程式。", "Cu + 4HNO3(浓) → Cu(NO3)2 + 2NO2↑ + 2H2O", ["Cu", "4HNO3(浓)"], ["Cu(NO3)2", "2NO2↑", "2H2O"], "to"),
+  C("cu-hno3d", U2, "铜与稀硝酸反应。写出化学方程式。", "3Cu + 8HNO3(稀) → 3Cu(NO3)2 + 2NO↑ + 4H2O", ["3Cu", "8HNO3(稀)"], ["3Cu(NO3)2", "2NO↑", "4H2O"], "to"),
+  C("nh3-hcl", U2, "氨气与氯化氢遇合。写出化学方程式。", "NH3 + HCl → NH4Cl", ["NH3", "HCl"], ["NH4Cl"], "to"),
+  C("haber", U2, "工业合成氨。写出化学方程式（注意可逆与条件）。", "N2 + 3H2 ⇌ 2NH3", ["N2", "3H2"], ["2NH3"], "rev", [["催化剂", "触媒"], ["高温"], ["高压"]]),
+  C("sio2-naoh", U2, "二氧化硅与氢氧化钠溶液反应。写出化学方程式。", "SiO2 + 2NaOH → Na2SiO3 + H2O", ["SiO2", "2NaOH"], ["Na2SiO3", "H2O"], "to"),
+  C("sio2-hf", U2, "二氧化硅与氢氟酸反应。写出化学方程式。", "SiO2 + 4HF → SiF4↑ + 2H2O", ["SiO2", "4HF"], ["SiF4↑", "2H2O"], "to"),
+  C("na2sio3-hcl", U2, "硅酸钠溶液与盐酸反应。写出化学方程式。", "Na2SiO3 + 2HCl → 2NaCl + H2SiO3↓", ["Na2SiO3", "2HCl"], ["2NaCl", "H2SiO3↓"], "to"),
+  C("na2co3-hcl", U2, "碳酸钠与盐酸反应。写出化学方程式。", "Na2CO3 + 2HCl → 2NaCl + CO2↑ + H2O", ["Na2CO3", "2HCl"], ["2NaCl", "CO2↑", "H2O"], "to"),
+  C("nahco3-heat", U2, "碳酸氢钠受热分解。写出化学方程式。", "2NaHCO3 --加热--> Na2CO3 + CO2↑ + H2O", ["2NaHCO3"], ["Na2CO3", "CO2↑", "H2O"], "to", [["加热"]]),
+  C("caco3-heat", U2, "碳酸钙高温分解。写出化学方程式。", "CaCO3 --高温--> CaO + CO2↑", ["CaCO3"], ["CaO", "CO2↑"], "to", [["高温", "加热"]]),
+  C("caoh2-co2", U2, "澄清石灰水中通入二氧化碳（变浑浊）。写出化学方程式。", "Ca(OH)2 + CO2 → CaCO3↓ + H2O", ["Ca(OH)2", "CO2"], ["CaCO3↓", "H2O"], "to"),
+  C("cuo-c", U2, "木炭高温还原氧化铜。写出化学方程式。", "2CuO + C --高温--> 2Cu + CO2↑", ["2CuO", "C"], ["2Cu", "CO2↑"], "to", [["高温"]]),
+  C("nh3-ox", U2, "氨气催化氧化。写出化学方程式。", "4NH3 + 5O2 --催化剂,加热--> 4NO + 6H2O", ["4NH3", "5O2"], ["4NO", "6H2O"], "to", [["催化剂", "触媒", "Pt"], ["加热", "高温"]]),
+  C("kmno4", U3, "加热高锰酸钾制取氧气。写出化学方程式。", "2KMnO4 --加热--> K2MnO4 + MnO2 + O2↑", ["2KMnO4"], ["K2MnO4", "MnO2", "O2↑"], "to", [["加热"]]),
+  C("kclo3", U3, "氯酸钾在二氧化锰作催化剂时加热制取氧气。写出化学方程式。", "2KClO3 --MnO2,加热--> 2KCl + 3O2↑", ["2KClO3"], ["2KCl", "3O2↑"], "to", [["MnO2", "二氧化锰"], ["加热"]]),
+  C("h2o2", U3, "过氧化氢在二氧化锰作催化剂时制取氧气。写出化学方程式。", "2H2O2 --MnO2--> 2H2O + O2↑", ["2H2O2"], ["2H2O", "O2↑"], "to", [["MnO2", "二氧化锰"]]),
+  C("zn-h2so4", U3, "锌与稀硫酸制取氢气。写出化学方程式。", "Zn + H2SO4 → ZnSO4 + H2↑", ["Zn", "H2SO4"], ["ZnSO4", "H2↑"], "to"),
+  C("caco3-hcl", U3, "大理石（或石灰石）与稀盐酸制取二氧化碳。写出化学方程式。", "CaCO3 + 2HCl → CaCl2 + CO2↑ + H2O", ["CaCO3", "2HCl"], ["CaCl2", "CO2↑", "H2O"], "to"),
+  C("mno2-hcl", U3, "反应物：MnO2、浓盐酸；条件：加热。写出实验室制氯气的化学方程式。", "MnO2 + 4HCl(浓) --加热--> MnCl2 + Cl2↑ + 2H2O", ["MnO2", "4HCl(浓)"], ["MnCl2", "Cl2↑", "2H2O"], "to", [["加热"]]),
+  C("nh3-lab", U3, "氯化铵与氢氧化钙固体加热制取氨气。写出化学方程式。", "2NH4Cl + Ca(OH)2 --加热--> CaCl2 + 2NH3↑ + 2H2O", ["2NH4Cl", "Ca(OH)2"], ["CaCl2", "2NH3↑", "2H2O"], "to", [["加热"]]),
+  C("c2h2-lab", U3, "电石（碳化钙）与水制取乙炔。写出化学方程式。", "CaC2 + 2H2O → C2H2↑ + Ca(OH)2", ["CaC2", "2H2O"], ["C2H2↑", "Ca(OH)2"], "to"),
+  C("ethene-lab", U3, "乙醇与浓硫酸加热到 170℃ 制取乙烯。写出化学方程式。", "CH3CH2OH --浓硫酸,170℃--> CH2=CH2↑ + H2O", ["CH3CH2OH"], ["CH2=CH2↑", "H2O"], "to", [["浓硫酸", "浓H2SO4"], ["170C", "170度", "170℃"]], ["140C", "140度", "140℃"]),
+  C("ion-baso4", U4, "写出硫酸根离子与钡离子作用的离子方程式。", "Ba2+ + SO42- → BaSO4↓", ["Ba2+", "SO42-"], ["BaSO4↓"], "to"),
+  C("ion-agcl", U4, "写出银离子与氯离子作用的离子方程式。", "Ag+ + Cl- → AgCl↓", ["Ag+", "Cl-"], ["AgCl↓"], "to"),
+  C("ion-feoh3", U4, "写出三价铁离子与氢氧根离子作用的离子方程式。", "Fe3+ + 3OH- → Fe(OH)3↓", ["Fe3+", "3OH-"], ["Fe(OH)3↓"], "to"),
+  C("ion-feoh2", U4, "写出亚铁离子与氢氧根离子作用的离子方程式。", "Fe2+ + 2OH- → Fe(OH)2↓", ["Fe2+", "2OH-"], ["Fe(OH)2↓"], "to"),
+  C("ion-aloh3", U4, "写出铝离子与氢氧根离子生成沉淀的离子方程式。", "Al3+ + 3OH- → Al(OH)3↓", ["Al3+", "3OH-"], ["Al(OH)3↓"], "to"),
+  C("ion-h2o", U4, "写出强酸与强碱中和的离子方程式。", "H+ + OH- → H2O", ["H+", "OH-"], ["H2O"], "to"),
+  C("ion-hco3", U4, "写出氢离子与碳酸氢根离子作用的离子方程式。", "H+ + HCO3- → CO2↑ + H2O", ["H+", "HCO3-"], ["CO2↑", "H2O"], "to"),
+  C("ion-co3", U4, "写出足量氢离子与碳酸根离子作用的离子方程式。", "2H+ + CO32- → CO2↑ + H2O", ["2H+", "CO32-"], ["CO2↑", "H2O"], "to"),
+  C("ion-nh4", U4, "铵根离子与氢氧根离子加热。写出离子方程式。", "NH4+ + OH- --加热--> NH3↑ + H2O", ["NH4+", "OH-"], ["NH3↑", "H2O"], "to", [["加热"]]),
+  C("ion-caco3", U4, "写出钙离子与碳酸根离子作用的离子方程式。", "Ca2+ + CO32- → CaCO3↓", ["Ca2+", "CO32-"], ["CaCO3↓"], "to"),
+  C("ch4-cl2", U5, "甲烷与氯气在光照下发生一氯取代。写出化学方程式。", "CH4 + Cl2 --光照--> CH3Cl + HCl", ["CH4", "Cl2"], ["CH3Cl", "HCl"], "to", [["光照"]]),
+  C("ethene-h2", U5, "乙烯与氢气加成。写出化学方程式。", "CH2=CH2 + H2 --催化剂,加热--> CH3CH3", ["CH2=CH2", "H2"], ["CH3CH3"], "to", [["催化剂", "触媒", "Ni", "Pt", "Pd"]]),
+  C("ethene-br2", U5, "乙烯与溴反应。写出化学方程式。", "CH2=CH2 + Br2 → CH2BrCH2Br", ["CH2=CH2", "Br2"], ["CH2BrCH2Br"], "to"),
+  C("ethene-h2o", U5, "乙烯与水发生加成。写出化学方程式。", "CH2=CH2 + H2O --催化剂,加热--> CH3CH2OH", ["CH2=CH2", "H2O"], ["CH3CH2OH"], "to", [["催化剂", "触媒"]]),
+  C("etoh-ox", U5, "乙醇在铜或银作催化剂时加热被氧气氧化。写出化学方程式。", "2CH3CH2OH + O2 --Cu,加热--> 2CH3CHO + 2H2O", ["2CH3CH2OH", "O2"], ["2CH3CHO", "2H2O"], "to", [["Cu", "Ag", "催化剂", "触媒"], ["加热"]]),
+  C("etoh-na", U5, "乙醇与金属钠反应。写出化学方程式。", "2CH3CH2OH + 2Na → 2CH3CH2ONa + H2↑", ["2CH3CH2OH", "2Na"], ["2CH3CH2ONa", "H2↑"], "to"),
+  C("esterify", U5, "乙酸与乙醇发生酯化反应。写出化学方程式（注意可逆与条件）。", "CH3COOH + CH3CH2OH ⇌ CH3COOCH2CH3 + H2O", ["CH3COOH", "CH3CH2OH"], ["CH3COOCH2CH3", "H2O"], "rev", [["浓硫酸", "浓H2SO4"], ["加热"]]),
+  C("ester-acid", U5, "乙酸乙酯在稀硫酸加热下水解。写出化学方程式（注意可逆）。", "CH3COOCH2CH3 + H2O ⇌ CH3COOH + CH3CH2OH", ["CH3COOCH2CH3", "H2O"], ["CH3COOH", "CH3CH2OH"], "rev", [["稀硫酸", "稀H2SO4", "H+", "酸"], ["加热"]]),
+  C("ester-base", U5, "乙酸乙酯与氢氧化钠加热水解。写出化学方程式。", "CH3COOCH2CH3 + NaOH --加热--> CH3COONa + CH3CH2OH", ["CH3COOCH2CH3", "NaOH"], ["CH3COONa", "CH3CH2OH"], "to", [["加热"]]),
+  C("ether", U5, "乙醇与浓硫酸加热到 140℃，发生分子间脱水。写出化学方程式。", "2CH3CH2OH --浓硫酸,140℃--> CH3CH2OCH2CH3 + H2O", ["2CH3CH2OH"], ["CH3CH2OCH2CH3", "H2O"], "to", [["浓硫酸", "浓H2SO4"], ["140C", "140度", "140℃"]], ["170C", "170度", "170℃"]),
+  C("acetic-nahco3", U5, "乙酸与碳酸氢钠反应。写出化学方程式。", "CH3COOH + NaHCO3 → CH3COONa + CO2↑ + H2O", ["CH3COOH", "NaHCO3"], ["CH3COONa", "CO2↑", "H2O"], "to"),
+  C("polymer", U5, "乙烯发生加聚反应生成聚乙烯。写出化学方程式。", "nCH2=CH2 → —[CH2—CH2]n—", ["nCH2=CH2"], ["[CH2CH2]n"], "to", [], [], [], ["nCH2=CH2→[CH2CH2]n", "nCH2=CH2→—[CH2CH2]n—", "nC2H4→[CH2CH2]n", "nCH2=CH2→(CH2CH2)n"]),
+  C("electrolysis-water", U6, "电解水。写出化学方程式。", "2H2O --通电--> 2H2↑ + O2↑", ["2H2O"], ["2H2↑", "O2↑"], "to", [["通电", "电解"]]),
+  C("electrolysis-nacl", U6, "电解饱和食盐水。写出化学方程式。", "2NaCl + 2H2O --通电--> 2NaOH + H2↑ + Cl2↑", ["2NaCl", "2H2O"], ["2NaOH", "H2↑", "Cl2↑"], "to", [["通电", "电解"]]),
+  C("anode-zn", U6, "铜锌原电池中，写出锌极的电极反应式。", "Zn - 2e- → Zn2+", ["Zn"], ["Zn2+", "2e-"], "to", [], [], [], ["Zn-2e-→Zn2+", "Zn-2e→Zn2+", "Zn→Zn2++2e-", "Zn→Zn2++2e"]),
+  C("cathode-cu", U6, "铜锌原电池（电解质为硫酸铜溶液）中，写出铜极的电极反应式。", "Cu2+ + 2e- → Cu", ["Cu2+", "2e-"], ["Cu"], "to", [], [], [], ["Cu2++2e-→Cu", "Cu2++2e→Cu"]),
+];
+
+const STORE = "gaokao-chem-eq-tryout-v1";
+const BOX_DAYS = [0, 1, 2, 4, 7, 15];
+const INSERTS = ["→", "⇌", "↑", "↓", "加热", "点燃", "(浓)", "(稀)", "(g)", "+", "=", "℃"];
+
+const FORMULA_ALIAS = {
+  C2H5OH: "CH3CH2OH",
+  C2H5ONa: "CH3CH2ONa",
+  CH3COOC2H5: "CH3COOCH2CH3",
+  CH3CO2C2H5: "CH3COOCH2CH3",
+  CH3CO2CH2CH3: "CH3COOCH2CH3",
+  C2H4: "CH2=CH2",
+  C2H6: "CH3CH3",
+  C2H2: "CH≡CH",
+  HCCH: "CH≡CH",
+  "HC≡CH": "CH≡CH",
+  CHCH: "CH≡CH",
+  BrCH2CH2Br: "CH2BrCH2Br",
+  C2H4Br2: "CH2BrCH2Br",
+  C2H5OC2H5: "CH3CH2OCH2CH3",
+  "(C2H5)2O": "CH3CH2OCH2CH3",
+};
+
+
+
+/* Shared grader + Chinese oral-to-equation parser. Works in Node and the browser. */
+
+function noSpace(s) {
+  let o = "";
+  for (let i = 0; i < s.length; i++) {
+    const ch = s.charAt(i);
+    if (ch !== " " && ch !== "\t" && ch !== "\n" && ch !== "\r" && ch !== "　") o += ch;
+  }
+  return o;
+}
+
+function isOrganicEquals(s, idx) {
+  const next = s.charAt(idx + 1);
+  if (next !== "C" && next !== "O") return false;
+  let i = idx - 1;
+  while (i >= 0 && s.charAt(i) >= "0" && s.charAt(i) <= "9") i -= 1;
+  const prev = i >= 0 ? s.charAt(i) : "";
+  return prev === "C" || prev === "H";
+}
+
+function tidy(raw) {
+  let s = noSpace(String(raw == null ? "" : raw));
+  const map = {
+    "₀": "0", "₁": "1", "₂": "2", "₃": "3", "₄": "4", "₅": "5", "₆": "6", "₇": "7", "₈": "8", "₉": "9",
+    "⁰": "0", "¹": "1", "²": "2", "³": "3", "⁴": "4", "⁵": "5", "⁶": "6", "⁷": "7", "⁸": "8", "⁹": "9",
+    "⁺": "+", "⁻": "-", "•": "·", "．": "·",
+    "△": "加热", "∆": "加热", "▲": "加热", "Δ": "加热",
+    "＝": "=", "➞": "→",
+  };
+  let o = "";
+  for (let i = 0; i < s.length; i++) {
+    const ch = s.charAt(i);
+    const code = ch.charCodeAt(0);
+    if (code >= 0xff10 && code <= 0xff19) o += String.fromCharCode(code - 0xff10 + 48);
+    else o += map[ch] != null ? map[ch] : ch;
+  }
+  s = o;
+  s = s.split("℃").join("C").split("°C").join("C").split("摄氏度").join("C");
+  s = s.split("<==>").join("⇌").split("<=>").join("⇌").split("<->").join("⇌");
+  s = s.split("⇋").join("⇌").split("↔").join("⇌");
+  s = s.split("--->").join("→").split("-->").join("→").split("=>").join("→");
+  let p = "";
+  let i = 0;
+  while (i < s.length) {
+    if (s.startsWith("==", i)) {
+      p += "→";
+      i += 2;
+    } else if (s.charAt(i) === "=") {
+      if (isOrganicEquals(s, i)) p += "=";
+      else p += "→";
+      i += 1;
+    } else {
+      p += s.charAt(i);
+      i += 1;
+    }
+  }
+  return p;
+}
+
+function compactAccept(s) {
+  return tidy(s).split("—").join("").split("–").join("");
+}
+
+function canonFormula(f) {
+  let x = f;
+  x = x.split("{2+}").join("2+").split("{3+}").join("3+").split("{2-}").join("2-").split("{3-}").join("3-");
+  x = x.split("{+}").join("+").split("{-}").join("-");
+  x = x.split("^2+").join("2+").split("^3+").join("3+").split("^2-").join("2-").split("^3-").join("3-");
+  x = x.split("^+").join("+").split("^-").join("-");
+  x = x.split("·").join("");
+  return (typeof FORMULA_ALIAS !== "undefined" && FORMULA_ALIAS[x]) ? FORMULA_ALIAS[x] : x;
+}
+
+function parseTerm(raw) {
+  let s = raw;
+  let st = "";
+  if (s.endsWith("↑") || s.endsWith("↓")) {
+    st = s.charAt(s.length - 1);
+    s = s.slice(0, -1);
+  }
+  const paren = ["(浓)", "(稀)", "(g)", "(l)", "(s)", "(aq)", "(气)"];
+  for (let i = 0; i < paren.length; i++) {
+    const p = paren[i];
+    if (s.endsWith(p)) {
+      st = st || p;
+      s = s.slice(0, s.length - p.length);
+    }
+  }
+  let i = 0;
+  while (i < s.length && s.charAt(i) >= "0" && s.charAt(i) <= "9") i += 1;
+  const c = i === 0 ? 1 : Number(s.slice(0, i));
+  let f = s.slice(i);
+  if (f.charAt(0) === "n" && f.length > 1) {
+    const n1 = f.charAt(1);
+    if ((n1 >= "A" && n1 <= "Z") || n1 === "[" || n1 === "(" || n1 === "C") f = f.slice(1);
+  }
+  return { c: Number.isFinite(c) && c > 0 ? c : 1, f: canonFormula(f), st };
+}
+
+function stateOk(exp, got, formula) {
+  const norm = (x) => (x === "(g)" || x === "(气)" ? "g" : x);
+  const e = norm(exp);
+  const g = norm(got);
+  if (e === g) return true;
+  if (formula === "H2O" && (e === "↑" || e === "") && (g === "↑" || g === "")) return true;
+  return false;
+}
+
+function stateOkVoice(exp, got, formula) {
+  if (stateOk(exp, got, formula)) return true;
+  const ign = (x) => x === "↑" || x === "↓" || x === "";
+  if (ign(exp) && ign(got)) return true;
+  if ((exp === "g" || exp === "(g)") && (got === "" || got === "↑" || got === "g" || got === "(g)")) return true;
+  if (got === "g" && (exp === "↑" || exp === "")) return true;
+  return false;
+}
+
+function matchTerms(exp, got, voice) {
+  if (exp.length !== got.length) return false;
+  const used = got.map(() => false);
+  const st = voice ? stateOkVoice : stateOk;
+  for (let i = 0; i < exp.length; i++) {
+    const e = exp[i];
+    let found = false;
+    for (let j = 0; j < got.length; j++) {
+      if (used[j]) continue;
+      const g = got[j];
+      if (e.c === g.c && e.f === g.f && st(e.st, g.st, e.f)) {
+        used[j] = true;
+        found = true;
+        break;
+      }
+    }
+    if (!found) return false;
+  }
+  return true;
+}
+
+function sameSide(exp, got, voice) {
+  return matchTerms(exp.map(parseTerm), got.map(parseTerm), voice);
+}
+
+function isChargePlus(s, i) {
+  if (s.charAt(i) !== "+") return false;
+  const prev = s.charAt(i - 1);
+  const next = s.charAt(i + 1);
+  if (next === "+" || next === "→" || next === "⇌" || next === "" || next === "↑" || next === "↓") return true;
+  if (prev >= "0" && prev <= "9" && next !== "" && next !== "→" && next !== "⇌") {
+    // Ba2++SO42- first plus is charge; Ba2+Fe would be unusual
+    if (next === "+" || next === "-") return true;
+  }
+  // Ag+ followed immediately by end/arrow already handled; H++OH- first plus:
+  if ((prev >= "A" && prev <= "Z" || prev >= "a" && prev <= "z") && next === "+") return true;
+  return false;
+}
+
+function splitTerms(side) {
+  const parts = [];
+  let buf = "";
+  let depth = 0;
+  for (let i = 0; i < side.length; i++) {
+    const ch = side.charAt(i);
+    if (ch === "(" || ch === "[" || ch === "{") depth += 1;
+    if (ch === ")" || ch === "]" || ch === "}") depth -= 1;
+    if (ch === "+" && depth === 0 && !isChargePlus(side, i)) {
+      if (buf) parts.push(buf);
+      buf = "";
+    } else buf += ch;
+  }
+  if (buf) parts.push(buf);
+  return parts.filter((p) => p !== "2e" && p !== "2e-");
+}
+
+function extract(raw) {
+  const hash = String(raw == null ? "" : raw).indexOf("#");
+  const s = tidy(hash >= 0 ? String(raw).slice(0, hash) : raw);
+  const iRev = s.indexOf("⇌");
+  const iTo = s.indexOf("→");
+  if (iRev >= 0) return { arrow: "rev", left: splitTerms(s.slice(0, iRev)), right: splitTerms(s.slice(iRev + 1)) };
+  if (iTo >= 0) return { arrow: "to", left: splitTerms(s.slice(0, iTo)), right: splitTerms(s.slice(iTo + 1)) };
+  return { arrow: "", left: [], right: [] };
+}
+
+function hasAlias(text, aliases) {
+  const t = tidy(text);
+  for (let i = 0; i < aliases.length; i++) {
+    if (t.indexOf(tidy(aliases[i])) >= 0) return true;
+  }
+  return false;
+}
+
+function grade(card, input, voice) {
+  const compact = compactAccept(input);
+  if (!compact) return false;
+  for (let i = 0; i < card.accept.length; i++) {
+    if (compact === compactAccept(card.accept[i])) return true;
+  }
+  const got = extract(input);
+  if (!got.arrow) return false;
+  const sides = [{ left: card.left, right: card.right, arrow: card.arrow }].concat(card.variants || []);
+  let hit = false;
+  for (let i = 0; i < sides.length; i++) {
+    const v = sides[i];
+    if (got.arrow === v.arrow && sameSide(v.left, got.left, voice) && sameSide(v.right, got.right, voice)) {
+      hit = true;
+      break;
+    }
+  }
+  if (!hit) return false;
+  for (let i = 0; i < card.conds.length; i++) {
+    if (!hasAlias(input, card.conds[i])) return false;
+  }
+  for (let i = 0; i < card.forbid.length; i++) {
+    if (hasAlias(input, [card.forbid[i]])) return false;
+  }
+  return true;
+}
+
+function loadRecs() {
+  try {
+    const raw = localStorage.getItem(STORE);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== "object") return {};
+    return parsed;
+  } catch (e) {
+    return {};
+  }
+}
+
+function saveRecs(recs) {
+  try {
+    localStorage.setItem(STORE, JSON.stringify(recs));
+  } catch (e) {
+    /* storage may be blocked */
+  }
+}
+
+const REQUIRED1 = [
+  "ion-baso4","ion-agcl","ion-feoh3","ion-feoh2","ion-aloh3","ion-h2o","ion-hco3","ion-co3","ion-nh4","ion-caco3",
+  "na-water","na-burn","na2o2-water","na2o2-co2","cl2-water","hclo-light","cl2-naoh","cl2-lime","h2-cl2","cu-cl2","fe-cl2","hcl-agno3",
+  "fe-cuso4","fe-steam","fecl3-naoh","feso4-naoh","feoh2-ox","feoh3-heat","fecl3-fe","fecl2-cl2","al-naoh","al2o3-hcl","al2o3-naoh","aloh3-hcl","aloh3-naoh","aloh3-heat","thermite","cao-water",
+  "so2-ox","so3-water","cu-h2so4","c-h2so4","so2-naoh","n2-o2","no-o2","no2-water","cu-hno3c","cu-hno3d","nh3-hcl","haber","nh3-ox","sio2-naoh","sio2-hf","na2sio3-hcl","na2co3-hcl","nahco3-heat","caco3-heat","caoh2-co2","cuo-c",
+  "kmno4","kclo3","h2o2","zn-h2so4","caco3-hcl","mno2-hcl","nh3-lab"
+];
+
+const CATALOG_GROUPS = [
+  { title: "离子反应", ids: ["ion-baso4","ion-agcl","ion-feoh3","ion-feoh2","ion-aloh3","ion-h2o","ion-hco3","ion-co3","ion-nh4","ion-caco3"] },
+  { title: "钠和氯", ids: ["na-water","na-burn","na2o2-water","na2o2-co2","cl2-water","hclo-light","cl2-naoh","cl2-lime","h2-cl2","cu-cl2","fe-cl2","hcl-agno3"] },
+  { title: "铁和铝", ids: ["fe-cuso4","fe-steam","fecl3-naoh","feso4-naoh","feoh2-ox","feoh3-heat","fecl3-fe","fecl2-cl2","al-naoh","al2o3-hcl","al2o3-naoh","aloh3-hcl","aloh3-naoh","aloh3-heat","thermite","cao-water"] },
+  { title: "硫、氮、硅和碳", ids: ["so2-ox","so3-water","cu-h2so4","c-h2so4","so2-naoh","n2-o2","no-o2","no2-water","cu-hno3c","cu-hno3d","nh3-hcl","haber","nh3-ox","sio2-naoh","sio2-hf","na2sio3-hcl","na2co3-hcl","nahco3-heat","caco3-heat","caoh2-co2","cuo-c"] },
+  { title: "实验室制取", ids: ["kmno4","kclo3","h2o2","zn-h2so4","caco3-hcl","mno2-hcl","nh3-lab"] }
+];
+
+function practiceCards() {
+  const set = {};
+  for (let i = 0; i < REQUIRED1.length; i++) set[REQUIRED1[i]] = true;
+  const list = CARDS.filter(function (c) { return set[c.id]; });
+  return list.length ? list : CARDS;
+}
+
+function taskHint(card) {
+  if (!card) return "写出化学方程式";
+  if ((card.id && card.id.indexOf("ion-") === 0) || card.unit === U4) return "写出离子方程式";
+  if (card.id === "anode-zn" || card.id === "cathode-cu") return "写出电极反应式";
+  return "写出化学方程式";
+}
+
+function chooseCard(recs, avoid, now) {
+  const list = practiceCards();
+  const unknown = list.filter((c) => !recs[c.id] || !recs[c.id].okOnce);
+  const due = list.filter((c) => recs[c.id] && recs[c.id].okOnce && recs[c.id].due <= now);
+  due.sort((a, b) => (recs[b.id] && recs[b.id].wrongs ? recs[b.id].wrongs : 0) - (recs[a.id] && recs[a.id].wrongs ? recs[a.id].wrongs : 0));
+  let poolList = due.concat(unknown);
+  if (poolList.length === 0) poolList = list;
+  const narrowed = poolList.filter((c) => c.id !== avoid);
+  const use = narrowed.length > 0 ? narrowed : poolList;
+  const heavy = use.filter((c) => recs[c.id] && recs[c.id].wrongs > 0 && (!recs[c.id].okOnce || recs[c.id].due <= now));
+  const bag = heavy.length > 0 && Math.random() < 0.55 ? heavy : use;
+  return bag[Math.floor(Math.random() * bag.length)] || list[0];
+}
+
+function applyResult(prev, ok, now) {
+  if (!ok) {
+    return { due: now, box: 0, okOnce: prev && prev.okOnce ? prev.okOnce : false, wrongs: ((prev && prev.wrongs) || 0) + 1 };
+  }
+  const box = Math.min(((prev && prev.box) || 0) + 1, BOX_DAYS.length - 1);
+  const days = BOX_DAYS[box] === 0 ? 1 : BOX_DAYS[box];
+  return { due: now + days * 24 * 60 * 60 * 1000, box, okOnce: true, wrongs: (prev && prev.wrongs) || 0 };
+}
+
+const SHORT_PROMPT = {
+  "na-water": "钠与水",
+  "na-burn": "钠在空气中燃烧",
+  "na2o2-water": "过氧化钠与水",
+  "na2o2-co2": "过氧化钠与二氧化碳",
+  "al-naoh": "铝与氢氧化钠溶液",
+  "al2o3-hcl": "氧化铝与盐酸",
+  "al2o3-naoh": "氧化铝与氢氧化钠溶液",
+  "aloh3-hcl": "氢氧化铝与盐酸",
+  "aloh3-naoh": "氢氧化铝与氢氧化钠溶液",
+  "aloh3-heat": "氢氧化铝受热分解",
+  "thermite": "铝热：铝还原氧化铁",
+  "fe-cuso4": "铁与硫酸铜溶液",
+  "fe-steam": "铁与水蒸气（高温）",
+  "fecl3-naoh": "氯化铁与氢氧化钠",
+  "feso4-naoh": "硫酸亚铁与氢氧化钠",
+  "feoh2-ox": "氢氧化亚铁被氧气氧化",
+  "feoh3-heat": "氢氧化铁受热分解",
+  "fecl3-fe": "氯化铁与铁粉",
+  "fecl2-cl2": "氯化亚铁通入氯气",
+  "cao-water": "氧化钙与水",
+  "fe-cl2": "铁在氯气中燃烧",
+  "cl2-water": "氯气与水（可逆）",
+  "hclo-light": "次氯酸见光分解",
+  "cl2-naoh": "氯气通入冷的氢氧化钠",
+  "cl2-lime": "氯气与消石灰",
+  "h2-cl2": "氢气与氯气点燃",
+  "cu-cl2": "铜在氯气中燃烧",
+  "hcl-agno3": "盐酸与硝酸银",
+  "so2-ox": "二氧化硫催化氧化（可逆）",
+  "so3-water": "三氧化硫与水",
+  "cu-h2so4": "铜与浓硫酸（加热）",
+  "c-h2so4": "木炭与浓硫酸（加热）",
+  "so2-naoh": "二氧化硫通入足量氢氧化钠",
+  "n2-o2": "氮气与氧气（放电）",
+  "no-o2": "一氧化氮与氧气",
+  "no2-water": "二氧化氮与水",
+  "cu-hno3c": "铜与浓硝酸",
+  "cu-hno3d": "铜与稀硝酸",
+  "nh3-hcl": "氨气与氯化氢",
+  "haber": "工业合成氨（可逆）",
+  "sio2-naoh": "二氧化硅与氢氧化钠",
+  "sio2-hf": "二氧化硅与氢氟酸",
+  "na2sio3-hcl": "硅酸钠与盐酸",
+  "na2co3-hcl": "碳酸钠与盐酸",
+  "nahco3-heat": "碳酸氢钠受热分解",
+  "caco3-heat": "碳酸钙高温分解",
+  "caoh2-co2": "石灰水通入二氧化碳（变浑浊）",
+  "cuo-c": "木炭还原氧化铜（高温）",
+  "nh3-ox": "氨气催化氧化",
+  "kmno4": "高锰酸钾制氧气",
+  "kclo3": "氯酸钾制氧气（二氧化锰、加热）",
+  "h2o2": "过氧化氢制氧气（二氧化锰）",
+  "zn-h2so4": "锌与稀硫酸制氢气",
+  "caco3-hcl": "大理石与稀盐酸制二氧化碳",
+  "mno2-hcl": "实验室制氯气",
+  "nh3-lab": "氯化铵与氢氧化钙制氨气",
+  "c2h2-lab": "电石与水制乙炔",
+  "ethene-lab": "乙醇制乙烯（170℃）",
+  "ion-baso4": "硫酸根离子与钡离子",
+  "ion-agcl": "银离子与氯离子",
+  "ion-feoh3": "三价铁离子与氢氧根",
+  "ion-feoh2": "亚铁离子与氢氧根",
+  "ion-aloh3": "铝离子与氢氧根（生成沉淀）",
+  "ion-h2o": "强酸与强碱中和",
+  "ion-hco3": "氢离子与碳酸氢根",
+  "ion-co3": "足量氢离子与碳酸根",
+  "ion-nh4": "铵根离子与氢氧根（加热）",
+  "ion-caco3": "钙离子与碳酸根离子",
+  "ch4-cl2": "甲烷与氯气一氯取代（光照）",
+  "ethene-h2": "乙烯与氢气加成",
+  "ethene-br2": "乙烯与溴",
+  "ethene-h2o": "乙烯与水加成",
+  "etoh-ox": "乙醇催化氧化（铜或银）",
+  "etoh-na": "乙醇与钠",
+  "esterify": "乙酸与乙醇酯化（可逆）",
+  "ester-acid": "乙酸乙酯酸性水解（可逆）",
+  "ester-base": "乙酸乙酯碱性水解",
+  "ether": "乙醇分子间脱水（140℃）",
+  "acetic-nahco3": "乙酸与碳酸氢钠",
+  "polymer": "乙烯加聚成聚乙烯",
+  "electrolysis-water": "电解水",
+  "electrolysis-nacl": "电解饱和食盐水",
+  "anode-zn": "铜锌原电池，锌极",
+  "cathode-cu": "铜锌原电池（硫酸铜），铜极"
+};
+
+function displayPrompt(prompt) {
+  let s = String(prompt || "").trim();
+  const reversible = s.indexOf("可逆") >= 0;
+  s = s.replace(/（注意可逆与条件）/g, "").replace(/（注意可逆）/g, "");
+  s = s.replace(/写出实验室制氯气的化学方程式/g, "实验室制氯气");
+  s = s.replace(/写出锌极的电极反应式/g, "锌极");
+  s = s.replace(/写出铜极的电极反应式/g, "铜极");
+  s = s.replace(/写出/g, "");
+  s = s.replace(/的?离子方程式/g, "");
+  s = s.replace(/的?化学方程式/g, "");
+  s = s.replace(/作用的/g, "").replace(/作用/g, "");
+  s = s.replace(/[。．；;]+/g, "，");
+  s = s.replace(/，+/g, "，").replace(/^[，、]+|[，、]+$/g, "").trim();
+  if (reversible && s.indexOf("可逆") < 0) s += "（可逆）";
+  return s;
+}
+
+function shortPrompt(card) {
+  if (card && SHORT_PROMPT[card.id]) return SHORT_PROMPT[card.id];
+  return displayPrompt(card && card.prompt ? card.prompt : card);
+}
+
+/* ---------- Chinese number ---------- */
+const CN_DIGIT = { 零: 0, 〇: 0, 一: 1, 二: 2, 两: 2, 俩: 2, 三: 3, 四: 4, 五: 5, 六: 6, 七: 7, 八: 8, 九: 9 };
+
+function cnToInt(s) {
+  if (s == null || s === "") return NaN;
+  s = String(s);
+  if (/^\d+$/.test(s)) return parseInt(s, 10);
+  if (s === "十") return 10;
+  if (Object.prototype.hasOwnProperty.call(CN_DIGIT, s)) return CN_DIGIT[s];
+  let n = 0;
+  let rest = s;
+  if (rest.indexOf("百") >= 0) {
+    const parts = rest.split("百");
+    const head = parts[0];
+    rest = parts[1] || "";
+    n += (head ? cnToInt(head) : 1) * 100;
+  }
+  if (rest.indexOf("十") >= 0) {
+    const parts = rest.split("十");
+    const head = parts[0];
+    const tail = parts[1] || "";
+    n += (head ? cnToInt(head) : 1) * 10;
+    if (tail) n += cnToInt(tail);
+  } else if (rest) {
+    n += cnToInt(rest);
+  }
+  return n;
+}
+
+function intToCn(n) {
+  const map = ["零", "一", "二", "三", "四", "五", "六", "七", "八", "九", "十"];
+  if (n === "n" || n === "N") return "正";
+  const x = Number(n);
+  if (!Number.isFinite(x)) return String(n);
+  if (x >= 0 && x <= 10) return map[x];
+  if (x < 20) return "十" + map[x - 10];
+  if (x < 100) {
+    const a = Math.floor(x / 10);
+    const b = x % 10;
+    return map[a] + "十" + (b ? map[b] : "");
+  }
+  if (x < 1000) {
+    const a = Math.floor(x / 100);
+    const r = x % 100;
+    return map[a] + "百" + (r ? (r < 10 ? "零" + map[r] : intToCn(r)) : "");
+  }
+  return String(x);
+}
+
+/* ---------- oral dictionary ---------- */
+const STT_FIX = [
+  ["高锰酸甲", "高锰酸钾"],
+  ["氯酸甲", "氯酸钾"],
+  ["锰酸甲", "锰酸钾"],
+  ["小苏打", "碳酸氢钠"],
+  ["苏打", "碳酸钠"],
+  ["纯碱", "碳酸钠"],
+  ["烧碱", "氢氧化钠"],
+  ["火碱", "氢氧化钠"],
+  ["苛性钠", "氢氧化钠"],
+  ["消石灰", "氢氧化钙"],
+  ["熟石灰", "氢氧化钙"],
+  ["澄清石灰水", "氢氧化钙"],
+  ["石灰水", "氢氧化钙"],
+  ["生石灰", "氧化钙"],
+  ["石灰石", "碳酸钙"],
+  ["大理石", "碳酸钙"],
+  ["电石", "碳化钙"],
+  ["双氧水", "过氧化氢"],
+  ["食盐", "氯化钠"],
+  ["木炭", "碳"],
+  ["铁粉", "铁"],
+  ["铝粉", "铝"],
+  ["绿气", "氯气"],
+  ["绿化氢", "氯化氢"],
+  ["绿化钠", "氯化钠"],
+  ["绿化钙", "氯化钙"],
+  ["绿化钾", "氯化钾"],
+  ["绿化铁", "氯化铁"],
+  ["绿化铝", "氯化铝"],
+  ["绿化亚铁", "氯化亚铁"],
+  ["绿化铵", "氯化铵"],
+  ["绿化", "氯化"],
+  ["安气", "氨气"],
+  ["硫化氢", "硫化氢"],
+  ["酒精", "乙醇"],
+  ["醋酸钠", "乙酸钠"],
+  ["醋酸", "乙酸"],
+  ["偏铝酸钠", "偏铝酸钠"],
+];
+
+const NAME_FORMULA = [
+  ["四羟基合铝酸钠", "Na[Al(OH)4]"],
+  ["四羟基合铝酸根", "[Al(OH)4]-"],
+  ["氢氧化钠", "NaOH"],
+  ["氢氧化钙", "Ca(OH)2"],
+  ["氢氧化铝", "Al(OH)3"],
+  ["氢氧化亚铁", "Fe(OH)2"],
+  ["氢氧化铁", "Fe(OH)3"],
+  ["氢氧化钾", "KOH"],
+  ["碳酸氢钠", "NaHCO3"],
+  ["碳酸氢钙", "Ca(HCO3)2"],
+  ["碳酸钠", "Na2CO3"],
+  ["碳酸钙", "CaCO3"],
+  ["碳酸钾", "K2CO3"],
+  ["硫酸亚铁", "FeSO4"],
+  ["硫酸铜", "CuSO4"],
+  ["硫酸钠", "Na2SO4"],
+  ["硫酸锌", "ZnSO4"],
+  ["硫酸钡", "BaSO4"],
+  ["亚硫酸钠", "Na2SO3"],
+  ["硫代硫酸钠", "Na2S2O3"],
+  ["硝酸银", "AgNO3"],
+  ["硝酸铜", "Cu(NO3)2"],
+  ["硝酸钠", "NaNO3"],
+  ["高锰酸钾", "KMnO4"],
+  ["锰酸钾", "K2MnO4"],
+  ["氯酸钾", "KClO3"],
+  ["次氯酸钙", "Ca(ClO)2"],
+  ["次氯酸钠", "NaClO"],
+  ["次氯酸", "HClO"],
+  ["过氧化钠", "Na2O2"],
+  ["过氧化氢", "H2O2"],
+  ["二氧化锰", "MnO2"],
+  ["二氧化碳", "CO2"],
+  ["一氧化碳", "CO"],
+  ["一氧化氮", "NO"],
+  ["二氧化氮", "NO2"],
+  ["二氧化硫", "SO2"],
+  ["三氧化硫", "SO3"],
+  ["二氧化硅", "SiO2"],
+  ["四氟化硅", "SiF4"],
+  ["硅酸钠", "Na2SiO3"],
+  ["硅酸", "H2SiO3"],
+  ["氧化钙", "CaO"],
+  ["氧化铝", "Al2O3"],
+  ["三氧化二铝", "Al2O3"],
+  ["氧化铁", "Fe2O3"],
+  ["三氧化二铁", "Fe2O3"],
+  ["四氧化三铁", "Fe3O4"],
+  ["氧化铜", "CuO"],
+  ["氧化钠", "Na2O"],
+  ["氯化铵", "NH4Cl"],
+  ["氯化锰", "MnCl2"],
+  ["氯化铜", "CuCl2"],
+  ["氯化钙", "CaCl2"],
+  ["氯化钠", "NaCl"],
+  ["氯化钾", "KCl"],
+  ["氯化铝", "AlCl3"],
+  ["氯化亚铁", "FeCl2"],
+  ["氯化铁", "FeCl3"],
+  ["氯化氢", "HCl"],
+  ["氯化银", "AgCl"],
+  ["碳化钙", "CaC2"],
+  ["氢氟酸", "HF"],
+  ["浓盐酸", "HCl(浓)"],
+  ["稀盐酸", "HCl"],
+  ["盐酸", "HCl"],
+  ["浓硫酸", "H2SO4(浓)"],
+  ["稀硫酸", "H2SO4(稀)"],
+  ["硫酸", "H2SO4"],
+  ["浓硝酸", "HNO3(浓)"],
+  ["稀硝酸", "HNO3(稀)"],
+  ["硝酸", "HNO3"],
+  ["乙酸乙酯", "CH3COOCH2CH3"],
+  ["乙酸钠", "CH3COONa"],
+  ["乙醇钠", "CH3CH2ONa"],
+  ["一氯甲烷", "CH3Cl"],
+  ["氯甲烷", "CH3Cl"],
+  ["乙二醇", "CH2OHCH2OH"],
+  ["乙醚", "CH3CH2OCH2CH3"],
+  ["乙醛", "CH3CHO"],
+  ["乙醇", "CH3CH2OH"],
+  ["乙酸", "CH3COOH"],
+  ["乙烯", "CH2=CH2"],
+  ["乙炔", "C2H2"],
+  ["乙烷", "CH3CH3"],
+  ["甲烷", "CH4"],
+  ["聚乙烯", "[CH2CH2]n"],
+  ["溴乙烷", "CH3CH2Br"],
+  ["液溴", "Br2"],
+  ["溴素", "Br2"],
+  ["溴水", "Br2"],
+  ["碳酸氢根离子", "HCO3-"],
+  ["碳酸氢根", "HCO3-"],
+  ["硫酸根离子", "SO42-"],
+  ["硫酸根", "SO42-"],
+  ["碳酸根离子", "CO32-"],
+  ["碳酸根", "CO32-"],
+  ["氢氧根离子", "OH-"],
+  ["氢氧根", "OH-"],
+  ["氯离子", "Cl-"],
+  ["银离子", "Ag+"],
+  ["钡离子", "Ba2+"],
+  ["钙离子", "Ca2+"],
+  ["铝离子", "Al3+"],
+  ["亚铁离子", "Fe2+"],
+  ["三价铁离子", "Fe3+"],
+  ["铁离子", "Fe3+"],
+  ["铜离子", "Cu2+"],
+  ["锌离子", "Zn2+"],
+  ["铵根离子", "NH4+"],
+  ["铵离子", "NH4+"],
+  ["铵根", "NH4+"],
+  ["氢离子", "H+"],
+  ["偏铝酸钠", "NaAlO2"],
+  ["水蒸气", "H2O(g)"],
+  ["氢气", "H2"],
+  ["氧气", "O2"],
+  ["氮气", "N2"],
+  ["氯气", "Cl2"],
+  ["氨气", "NH3"],
+  ["氨", "NH3"],
+  ["电子", "e-"],
+  ["水", "H2O"],
+  ["钠", "Na"],
+  ["铝", "Al"],
+  ["铁", "Fe"],
+  ["锌", "Zn"],
+  ["铜", "Cu"],
+  ["钙", "Ca"],
+  ["钡", "Ba"],
+  ["银", "Ag"],
+  ["钾", "K"],
+  ["锰", "Mn"],
+  ["碳", "C"],
+  ["硅", "Si"],
+  ["硫", "S"],
+  ["氯", "Cl"],
+  ["溴", "Br"],
+  ["氟", "F"],
+  ["氢", "H"],
+  ["氧", "O"],
+  ["氮", "N"],
+  ["磷", "P"],
+];
+
+NAME_FORMULA.sort((a, b) => b[0].length - a[0].length);
+STT_FIX.sort((a, b) => b[0].length - a[0].length);
+
+const COMMON_SPEAK = {
+  "Na[Al(OH)4]": "四羟基合铝酸钠",
+  NaAlO2: "偏铝酸钠",
+  NaOH: "氢氧化钠",
+  "Ca(OH)2": "氢氧化钙",
+  "Al(OH)3": "氢氧化铝",
+  "Fe(OH)2": "氢氧化亚铁",
+  "Fe(OH)3": "氢氧化铁",
+  NaHCO3: "碳酸氢钠",
+  Na2CO3: "碳酸钠",
+  CaCO3: "碳酸钙",
+  FeSO4: "硫酸亚铁",
+  CuSO4: "硫酸铜",
+  Na2SO4: "硫酸钠",
+  ZnSO4: "硫酸锌",
+  BaSO4: "硫酸钡",
+  Na2SO3: "亚硫酸钠",
+  AgNO3: "硝酸银",
+  "Cu(NO3)2": "硝酸铜",
+  KMnO4: "高锰酸钾",
+  K2MnO4: "锰酸钾",
+  KClO3: "氯酸钾",
+  "Ca(ClO)2": "次氯酸钙",
+  NaClO: "次氯酸钠",
+  HClO: "次氯酸",
+  Na2O2: "过氧化钠",
+  H2O2: "过氧化氢",
+  MnO2: "二氧化锰",
+  MnCl2: "氯化锰",
+  CO2: "二氧化碳",
+  CO: "一氧化碳",
+  NO: "一氧化氮",
+  NO2: "二氧化氮",
+  SO2: "二氧化硫",
+  SO3: "三氧化硫",
+  SiO2: "二氧化硅",
+  SiF4: "四氟化硅",
+  Na2SiO3: "硅酸钠",
+  H2SiO3: "硅酸",
+  CaO: "氧化钙",
+  Al2O3: "氧化铝",
+  Fe2O3: "氧化铁",
+  Fe3O4: "四氧化三铁",
+  CuO: "氧化铜",
+  NH4Cl: "氯化铵",
+  CuCl2: "氯化铜",
+  CaCl2: "氯化钙",
+  NaCl: "氯化钠",
+  KCl: "氯化钾",
+  AlCl3: "氯化铝",
+  FeCl2: "氯化亚铁",
+  FeCl3: "氯化铁",
+  HCl: "氯化氢",
+  AgCl: "氯化银",
+  CaC2: "碳化钙",
+  HF: "氟化氢",
+  "H2SO4(浓)": "浓硫酸",
+  "H2SO4(稀)": "稀硫酸",
+  H2SO4: "硫酸",
+  "HNO3(浓)": "浓硝酸",
+  "HNO3(稀)": "稀硝酸",
+  HNO3: "硝酸",
+  "HCl(浓)": "浓盐酸",
+  CH3COOCH2CH3: "乙酸乙酯",
+  CH3COONa: "乙酸钠",
+  CH3CH2ONa: "乙醇钠",
+  CH3Cl: "一氯甲烷",
+  CH3CH2OCH2CH3: "乙醚",
+  CH3CHO: "乙醛",
+  CH3CH2OH: "乙醇",
+  CH3COOH: "乙酸",
+  "CH2=CH2": "乙烯",
+  C2H2: "乙炔",
+  "CH≡CH": "乙炔",
+  CH3CH3: "乙烷",
+  CH4: "甲烷",
+  "[CH2CH2]n": "聚乙烯",
+  "—[CH2—CH2]n—": "聚乙烯",
+  CH2BrCH2Br: "1,2-二溴乙烷",
+  Br2: "溴",
+  "HCO3-": "碳酸氢根离子",
+  "SO42-": "硫酸根离子",
+  "CO32-": "碳酸根离子",
+  "OH-": "氢氧根离子",
+  "Cl-": "氯离子",
+  "Ag+": "银离子",
+  "Ba2+": "钡离子",
+  "Ca2+": "钙离子",
+  "Al3+": "铝离子",
+  "Fe2+": "亚铁离子",
+  "Fe3+": "铁离子",
+  "Cu2+": "铜离子",
+  "Zn2+": "锌离子",
+  "NH4+": "铵根离子",
+  "H+": "氢离子",
+  "H2O(g)": "水蒸气",
+  H2O: "水",
+  H2: "氢气",
+  O2: "氧气",
+  N2: "氮气",
+  Cl2: "氯气",
+  NH3: "氨气",
+  "e-": "电子",
+  Na: "钠",
+  Al: "铝",
+  Fe: "铁",
+  Zn: "锌",
+  Cu: "铜",
+  Ca: "钙",
+  Ba: "钡",
+  Ag: "银",
+  K: "钾",
+  Mn: "锰",
+  C: "碳",
+  Si: "硅",
+  S: "硫",
+  Cl: "氯",
+  Br: "溴",
+  F: "氟",
+  H: "氢",
+  O: "氧",
+  N: "氮",
+  P: "磷",
+};
+
+function replaceAll(s, a, b) {
+  return s.split(a).join(b);
+}
+
+function fixSTT(text) {
+  let s = String(text == null ? "" : text);
+  s = s.replace(/[，。、,.；;：:\n\r\t]+/g, " ");
+  s = replaceAll(s, "摄氏度", "℃");
+  s = replaceAll(s, "度C", "℃");
+  s = replaceAll(s, "°C", "℃");
+  for (let i = 0; i < STT_FIX.length; i++) s = replaceAll(s, STT_FIX[i][0], STT_FIX[i][1]);
+  s = replaceAll(s, "吕", "铝");
+  return s;
+}
+
+const COND_PATTERNS = [
+  { re: /一百七十\s*(?:℃|度|C)/g, tok: "170℃" },
+  { re: /170\s*(?:℃|度|C)/g, tok: "170℃" },
+  { re: /一百四十\s*(?:℃|度|C)/g, tok: "140℃" },
+  { re: /140\s*(?:℃|度|C)/g, tok: "140℃" },
+  { re: /浓硫酸/g, tok: "浓硫酸" },
+  { re: /稀硫酸/g, tok: "稀硫酸" },
+  { re: /二氧化锰/g, tok: "二氧化锰" },
+  { re: /催化剂|触媒/g, tok: "催化剂" },
+  { re: /高压/g, tok: "高压" },
+  { re: /高温/g, tok: "高温" },
+  { re: /点燃|点火/g, tok: "点燃" },
+  { re: /光照|见光|光照下/g, tok: "光照" },
+  { re: /放电/g, tok: "放电" },
+  { re: /通电|电解/g, tok: "通电" },
+  { re: /加热|受热|加热条件/g, tok: "加热" },
+];
+
+function extractConds(raw) {
+  const found = [];
+  const seen = {};
+  for (let i = 0; i < COND_PATTERNS.length; i++) {
+    const p = COND_PATTERNS[i];
+    if (p.re.test(raw)) {
+      if (!seen[p.tok]) {
+        found.push(p.tok);
+        seen[p.tok] = true;
+      }
+    }
+    p.re.lastIndex = 0;
+  }
+  // catalyst metals mentioned as 铜作催化剂 / 银作催化剂 / 镍
+  if (/[铜银镍铂钯](?:作|作为|为)?(?:催化剂|触媒)/.test(raw) || /\b(?:Cu|Ag|Ni|Pt|Pd)\b/.test(raw)) {
+    if (!seen["催化剂"]) {
+      found.push("催化剂");
+      seen["催化剂"] = true;
+    }
+    if (/铜作|铜作为|铜催化/.test(raw)) found.push("Cu");
+    if (/银作|银作为|银催化/.test(raw)) found.push("Ag");
+  }
+  return found;
+}
+
+function protectToken(n) {
+  return "⟦" + n + "⟧";
+}
+
+function applyNames(s) {
+  let out = s;
+  for (let i = 0; i < NAME_FORMULA.length; i++) {
+    out = replaceAll(out, NAME_FORMULA[i][0], protectToken(NAME_FORMULA[i][1]));
+  }
+  return out;
+}
+
+function letterSpell(s) {
+  // Chinese letter names sometimes used when spelling formulas
+  const letters = [
+    ["艾尺", "H"], ["爱吃", "H"],
+    ["爱斯", "S"], ["艾斯", "S"], ["艾丝", "S"],
+    ["欧", "O"],
+    ["恩", "N"],
+  ];
+  let out = s;
+  for (let i = 0; i < letters.length; i++) out = replaceAll(out, letters[i][0], letters[i][1]);
+  return out;
+}
+
+function isFormulaChar(ch) {
+  return /[A-Za-z0-9⟦⟧\[\]\(\)\+\-≡=↑↓]/.test(ch);
+}
+
+function consumeCnNum(s, i) {
+  const sub = s.slice(i);
+  const m = sub.match(/^(一百[零〇一二两三四五六七八九十]*|二十[一二两三四五六七八九]?|十[一二三四五六七八九]?|[零〇一二两两三四五六七八九十]|[0-9]+)/);
+  if (!m) return null;
+  const n = cnToInt(m[1]);
+  if (!Number.isFinite(n)) return null;
+  return { n: n, len: m[1].length };
+}
+
+function attachNumbers(s) {
+  // "两个⟦Na⟧" / "二⟦NaOH⟧" / "⟦H⟧二" / "H 二 S O 四"
+  let out = "";
+  let i = 0;
+  while (i < s.length) {
+    // coefficient: optional 分子/个/摩尔 before token
+    const num = consumeCnNum(s, i);
+    if (num && num.n > 0) {
+      let j = i + num.len;
+      while (s.charAt(j) === " ") j += 1;
+      if (s.startsWith("分子", j) || s.startsWith("摩尔", j) || s.startsWith("摩", j)) {
+        j += s.startsWith("分子", j) ? 2 : s.startsWith("摩尔", j) ? 2 : 1;
+        while (s.charAt(j) === " ") j += 1;
+      } else if (s.charAt(j) === "个" || s.charAt(j) === "份") {
+        j += 1;
+        while (s.charAt(j) === " ") j += 1;
+      }
+      const ch = s.charAt(j);
+      if (ch === "⟦" || ch === "n" || (ch >= "A" && ch <= "Z") || ch === "[") {
+        if (s.charAt(j) === "n" && (s.charAt(j + 1) === "⟦" || /[A-Z\[]/.test(s.charAt(j + 1)))) {
+          // already has n
+          out += "n";
+          i = j + 1;
+          continue;
+        }
+        if (num.n !== 1) out += String(num.n);
+        i = j;
+        continue;
+      }
+    }
+    out += s.charAt(i);
+    i += 1;
+  }
+  // subscripts after element or closing token: ⟦H⟧二 / H二 / O四
+  let t = "";
+  i = 0;
+  while (i < out.length) {
+    if (out.charAt(i) === "⟧") {
+      const num = consumeCnNum(out, i + 1);
+      // only treat as subscript if not clearly a following coefficient before another species
+      // H2 is subscript; after ⟧ 二 ⟦ is coefficient of next - leave for later? "⟦H⟧二" should be H2.
+      // "⟦Na⟧ 二 ⟦H2O⟧" — 二 is coefficient of next. If next after number is 个/分子 or space+token, it's coeff.
+      if (num) {
+        let k = i + 1 + num.len;
+        while (out.charAt(k) === " ") k += 1;
+        const next = out.charAt(k);
+        const nextIsSpecies = next === "⟦" || (next >= "A" && next <= "Z") || next === "n" || next === "[";
+        if (!nextIsSpecies) {
+          t += "⟧" + String(num.n);
+          i = i + 1 + num.len;
+          continue;
+        }
+      }
+    }
+    // Latin letter + chinese/arabic subscript: H二 SO四
+    if ((out.charAt(i) >= "A" && out.charAt(i) <= "Z") || (out.charAt(i) >= "a" && out.charAt(i) <= "z")) {
+      let j = i + 1;
+      if (out.charAt(j) >= "a" && out.charAt(j) <= "z") j += 1;
+      while (out.charAt(j) === " ") j += 1;
+      const num = consumeCnNum(out, j);
+      if (num && num.n >= 0) {
+        t += out.slice(i, i + (out.charAt(i + 1) >= "a" && out.charAt(i + 1) <= "z" ? 2 : 1));
+        t += String(num.n);
+        i = j + num.len;
+        continue;
+      }
+    }
+    t += out.charAt(i);
+    i += 1;
+  }
+  return t;
+}
+
+function splicePolymerAndElectrons(s) {
+  let o = s;
+  o = o.replace(/失(?:去)?\s*(\d+|[一二两三四五六七八九十]+)?\s*(?:个)?电子/g, function (_, n) {
+    const k = n ? cnToInt(n) : 2;
+    return protectToken((k && k !== 1 ? String(k) : "") + "e-");
+  });
+  o = o.replace(/减(?:去)?\s*(\d+|[一二两三四五六七八九十]+)?\s*(?:个)?电子/g, function (_, n) {
+    const k = n ? cnToInt(n) : 2;
+    return "-" + protectToken((k && k !== 1 ? String(k) : "") + "e-");
+  });
+  o = o.replace(/(?:得到|加上?|加)\s*(\d+|[一二两三四五六七八九十]+)?\s*(?:个)?电子/g, function (_, n) {
+    const k = n ? cnToInt(n) : 2;
+    return "+" + protectToken((k && k !== 1 ? String(k) : "") + "e-");
+  });
+  o = o.replace(/n\s*(?:个|分子)?/g, "n");
+  return o;
+}
+
+function applyOperators(s) {
+  let o = s;
+  o = replaceAll(o, "可逆地生成", "⇌");
+  o = replaceAll(o, "可逆生成", "⇌");
+  o = replaceAll(o, "发生可逆反应", "⇌");
+  o = replaceAll(o, "可逆反应", "⇌");
+  o = replaceAll(o, "可逆", "⇌");
+  o = replaceAll(o, "分解生成", "→");
+  o = replaceAll(o, "反应生成", "→");
+  o = replaceAll(o, "氧化生成", "→");
+  o = replaceAll(o, "加成生成", "→");
+  o = replaceAll(o, "取代生成", "→");
+  o = replaceAll(o, "水解生成", "→");
+  o = replaceAll(o, "加聚生成", "→");
+  o = replaceAll(o, "加聚", "→");
+  o = replaceAll(o, "电解生成", "→");
+  o = replaceAll(o, "得到", "→");
+  o = replaceAll(o, "产生", "→");
+  o = replaceAll(o, "变成", "→");
+  o = replaceAll(o, "变为", "→");
+  o = replaceAll(o, "生成", "→");
+  o = replaceAll(o, "等于", "→");
+  o = replaceAll(o, "放出", "");
+  o = replaceAll(o, "向上箭头", "↑");
+  o = replaceAll(o, "向下箭头", "↓");
+  o = replaceAll(o, "气体箭头", "↑");
+  o = replaceAll(o, "沉淀箭头", "↓");
+  o = replaceAll(o, "箭头", "→");
+  o = replaceAll(o, "再加上", "⊕");
+  o = replaceAll(o, "加上", "⊕");
+  o = replaceAll(o, "还有", "⊕");
+  o = replaceAll(o, "以及", "⊕");
+  o = replaceAll(o, "与", "⊕");
+  o = replaceAll(o, "和", "⊕");
+  o = replaceAll(o, "加", "⊕");
+  o = replaceAll(o, "沉淀", "↓");
+  o = replaceAll(o, "气体", "↑");
+  o = replaceAll(o, "气态", "(g)");
+  return o;
+}
+
+function unwrapAndCleanup(s) {
+  let o = s;
+  o = o.replace(/⟧\s*⟦/g, "⟧⊕⟦");
+  o = o.replace(/⟧\s+(?=[0-9A-Zn⟦\[])/g, "⟧⊕");
+  o = replaceAll(o, "⟦", "");
+  o = replaceAll(o, "⟧", "");
+  o = o.replace(/\s+/g, "");
+  o = o.replace(/在|条件下|条件|发生反应|反应|溶液|固体|混合|足量|过量|冷的|写出|化学方程式|离子方程式|电极反应式/g, "");
+  o = o.replace(/正(?=[A-Z\[n])/g, "n");
+  o = o.replace(/⊕⊕/g, "⊕");
+  o = o.replace(/→→/g, "→");
+  o = o.replace(/⇌⇌/g, "⇌");
+  o = o.replace(/^⊕/, "");
+  o = o.replace(/⊕$/, "");
+  o = o.replace(/⊕→/g, "→");
+  o = o.replace(/→⊕/g, "→");
+  o = o.replace(/⊕⇌/g, "⇌");
+  o = o.replace(/⇌⊕/g, "⇌");
+  o = o.replace(/浓(H2SO4|HNO3|HCl)(?!\()/g, "$1(浓)");
+  o = o.replace(/(H2SO4|HNO3|HCl)浓/g, "$1(浓)");
+  o = o.replace(/稀(H2SO4|HNO3|HCl)(?!\()/g, "$1(稀)");
+  o = o.replace(/(H2SO4|HNO3|HCl)稀/g, "$1(稀)");
+  o = o.replace(/([A-Z][a-z]?)1(?![0-9])/g, "$1");
+  o = replaceAll(o, "⊕", "+");
+  return o;
+}
+
+function unique(arr) {
+  const seen = {};
+  const out = [];
+  for (let i = 0; i < arr.length; i++) {
+    if (!seen[arr[i]]) {
+      seen[arr[i]] = true;
+      out.push(arr[i]);
+    }
+  }
+  return out;
+}
+
+function pullCondPhrases(s) {
+  const found = [];
+  const rules = [
+    [/加热到\s*(?:一百七十|170)\s*(?:℃|度|C)/g, ["加热", "170℃"]],
+    [/加热到\s*(?:一百四十|140)\s*(?:℃|度|C)/g, ["加热", "140℃"]],
+    [/(?:在)?二氧化锰作(?:为)?催化剂(?:时|的条件下?)?/g, ["二氧化锰", "催化剂"]],
+    [/(?:在)?(?:铜或银|铜|银)作(?:为)?催化剂(?:时)?/g, ["催化剂", "Cu"]],
+    [/一百七十\s*(?:℃|度|C)/g, ["170℃"]],
+    [/170\s*(?:℃|度|C)/g, ["170℃"]],
+    [/一百四十\s*(?:℃|度|C)/g, ["140℃"]],
+    [/140\s*(?:℃|度|C)/g, ["140℃"]],
+    [/高温/g, ["高温"]],
+    [/点燃|点火/g, ["点燃"]],
+    [/光照|见光/g, ["光照"]],
+    [/放电/g, ["放电"]],
+    [/通电|电解/g, ["通电"]],
+    [/高压/g, ["高压"]],
+    [/催化剂|触媒/g, ["催化剂"]],
+    [/受热|加热/g, ["加热"]],
+  ];
+  let o = s;
+  for (let i = 0; i < rules.length; i++) {
+    const re = rules[i][0];
+    const toks = rules[i][1];
+    if (re.test(o)) {
+      for (let j = 0; j < toks.length; j++) found.push(toks[j]);
+      o = o.replace(re, " ");
+    }
+    re.lastIndex = 0;
+  }
+  return { text: o, conds: unique(found) };
+}
+
+function cardSpecies(card) {
+  const all = (card.left || []).concat(card.right || []);
+  const vs = card.variants || [];
+  for (let i = 0; i < vs.length; i++) {
+    all.push.apply(all, vs[i].left || []);
+    all.push.apply(all, vs[i].right || []);
+  }
+  return all.map(function (t) { return canonFormula(parseTerm(t).f); });
+}
+
+function stripConditionOnlyTerms(eq, card) {
+  const have = {};
+  const specs = cardSpecies(card);
+  for (let i = 0; i < specs.length; i++) have[specs[i]] = true;
+  const condOnly = {
+    H2SO4: true, "H2SO4(浓)": true, "H2SO4(稀)": true,
+    MnO2: true, Cu: true, Ag: true, Ni: true, Pt: true, Pd: true,
+  };
+  const parts = extract(eq);
+  if (!parts.arrow) return eq;
+  function keep(term) {
+    const f = canonFormula(parseTerm(term).f);
+    if (have[f]) return true;
+    const bare = f.replace(/\(浓\)|\(稀\)/g, "");
+    if (condOnly[f] || condOnly[bare]) return false;
+    return true;
+  }
+  const left = parts.left.filter(keep);
+  const right = parts.right.filter(keep);
+  if (!left.length || !right.length) return eq;
+  const arrow = parts.arrow === "rev" ? "⇌" : "→";
+  const hash = String(eq).indexOf("#");
+  const meta = hash >= 0 ? String(eq).slice(hash) : "";
+  return left.join("+") + arrow + right.join("+") + meta;
+}
+
+function parseSpoken(text) {
+  const raw = String(text == null ? "" : text).trim();
+  if (!raw) return "";
+  if (/[→⇌=]/.test(raw) && /[A-Z]/.test(raw) && !/[\u4e00-\u9fff]/.test(raw.replace(/加热|点燃|高温|光照|放电|通电|电解|催化剂|浓硫酸|稀硫酸|摄氏度/g, ""))) {
+    return raw;
+  }
+  const pulled = pullCondPhrases(fixSTT(raw));
+  const conds = unique((pulled.conds || []).concat(extractConds(raw)));
+  let s2 = pulled.text;
+  s2 = splicePolymerAndElectrons(s2);
+  s2 = letterSpell(s2);
+  s2 = applyNames(s2);
+  s2 = attachNumbers(s2);
+  s2 = applyOperators(s2);
+  s2 = unwrapAndCleanup(s2);
+  const extra = [];
+  for (let i = 0; i < conds.length; i++) {
+    const t = tidy(conds[i]);
+    if (s2.indexOf(conds[i]) < 0 && s2.indexOf(t) < 0) extra.push(conds[i]);
+  }
+  if (extra.length) s2 = s2 + " #" + extra.join(",");
+  return s2.trim();
+}
+
+function formulaName(f) {
+  return COMMON_SPEAK[f] || readBareFormula(f);
+}
+
+function termName(t) {
+  return formulaName(t.f);
+}
+
+function closestVariant(card, got) {
+  const sides = [{ left: card.left, right: card.right, arrow: card.arrow }].concat(card.variants || []);
+  let best = sides[0];
+  let bestScore = -1;
+  for (let i = 0; i < sides.length; i++) {
+    const v = sides[i];
+    const expL = (v.left || []).map(parseTerm);
+    const expR = (v.right || []).map(parseTerm);
+    const gotL = (got.left || []).map(parseTerm);
+    const gotR = (got.right || []).map(parseTerm);
+    function hits(a, b) {
+      let n = 0;
+      for (let x = 0; x < a.length; x++) {
+        for (let y = 0; y < b.length; y++) {
+          if (a[x].f === b[y].f) { n += 1; break; }
+        }
+      }
+      return n;
+    }
+    let score = hits(expL, gotL) + hits(expR, gotR);
+    if (v.arrow && got.arrow && v.arrow === got.arrow) score += 0.5;
+    if (score > bestScore) { bestScore = score; best = v; }
+  }
+  return best;
+}
+
+function compareSide(expRaw, gotRaw) {
+  const exp = (expRaw || []).map(parseTerm);
+  const got = (gotRaw || []).map(parseTerm);
+  const used = got.map(function () { return false; });
+  const missing = [];
+  const extra = [];
+  const coeff = [];
+  for (let i = 0; i < exp.length; i++) {
+    let jFound = -1;
+    for (let j = 0; j < got.length; j++) {
+      if (!used[j] && got[j].f === exp[i].f) { jFound = j; break; }
+    }
+    if (jFound < 0) missing.push(exp[i]);
+    else {
+      used[jFound] = true;
+      if (exp[i].c !== got[jFound].c) coeff.push({ exp: exp[i], got: got[jFound] });
+    }
+  }
+  for (let j = 0; j < got.length; j++) {
+    if (!used[j]) extra.push(got[j]);
+  }
+  return { missing: missing, extra: extra, coeff: coeff };
+}
+
+function namesOf(terms) {
+  const out = [];
+  for (let i = 0; i < terms.length; i++) out.push(termName(terms[i]));
+  return out.join("、");
+}
+
+function explainWrong(card, parsed, raw) {
+  const text = String(parsed || "").trim();
+  let got = extract(text);
+  if (!got.arrow) got = extract(String(raw || ""));
+  if (!got.arrow) {
+    return { code: "parse", text: "我没听成完整方程式，请把左右两边都说出来。" };
+  }
+  const v = closestVariant(card, got);
+  const parts = [];
+  let code = "";
+  const leftI = compareSide(v.left, got.left);
+  const rightI = compareSide(v.right, got.right);
+
+  function pushSide(label, info, missCode, extraCode) {
+    if (info.missing.length && info.extra.length) {
+      parts.push(label + "写错了：应是" + namesOf(info.missing) + "，不是" + namesOf(info.extra) + "。");
+      if (!code) code = "species";
+      return;
+    }
+    if (info.missing.length) {
+      parts.push("漏写了" + label + "：" + namesOf(info.missing) + "。");
+      if (!code) code = missCode;
+    }
+    if (info.extra.length) {
+      parts.push(label + "多写了：" + namesOf(info.extra) + "。");
+      if (!code) code = extraCode;
+    }
+    for (let i = 0; i < info.coeff.length; i++) {
+      const c = info.coeff[i];
+      parts.push(termName(c.exp) + "的系数应该是" + c.exp.c + "，你说成了" + c.got.c + "。");
+      if (!code) code = "coeff";
+    }
+  }
+
+  pushSide("反应物", leftI, "missing-left", "extra-left");
+  pushSide("生成物", rightI, "missing-right", "extra-right");
+
+  if (got.arrow && v.arrow && got.arrow !== v.arrow) {
+    if (v.arrow === "rev") {
+      parts.unshift("这题是可逆反应，箭头要写成可逆。");
+      if (!code) code = "arrow-rev";
+    } else {
+      parts.unshift("这题不是可逆反应，不要写成可逆。");
+      if (!code) code = "arrow-to";
+    }
+  }
+
+  const blob = [text, raw].filter(Boolean).join(" ");
+  const missCond = [];
+  for (let i = 0; i < (card.conds || []).length; i++) {
+    if (!hasAlias(blob, card.conds[i])) missCond.push(card.conds[i][0]);
+  }
+  if (missCond.length) {
+    parts.push("漏了条件：" + missCond.join("、") + "。");
+    if (!code) code = "cond";
+  }
+  for (let i = 0; i < (card.forbid || []).length; i++) {
+    if (hasAlias(blob, [card.forbid[i]])) {
+      parts.push("这种写法不对。");
+      if (!code) code = "forbid";
+      break;
+    }
+  }
+
+  if (!parts.length) {
+    return { code: "species", text: "和正确答案还不一致，请对照正确方程式再试一次。" };
+  }
+  return { code: code || "species", text: parts.slice(0, 3).join("") };
+}
+
+function gradeSpoken(card, transcripts) {
+  const list = Array.isArray(transcripts) ? transcripts : [transcripts];
+  for (let i = 0; i < list.length; i++) {
+    const raw = list[i];
+    if (!raw) continue;
+    const parsed = parseSpoken(raw);
+    const stripped = stripConditionOnlyTerms(parsed, card);
+    const bundled = stripped + " " + parsed + " " + fixSTT(raw);
+    if (grade(card, stripped, true) || grade(card, bundled, true) || grade(card, parsed, true) || grade(card, raw, true)) {
+      return { ok: true, parsed: stripped || parsed, heard: raw };
+    }
+  }
+  const parsed = parseSpoken(list[0] || "");
+  const stripped = stripConditionOnlyTerms(parsed, card);
+  const why = explainWrong(card, stripped || parsed, list[0] || "");
+  return { ok: false, parsed: stripped || parsed, heard: list[0] || "", why: why };
+}
+
+/* ---------- speak the official equation ---------- */
+const ELEM_READ = {
+  Na: "钠", Al: "铝", Fe: "铁", Zn: "锌", Cu: "铜", Ca: "钙", Ba: "钡", Ag: "银", K: "钾",
+  Mn: "锰", Si: "硅", Cl: "氯", Br: "溴", Mg: "镁", Pt: "铂", Ni: "镍", Pd: "钯",
+  C: "碳", H: "氢", O: "氧", N: "氮", S: "硫", P: "磷", F: "氟", e: "电子",
+};
+
+function readBareFormula(f) {
+  if (COMMON_SPEAK[f]) return COMMON_SPEAK[f];
+  // strip trailing charge
+  let charge = "";
+  let body = f;
+  const cm = body.match(/(\d+[+-]|[+-])$/);
+  if (cm) {
+    charge = cm[1];
+    body = body.slice(0, -charge.length);
+  }
+  let out = "";
+  let i = 0;
+  while (i < body.length) {
+    const two = body.slice(i, i + 2);
+    const one = body.charAt(i);
+    if (ELEM_READ[two]) {
+      out += ELEM_READ[two];
+      i += 2;
+      const m = body.slice(i).match(/^\d+/);
+      if (m) {
+        out += intToCn(parseInt(m[0], 10));
+        i += m[0].length;
+      }
+      continue;
+    }
+    if (ELEM_READ[one]) {
+      out += ELEM_READ[one];
+      i += 1;
+      const m = body.slice(i).match(/^\d+/);
+      if (m) {
+        out += intToCn(parseInt(m[0], 10));
+        i += m[0].length;
+      }
+      continue;
+    }
+    if (one === "(" || one === "[") {
+      out += "，";
+      i += 1;
+      continue;
+    }
+    if (one === ")" || one === "]") {
+      i += 1;
+      const m = body.slice(i).match(/^\d+/);
+      if (m) {
+        out += intToCn(parseInt(m[0], 10));
+        i += m[0].length;
+      }
+      continue;
+    }
+    if (one === "=" || one === "≡") {
+      out += "键";
+      i += 1;
+      continue;
+    }
+    out += one;
+    i += 1;
+  }
+  if (charge) {
+    const sign = charge.indexOf("+") >= 0 ? "正" : "负";
+    const n = charge.replace(/[+-]/g, "") || "1";
+    out += intToCn(n === "1" ? 1 : parseInt(n, 10)) + "价" + (sign === "正" ? "正离子" : "负离子");
+  }
+  return out;
+}
+
+function readTerm(raw) {
+  const t = parseTerm(raw);
+  const key = t.f + (t.st === "(浓)" || t.st === "(稀)" ? t.st : "");
+  let name = COMMON_SPEAK[key] || COMMON_SPEAK[t.f] || readBareFormula(t.f);
+  if ((t.st === "(浓)" || t.f.indexOf("(浓)") >= 0) && name.indexOf("浓") < 0) {
+    if (t.f === "HCl") name = "浓盐酸";
+    else if (t.f === "H2SO4") name = "浓硫酸";
+    else if (t.f === "HNO3") name = "浓硝酸";
+    else name = "浓" + name;
+  }
+  if ((t.st === "(稀)" || t.f.indexOf("(稀)") >= 0) && name.indexOf("稀") < 0) {
+    if (t.f === "HCl") name = "稀盐酸";
+    else if (t.f === "H2SO4") name = "稀硫酸";
+    else if (t.f === "HNO3") name = "稀硝酸";
+    else name = "稀" + name;
+  }
+  if ((t.st === "(g)" || t.st === "g") && (t.f === "H2O" || t.f === "H2O(g)")) name = "水蒸气";
+  let out = "";
+  if (t.c > 1) out += intToCn(t.c);
+  out += name;
+  if (t.st === "↑" && !/气$/.test(name)) out += "气体";
+  if (t.st === "↓" && name.indexOf("沉淀") < 0) out += "沉淀";
+  return out;
+}
+
+function speakEquation(answer) {
+  const s3 = String(answer);
+  if (/e-/.test(noSpace(s3))) {
+    if (/Zn/.test(s3) && /Zn2\+/.test(noSpace(s3))) return "锌失去两个电子，生成锌离子";
+    if (/Cu2\+/.test(noSpace(s3)) && /Cu/.test(s3)) return "铜离子得到两个电子，生成铜";
+  }
+  if (/nCH2=CH2|聚乙烯|\[CH2/.test(s3)) return "正乙烯，加聚生成聚乙烯";
+  let body = s3;
+  let conds = [];
+  const m = s3.match(/--([^>]+)-->/);
+  if (m) {
+    conds = m[1].split(/[,，、]+/).map(function (x) { return x.trim(); }).filter(Boolean);
+    body = s3.slice(0, m.index) + "→" + s3.slice(m.index + m[0].length);
+  }
+  const ex = extract(body.indexOf("→") >= 0 || body.indexOf("⇌") >= 0 ? body : s3);
+  const left = (ex.left || []).map(readTerm).join("加");
+  const right = (ex.right || []).map(readTerm).join("加");
+  if (!conds.length) {
+    const bits = ["加热", "点燃", "高温", "光照", "放电", "通电", "电解", "催化剂", "高压", "浓硫酸", "稀硫酸", "170℃", "140℃", "MnO2", "二氧化锰"];
+    for (let i = 0; i < bits.length; i++) {
+      if (s3.indexOf(bits[i]) >= 0) conds.push(bits[i] === "MnO2" ? "二氧化锰" : bits[i]);
+    }
+  }
+  const condSpeak = unique(conds).map(function (c) {
+    if (c === "170℃" || c === "170C") return "一百七十度";
+    if (c === "140℃" || c === "140C") return "一百四十度";
+    if (c === "MnO2") return "二氧化锰作催化剂";
+    return c;
+  }).join("、");
+  const arrowWord = ex.arrow === "rev" ? "可逆生成" : "生成";
+  if (!ex.arrow) return readBareFormula(s3);
+  let out = left;
+  if (condSpeak) out += "，在" + condSpeak + "条件下，" + arrowWord + right;
+  else out += "，" + arrowWord + right;
+  return out.replace(/气体气体/g, "气体");
+}
+
+const OK_LINES = [
+  "对啦，这不简单。",
+  "嗯，漂亮，下一题。",
+  "稳了，完全正确。",
+  "好，这题收下了。",
+  "没错，继续保持。",
+  "一遍就对，厉害。"
+];
+const BAD_LEAD = [
+  "差一点点。听好了。",
+  "别急，跟我念。",
+  "这题我会。正确写法是。",
+  "哎呀，写错啦。正确答案是。",
+  "还差一口气。记住这个。"
+];
+const MISS_LINES = [
+  "没听清哎，再说一次吧。",
+  "声音再大一点，我没听清。",
+  "这句溜走了，再试一次。"
+];
+
+function pickLine(arr, n) {
+  return arr[Math.abs(n) % arr.length];
+}
+
+function speakVerdict(ok, answer, n) {
+  if (ok) return pickLine(OK_LINES, n);
+  return pickLine(BAD_LEAD, n) + speakEquation(answer) + "。";
+}
+
+function mergeFloat32(chunks) {
+  let n = 0;
+  for (let i = 0; i < chunks.length; i++) n += chunks[i].length;
+  const out = new Float32Array(n);
+  let o = 0;
+  for (let i = 0; i < chunks.length; i++) {
+    out.set(chunks[i], o);
+    o += chunks[i].length;
+  }
+  return out;
+}
+
+function resampleTo16k(input, fromRate) {
+  if (Math.abs(fromRate - 16000) < 1) return input;
+  const outLen = Math.max(1, Math.round(input.length * 16000 / fromRate));
+  const out = new Float32Array(outLen);
+  const ratio = fromRate / 16000;
+  for (let i = 0; i < outLen; i++) {
+    const x = i * ratio;
+    const i0 = Math.floor(x);
+    const i1 = Math.min(i0 + 1, input.length - 1);
+    const f = x - i0;
+    out[i] = input[i0] * (1 - f) + input[i1] * f;
+  }
+  return out;
+}
+
+function floatToWav(float32, sampleRate) {
+  const n = float32.length;
+  const buf = new ArrayBuffer(44 + n * 2);
+  const v = new DataView(buf);
+  function ascii(o, s) { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); }
+  ascii(0, "RIFF");
+  v.setUint32(4, 36 + n * 2, true);
+  ascii(8, "WAVE");
+  ascii(12, "fmt ");
+  v.setUint32(16, 16, true);
+  v.setUint16(20, 1, true);
+  v.setUint16(22, 1, true);
+  v.setUint32(24, sampleRate, true);
+  v.setUint32(28, sampleRate * 2, true);
+  v.setUint16(32, 2, true);
+  v.setUint16(34, 16, true);
+  ascii(36, "data");
+  v.setUint32(40, n * 2, true);
+  let o = 44;
+  for (let i = 0; i < n; i++, o += 2) {
+    let s = Math.max(-1, Math.min(1, float32[i]));
+    v.setInt16(o, s < 0 ? s * 0x8000 : s * 0x7fff, true);
+  }
+  return new Blob([buf], { type: "audio/wav" });
+}
+
+(function () {
+  "use strict";
+
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const el = {
+    catalog: document.getElementById("catalog"),
+    task: document.getElementById("task"),
+    prompt: document.getElementById("prompt"),
+    mic: document.getElementById("mic"),
+    status: document.getElementById("status"),
+    verdict: document.getElementById("verdict"),
+    answer: document.getElementById("answer"),
+    heard: document.getElementById("heard"),
+  };
+
+  let recs = {};
+  let booted = false;
+  let card = CARDS[0];
+  let mode = "idle";
+  let rec = null;
+  let finals = [];
+  let interims = "";
+  let streamRef = null;
+  let listenTimer = 0;
+  let localAsr = false;
+  let recorder = null;
+  let recognizer = null;
+  let sherpaMod = null;
+  let asrError = "";
+  const MODEL_BYTES = 81828675;
+  const MODEL_IDB_KEY = "paraformer-zh-small-2024-03-09-int8";
+  const MODEL_URLS = [
+    "https://hf-mirror.com/csukuangfj/sherpa-onnx-paraformer-zh-small-2024-03-09/resolve/main/model.int8.onnx",
+    "asr/model.int8.onnx",
+    "https://huggingface.co/csukuangfj/sherpa-onnx-paraformer-zh-small-2024-03-09/resolve/main/model.int8.onnx"
+  ];
+
+  function isWeChat() {
+    return /MicroMessenger/i.test(navigator.userAgent || "");
+  }
+
+  function showWeChatTip() {
+    if (!isWeChat()) return;
+    document.body.classList.add("wechat");
+    const tip = document.getElementById("wechat-tip");
+    if (tip) tip.hidden = false;
+  }
+
+  function fmtMB(n) {
+    return (n / 1048576).toFixed(0);
+  }
+
+  function setPrepStatus(extra) {
+    const base = "正在准备听写…";
+    setMode("idle", extra ? base + extra : base);
+  }
+
+  function openAsrDb() {
+    return new Promise(function (resolve, reject) {
+      const req = indexedDB.open("gaokao-chem-asr", 1);
+      req.onupgradeneeded = function () {
+        const db = req.result;
+        if (!db.objectStoreNames.contains("files")) db.createObjectStore("files");
+      };
+      req.onsuccess = function () { resolve(req.result); };
+      req.onerror = function () { reject(req.error); };
+    });
+  }
+
+  function idbGet(key) {
+    return openAsrDb().then(function (db) {
+      return new Promise(function (resolve, reject) {
+        const tx = db.transaction("files", "readonly");
+        const r = tx.objectStore("files").get(key);
+        r.onsuccess = function () { resolve(r.result || null); };
+        r.onerror = function () { reject(r.error); };
+      });
+    }).catch(function () { return null; });
+  }
+
+  function idbPut(key, value) {
+    return openAsrDb().then(function (db) {
+      return new Promise(function (resolve, reject) {
+        const tx = db.transaction("files", "readwrite");
+        const r = tx.objectStore("files").put(value, key);
+        r.onsuccess = function () { resolve(); };
+        r.onerror = function () { reject(r.error); };
+      });
+    }).catch(function () { return; });
+  }
+
+  function lookLikeModel(buf) {
+    return buf && buf.byteLength >= 70 * 1048576;
+  }
+
+  function fetchModelFrom(url, onProgress, timeoutMs) {
+    const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+    let timer = 0;
+    if (ctrl && timeoutMs) {
+      timer = setTimeout(function () { try { ctrl.abort(); } catch (e) {} }, timeoutMs);
+    }
+    const opts = { mode: url.indexOf("http") === 0 ? "cors" : "same-origin", credentials: "omit" };
+    if (ctrl) opts.signal = ctrl.signal;
+    return fetch(url, opts).then(function (res) {
+      if (timer) { clearTimeout(timer); timer = 0; }
+      if (!res.ok) throw new Error("http " + res.status);
+      const total = Number(res.headers.get("content-length")) || MODEL_BYTES;
+      if (!res.body || !res.body.getReader) {
+        return res.arrayBuffer().then(function (buf) {
+          if (onProgress) onProgress(buf.byteLength, total);
+          return buf;
+        });
+      }
+      const reader = res.body.getReader();
+      const chunks = [];
+      let received = 0;
+      function pump() {
+        return reader.read().then(function (part) {
+          if (part.done) {
+            const out = new Uint8Array(received);
+            let o = 0;
+            for (let i = 0; i < chunks.length; i++) { out.set(chunks[i], o); o += chunks[i].length; }
+            return out.buffer;
+          }
+          chunks.push(part.value);
+          received += part.value.length;
+          if (onProgress) onProgress(received, total);
+          return pump();
+        });
+      }
+      return pump();
+    }).finally(function () {
+      if (timer) clearTimeout(timer);
+    });
+  }
+
+  function downloadModel() {
+    return idbGet(MODEL_IDB_KEY).then(function (cached) {
+      if (lookLikeModel(cached)) return cached;
+      let lastErr = null;
+      function tryAt(i) {
+        if (i >= MODEL_URLS.length) {
+          return Promise.reject(lastErr || new Error("model download failed"));
+        }
+        const url = MODEL_URLS[i];
+        setPrepStatus(" 正在下载模型，约 80MB");
+        const timeout = url.indexOf("asr/") === 0 ? 180000 : 45000;
+        return fetchModelFrom(url, function (got, total) {
+          const t = total || MODEL_BYTES;
+          const pct = Math.min(99, Math.floor(got * 100 / t));
+          setPrepStatus(" " + pct + "%（" + fmtMB(got) + "/" + fmtMB(t) + " MB）");
+        }, timeout).then(function (buf) {
+          if (!lookLikeModel(buf)) throw new Error("bad model size");
+          return idbPut(MODEL_IDB_KEY, buf).then(function () { return buf; });
+        }).catch(function (err) {
+          lastErr = err;
+          return tryAt(i + 1);
+        });
+      }
+      return tryAt(0);
+    });
+  }
+
+  function loadWasmModule() {
+    return new Promise(function (resolve, reject) {
+      let done = false;
+      function finish(err, mod) {
+        if (done) return;
+        done = true;
+        if (timer) clearTimeout(timer);
+        if (err) reject(err);
+        else resolve(mod);
+      }
+      function ready(mod) {
+        if (!mod || typeof mod.FS === "undefined") {
+          finish(new Error("wasm fs missing"));
+          return;
+        }
+        finish(null, mod);
+      }
+      const existing = window.Module;
+      if (existing && existing.calledRun && existing.FS) {
+        ready(existing);
+        return;
+      }
+      const prevInit = existing && existing.onRuntimeInitialized;
+      window.Module = {
+        locateFile: function (path) { return "vendor/" + path; },
+        onRuntimeInitialized: function () {
+          if (typeof prevInit === "function") try { prevInit(); } catch (e) {}
+          ready(window.Module);
+        }
+      };
+      const s = document.createElement("script");
+      s.src = "vendor/sherpa-onnx-wasm-combined.js";
+      s.async = true;
+      s.onerror = function () { finish(new Error("wasm js")); };
+      document.head.appendChild(s);
+      var timer = setTimeout(function () {
+        finish(new Error("wasm timeout"));
+      }, 120000);
+    });
+  }
+
+  function writeFs(mod, path, data) {
+    const parts = path.split("/").filter(Boolean);
+    let dir = "";
+    for (let i = 0; i < parts.length - 1; i++) {
+      dir += "/" + parts[i];
+      try { mod.FS.mkdir(dir); } catch (e) {}
+    }
+    const bytes = data instanceof Uint8Array ? data : new Uint8Array(data);
+    mod.FS.writeFile(path, bytes);
+  }
+
+  function createRecognizer(mod) {
+    if (typeof OfflineRecognizer !== "function") throw new Error("missing OfflineRecognizer");
+    const rec = new OfflineRecognizer({
+      featConfig: { sampleRate: 16000, featureDim: 80 },
+      modelConfig: {
+        paraformer: { model: "/asr/model.int8.onnx" },
+        tokens: "/asr/tokens.txt",
+        numThreads: 1,
+        provider: "cpu",
+        modelType: "paraformer",
+        debug: 0
+      },
+      decodingMethod: "greedy_search"
+    }, mod);
+    if (!rec || !rec.handle) throw new Error("recognizer failed");
+    return rec;
+  }
+
+  function transcribePcm(samples) {
+    if (!recognizer) throw new Error("asr not ready");
+    const stream = recognizer.createStream();
+    try {
+      stream.acceptWaveform(16000, samples);
+      recognizer.decode(stream);
+      const result = recognizer.getResult(stream);
+      return result && result.text ? String(result.text) : "";
+    } finally {
+      try { stream.free(); } catch (e) {}
+    }
+  }
+
+  function prepareAsr() {
+    setPrepStatus("");
+    return loadWasmModule().then(function (mod) {
+      sherpaMod = mod;
+      setPrepStatus(" 正在加载词表");
+      return fetch("asr/tokens.txt", { cache: "force-cache" }).then(function (r) {
+        if (!r.ok) throw new Error("tokens");
+        return r.arrayBuffer();
+      }).then(function (tokens) {
+        writeFs(mod, "/asr/tokens.txt", tokens);
+        return downloadModel();
+      }).then(function (modelBuf) {
+        setPrepStatus(" 正在加载识别模型");
+        writeFs(mod, "/asr/model.int8.onnx", modelBuf);
+        recognizer = createRecognizer(mod);
+        localAsr = true;
+        asrError = "";
+        showCard();
+      });
+    }).catch(function (err) {
+      localAsr = false;
+      asrError = (err && err.message) ? String(err.message) : "load failed";
+      setMode("idle", "听写还没准备好。请检查网络后刷新，首次需要下载约 80MB 模型。也可换 Chrome、Edge 或 Safari 再试。");
+    });
+  }
+
+  function isSecureEnough() {
+    if (window.isSecureContext) return true;
+    const h = location.hostname;
+    return h === "localhost" || h === "127.0.0.1" || h === "[::1]";
+  }
+
+  function isQuark() {
+    return /Quark|QuarkPC|quark/i.test(navigator.userAgent || "");
+  }
+
+  function setMode(next, statusText) {
+    mode = next;
+    el.mic.setAttribute("data-mode", next);
+    el.mic.setAttribute("aria-label", next === "listening" ? "停止收音" : "开始说");
+    if (statusText != null) el.status.textContent = statusText;
+  }
+
+  const MIC_COLORS = [
+    { bg: "#9c3b2e", ink: "#fffaf6" },
+    { bg: "#2f5d8c", ink: "#fffaf6" },
+    { bg: "#6b3f8f", ink: "#fffaf6" },
+    { bg: "#b25a12", ink: "#fffaf6" },
+    { bg: "#1f6b5a", ink: "#fffaf6" },
+    { bg: "#8a3a62", ink: "#fffaf6" }
+  ];
+  const MIC_COLORS_DARK = [
+    { bg: "#c45a4b", ink: "#1c1916" },
+    { bg: "#6ea0d4", ink: "#1c1916" },
+    { bg: "#b58ad8", ink: "#1c1916" },
+    { bg: "#e0a05a", ink: "#1c1916" },
+    { bg: "#5cbc9a", ink: "#1c1916" },
+    { bg: "#e08ab0", ink: "#1c1916" }
+  ];
+  let micHue = 0;
+  let micHueCard = "";
+
+  function paintMic() {
+    if (!el.mic || !card) return;
+    if (micHueCard && micHueCard !== card.id) {
+      micHue = (micHue + 1) % MIC_COLORS.length;
+    }
+    micHueCard = card.id;
+    const dark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+    const c = (dark ? MIC_COLORS_DARK : MIC_COLORS)[micHue];
+    el.mic.style.setProperty("--mic", c.bg);
+    el.mic.style.setProperty("--mic-ink", c.ink);
+  }
+
+  function showCard() {
+    if (el.task) el.task.textContent = taskHint(card);
+    el.prompt.textContent = shortPrompt(card);
+    el.verdict.textContent = "";
+    el.verdict.className = "verdict";
+    el.answer.textContent = "";
+    el.heard.textContent = "";
+    paintMic();
+    markActive();
+    if (!isSecureEnough()) {
+      setMode("idle", "请用 Chrome、Edge 或 Safari 打开后再说。当前页面不能使用麦克风。");
+    } else if (isQuark()) {
+      setMode("idle", "请不要用夸克。请用 Chrome 或 Edge 打开本页后再说。");
+    } else {
+      setMode("idle", localAsr ? "" : (asrError ? "听写还没准备好。请检查网络后刷新，首次需要下载约 80MB 模型。" : "正在准备听写…"));
+    }
+  }
+
+  function catalogOrder() {
+    const byId = {};
+    for (let i = 0; i < CARDS.length; i++) byId[CARDS[i].id] = CARDS[i];
+    const list = [];
+    for (let g = 0; g < CATALOG_GROUPS.length; g++) {
+      const ids = CATALOG_GROUPS[g].ids;
+      for (let i = 0; i < ids.length; i++) {
+        if (byId[ids[i]]) list.push(byId[ids[i]]);
+      }
+    }
+    return list.length ? list : practiceCards();
+  }
+
+  function isPassed(id) {
+    return !!(recs[id] && recs[id].okOnce);
+  }
+
+  function nextUnpassed(fromId) {
+    const order = catalogOrder();
+    if (!order.length) return null;
+    let start = 0;
+    if (fromId) {
+      for (let i = 0; i < order.length; i++) {
+        if (order[i].id === fromId) { start = i + 1; break; }
+      }
+    }
+    for (let k = 0; k < order.length; k++) {
+      const c = order[(start + k) % order.length];
+      if (!isPassed(c.id)) return c;
+    }
+    return null;
+  }
+
+  function nextCard() {
+    const nxt = nextUnpassed(card ? card.id : "");
+    if (nxt) {
+      card = nxt;
+      showCard();
+      return;
+    }
+    const order = catalogOrder();
+    card = order[0] || card;
+    showCard();
+    setMode("idle", "必修一都练完了，可以从头再来，或点左边再练。");
+  }
+
+  function renderCatalog() {
+    const box = el.catalog;
+    if (!box) return;
+    box.innerHTML = "";
+    const kicker = document.createElement("div");
+    kicker.className = "cat-kicker";
+    kicker.textContent = "高中化学";
+    box.appendChild(kicker);
+    const title = document.createElement("div");
+    title.className = "cat-title";
+    title.textContent = "必修一方程式";
+    box.appendChild(title);
+    const byId = {};
+    for (let i = 0; i < CARDS.length; i++) byId[CARDS[i].id] = CARDS[i];
+    for (let g = 0; g < CATALOG_GROUPS.length; g++) {
+      const group = CATALOG_GROUPS[g];
+      const h = document.createElement("h2");
+      h.textContent = group.title;
+      box.appendChild(h);
+      for (let i = 0; i < group.ids.length; i++) {
+        const item = byId[group.ids[i]];
+        if (!item) continue;
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "eq";
+        b.dataset.id = item.id;
+        const name = document.createElement("span");
+        name.className = "eq-name";
+        name.textContent = shortPrompt(item);
+        const formula = document.createElement("span");
+        formula.className = "eq-formula";
+        formula.textContent = item.answer;
+        b.appendChild(name);
+        b.appendChild(formula);
+        b.addEventListener("click", function () { selectCard(item.id); });
+        box.appendChild(b);
+      }
+    }
+  }
+
+  function markActive() {
+    if (!el.catalog) return;
+    const nodes = el.catalog.querySelectorAll("button.eq");
+    let act = null;
+    for (let i = 0; i < nodes.length; i++) {
+      const on = nodes[i].dataset.id === card.id;
+      nodes[i].classList.toggle("active", on);
+      nodes[i].classList.toggle("passed", isPassed(nodes[i].dataset.id));
+      if (on) act = nodes[i];
+    }
+    if (!act) return;
+    const cat = el.catalog.getBoundingClientRect();
+    const r = act.getBoundingClientRect();
+    if (r.top < cat.top || r.bottom > cat.bottom) {
+      act.scrollIntoView({ block: "nearest" });
+    }
+  }
+
+  function selectCard(id) {
+    if (mode === "judging") return;
+    if (mode === "listening") stopListen(false);
+    const found = CARDS.filter(function (c) { return c.id === id; })[0];
+    if (!found) return;
+    card = found;
+    showCard();
+  }
+
+  function pickVoice() {
+    const voices = window.speechSynthesis ? window.speechSynthesis.getVoices() : [];
+    if (!voices.length) return null;
+    function score(v) {
+      const n = ((v.name || "") + " " + (v.lang || "")).toLowerCase();
+      if (!/zh|chinese|中文|huayu|cmn/.test(n) && !/^zh/i.test(v.lang || "")) return -1;
+      let s = 10;
+      if (/xiaoshuang|晓双|yaoyao|瑶瑶|yunxia|云夏|kangkang|康康|child|kid|童/.test(n)) s += 100;
+      if (/xiaoxiao|晓晓|xiaoyi|晓伊|xiaoyou|晓悠/.test(n)) s += 40;
+      if (/natural|online|neural/.test(n)) s += 8;
+      if (/zh-cn|zh_cn|zh-hans/.test(n)) s += 5;
+      return s;
+    }
+    let best = null, bestS = -1;
+    for (let i = 0; i < voices.length; i++) {
+      const sc = score(voices[i]);
+      if (sc > bestS) { bestS = sc; best = voices[i]; }
+    }
+    return best;
+  }
+
+  function isChildVoice(v) {
+    const n = v ? ((v.name || "") + " " + (v.lang || "")).toLowerCase() : "";
+    return /xiaoshuang|晓双|yaoyao|瑶瑶|yunxia|云夏|kangkang|康康|child|kid|童/.test(n);
+  }
+
+  function voiceStyle() {
+    const v = pickVoice();
+    const child = isChildVoice(v);
+    return { voice: v, pitch: child ? 1.16 : 1.4, rateTalk: child ? 1.12 : 1.16, rateAnswer: child ? 0.98 : 1.0 };
+  }
+
+  let voiceAudio = null;
+
+  function stopVoice() {
+    if (window.speechSynthesis) {
+      try { window.speechSynthesis.cancel(); } catch (e) {}
+    }
+    if (voiceAudio) {
+      try {
+        voiceAudio.onended = null;
+        voiceAudio.onerror = null;
+        voiceAudio.pause();
+        voiceAudio.src = "";
+      } catch (e) {}
+      voiceAudio = null;
+    }
+  }
+
+  function playHuman(src) {
+    return new Promise(function (resolve) {
+      try {
+        const a = new Audio(src);
+        voiceAudio = a;
+        let done = false;
+        function finish(ok) {
+          if (done) return;
+          done = true;
+          resolve(ok);
+        }
+        a.onended = function () { finish(true); };
+        a.onerror = function () { finish(false); };
+        const p = a.play();
+        if (p && p.catch) p.catch(function () { finish(false); });
+      } catch (e) {
+        resolve(false);
+      }
+    });
+  }
+
+  function speakSynth(text, rate, pitch) {
+    return new Promise(function (resolve) {
+      if (!window.speechSynthesis || !text) { resolve(); return; }
+      const style = voiceStyle();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = "zh-CN";
+      u.rate = rate != null ? rate : style.rateTalk;
+      u.pitch = pitch != null ? pitch : style.pitch;
+      if (style.voice) u.voice = style.voice;
+      u.onend = function () { resolve(); };
+      u.onerror = function () { resolve(); };
+      window.speechSynthesis.speak(u);
+      setTimeout(function () { resolve(); }, Math.max(2500, String(text).length * 320));
+    });
+  }
+
+  function speakParts(parts, done) {
+    if (!parts || !parts.length) {
+      if (done) done();
+      return;
+    }
+    stopVoice();
+    const style = voiceStyle();
+    let i = 0;
+    let finished = false;
+    function finish() {
+      if (finished) return;
+      finished = true;
+      if (done) done();
+    }
+    function next() {
+      if (i >= parts.length) { finish(); return; }
+      const part = parts[i++];
+      const text = part.text || "";
+      if (part.file) {
+        playHuman("voice/" + part.file + ".mp3").then(function (ok) {
+          if (ok) next();
+          else speakSynth(text, part.rate, part.pitch).then(next);
+        });
+        return;
+      }
+      speakSynth(text, part.rate != null ? part.rate : style.rateTalk, part.pitch != null ? part.pitch : style.pitch).then(next);
+    }
+    next();
+    let total = 0;
+    for (let k = 0; k < parts.length; k++) total += String(parts[k].text || parts[k].file || "").length + 8;
+    setTimeout(finish, Math.max(8000, total * 400));
+  }
+
+  function speak(text, done) {
+    speakParts([{ text: text }], done);
+  }
+
+  function releaseMic() {
+    if (streamRef) {
+      streamRef.getTracks().forEach(function (t) { t.stop(); });
+      streamRef = null;
+    }
+  }
+
+  function stopListen(submit) {
+    if (listenTimer) {
+      clearTimeout(listenTimer);
+      listenTimer = 0;
+    }
+    if (rec) {
+      try { rec.onresult = null; rec.onend = null; rec.onerror = null; rec.stop(); } catch (e) {}
+      rec = null;
+    }
+    const recoder = recorder;
+    recorder = null;
+    if (recoder && recoder.stop) {
+      recoder.stop().then(function (blob) {
+        releaseMic();
+        if (submit) recognizeBlob(blob);
+        else setMode("idle", "");
+      }).catch(function () {
+        releaseMic();
+        if (submit) judge([]);
+        else setMode("idle", "");
+      });
+      return;
+    }
+    releaseMic();
+    if (submit) {
+      const texts = finals.slice();
+      if (interims && texts.indexOf(interims) < 0) texts.unshift(interims);
+      judge(texts);
+    }
+  }
+
+  function recognizeBlob(blob) {
+    if (!blob || blob.size < 200 || (typeof blob._peak === "number" && blob._peak < 0.01)) {
+      setMode("idle", "没录到声音。请点红按钮后马上大声说，说完再点一次。");
+      (function () { const i = Date.now() % MISS_LINES.length; speakParts([{ file: "miss-" + i, text: MISS_LINES[i] }]); }());
+      return;
+    }
+    setMode("judging", "正在识别…");
+    const pcm = blob._pcm;
+    Promise.resolve(pcm || null).then(function (samples) {
+      if (samples && samples.length) return samples;
+      return decodeBlobToWav(blob).then(function (wav) { return wav._pcm; });
+    }).then(function (samples) {
+      if (!samples || !samples.length) throw new Error("empty pcm");
+      return transcribePcm(samples);
+    }).then(function (text) {
+      text = String(text || "").trim();
+      if (!text) {
+        setMode("idle", "识别没有得到文字。请靠近麦克风，稍慢、大声再说一次。");
+        (function () { const i = Date.now() % MISS_LINES.length; speakParts([{ file: "miss-" + i, text: MISS_LINES[i] }]); }());
+        return;
+      }
+      judge([text]);
+    }).catch(function () {
+      setMode("idle", "识别失败，请再试一次，或换 Chrome、Edge 或 Safari。");
+    });
+  }
+
+  function judge(texts) {
+    const clean = texts.map(function (t) { return String(t || "").trim(); }).filter(Boolean);
+    setMode("judging", "正在判断…");
+    if (!clean.length) {
+      setMode("idle", "没听到话。请点按钮后马上开始说，一口气说完。");
+      (function () { const i = Date.now() % MISS_LINES.length; speakParts([{ file: "miss-" + i, text: MISS_LINES[i] }]); }());
+      return;
+    }
+    el.heard.textContent = clean[0];
+    const result = gradeSpoken(card, clean);
+    const ok = result.ok;
+    recs[card.id] = applyResult(recs[card.id], ok, Date.now());
+    if (booted) saveRecs(recs);
+    el.verdict.textContent = ok ? "对了" : "错了";
+    el.verdict.className = "verdict " + (ok ? "ok" : "bad");
+    el.answer.textContent = card.answer;
+    markActive();
+    setMode("speaking", ok ? "对了" : "错了，正在读出正确答案");
+    const seed = Date.now();
+    const style = voiceStyle();
+    if (ok) {
+      const i = Math.abs(seed) % OK_LINES.length;
+      speakParts([
+        { file: "ding", text: "" },
+        { file: "ok-" + i, text: OK_LINES[i], rate: style.rateTalk, pitch: style.pitch }
+      ], function () {
+        setTimeout(function () { nextCard(); }, 400);
+      });
+    } else {
+      const i = Math.abs(seed) % BAD_LEAD.length;
+      speakParts([
+        { file: "bad-" + i, text: BAD_LEAD[i], rate: style.rateTalk, pitch: style.pitch },
+        { file: "ans-" + card.id, text: speakEquation(card.answer) + "。", rate: style.rateAnswer, pitch: style.pitch }
+      ], function () {
+        setMode("idle", "对照正确答案后，再点按钮重说一次。");
+      });
+    }
+  }
+
+  function hookRecognition(recognition) {
+    recognition.lang = "zh-CN";
+    recognition.interimResults = true;
+    recognition.continuous = true;
+    recognition.maxAlternatives = 3;
+    recognition.onresult = function (ev) {
+      interims = "";
+      for (let i = ev.resultIndex; i < ev.results.length; i++) {
+        const res = ev.results[i];
+        const alts = [];
+        for (let j = 0; j < res.length; j++) alts.push(res[j].transcript);
+        if (res.isFinal) {
+          finals.push(res[0].transcript);
+          for (let j = 1; j < alts.length; j++) finals.push(alts[j]);
+        } else {
+          interims = res[0].transcript;
+        }
+      }
+      const show = (finals[0] || interims || "").trim();
+      if (show) el.heard.textContent = show;
+    };
+    recognition.onerror = function (ev) {
+      const err = ev && ev.error;
+      if (listenTimer) { clearTimeout(listenTimer); listenTimer = 0; }
+      rec = null;
+      releaseMic();
+      if (err === "no-speech") {
+        setMode("idle", "没听到话。请点按钮后马上开始说，一口气说完。");
+        (function () { const i = Date.now() % MISS_LINES.length; speakParts([{ file: "miss-" + i, text: MISS_LINES[i] }]); }());
+        return;
+      }
+      if (err === "aborted") {
+        return;
+      }
+      if (err === "not-allowed" || err === "service-not-allowed") {
+        setMode("idle", "请允许使用麦克风后再说。");
+        return;
+      }
+      if (err === "network") {
+        setMode("idle", "听写连不上识别服务。请改用 Chrome 或 Edge，并确认能上网。");
+        return;
+      }
+      setMode("idle", "听写出错，请换 Chrome 或 Edge 再试。");
+    };
+    recognition.onend = function () {
+      if (mode !== "listening") return;
+      stopListen(true);
+    };
+  }
+
+  function beginRecognition() {
+    finals = [];
+    interims = "";
+    el.heard.textContent = "";
+    el.verdict.textContent = "";
+    el.verdict.className = "verdict";
+    el.answer.textContent = "";
+    rec = new SR();
+    hookRecognition(rec);
+    try {
+      rec.start();
+    } catch (e) {
+      setMode("idle", "无法开始听写，请换 Chrome 或 Edge 再试。");
+      releaseMic();
+      return;
+    }
+    setMode("listening", "正在听…");
+    listenTimer = setTimeout(function () {
+      if (mode === "listening") stopListen(true);
+    }, 15000);
+  }
+
+  function peakOf(samples) {
+    let peak = 0;
+    for (let i = 0; i < samples.length; i++) {
+      const a = Math.abs(samples[i]);
+      if (a > peak) peak = a;
+    }
+    return peak;
+  }
+
+  function wavFromSamples(samples) {
+    const blob = floatToWav(samples, 16000);
+    blob._peak = peakOf(samples);
+    blob._samples = samples.length;
+    blob._pcm = samples;
+    return blob;
+  }
+
+  function decodeBlobToWav(blob) {
+    return blob.arrayBuffer().then(function (buf) {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      const ctx = new AudioCtx();
+      const resume = (ctx.state === "suspended" && ctx.resume) ? ctx.resume() : Promise.resolve();
+      return resume.then(function () {
+        return ctx.decodeAudioData(buf.slice(0));
+      }).then(function (audio) {
+        const samples = resampleTo16k(audio.getChannelData(0), audio.sampleRate);
+        if (ctx.close) try { ctx.close(); } catch (e) {}
+        return wavFromSamples(samples);
+      }).catch(function (err) {
+        if (ctx.close) try { ctx.close(); } catch (e2) {}
+        throw err;
+      });
+    });
+  }
+
+  function startScriptProcessorRecorder(stream) {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    const ctx = new AudioCtx();
+    const ready = (ctx.state === "suspended" && ctx.resume) ? ctx.resume() : Promise.resolve();
+    return ready.then(function () {
+      const source = ctx.createMediaStreamSource(stream);
+      const node = ctx.createScriptProcessor(4096, 1, 1);
+      const chunks = [];
+      node.onaudioprocess = function (e) {
+        chunks.push(new Float32Array(e.inputBuffer.getChannelData(0)));
+      };
+      const mute = ctx.createGain();
+      mute.gain.value = 0;
+      source.connect(node);
+      node.connect(mute);
+      mute.connect(ctx.destination);
+      return {
+        ready: Promise.resolve(),
+        stop: function () {
+          try { node.disconnect(); } catch (e) {}
+          try { source.disconnect(); } catch (e) {}
+          try { mute.disconnect(); } catch (e) {}
+          const samples = resampleTo16k(mergeFloat32(chunks), ctx.sampleRate || 48000);
+          const closing = ctx.close ? ctx.close() : Promise.resolve();
+          return closing.then(function () { return wavFromSamples(samples); }).catch(function () { return wavFromSamples(samples); });
+        }
+      };
+    });
+  }
+
+  function startMediaRecorder(stream) {
+    if (!window.MediaRecorder) return null;
+    const types = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4"];
+    let mime = "";
+    for (let i = 0; i < types.length; i++) {
+      if (MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(types[i])) { mime = types[i]; break; }
+    }
+    let rec;
+    try { rec = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream); }
+    catch (e) { return null; }
+    const parts = [];
+    rec.ondataavailable = function (e) { if (e.data && e.data.size) parts.push(e.data); };
+    try { rec.start(200); } catch (e) { return null; }
+    return {
+      ready: Promise.resolve(),
+      stop: function () {
+        return new Promise(function (resolve, reject) {
+          rec.onstop = function () {
+            const blob = new Blob(parts, { type: rec.mimeType || "audio/webm" });
+            if (!blob.size) { reject(new Error("empty media")); return; }
+            decodeBlobToWav(blob).then(resolve).catch(reject);
+          };
+          try { if (rec.state !== "inactive") rec.stop(); } catch (e) { reject(e); }
+        });
+      }
+    };
+  }
+
+  function startLocalRecorder(stream) {
+    const media = startMediaRecorder(stream);
+    if (media) return Promise.resolve(media);
+    return startScriptProcessorRecorder(stream);
+  }
+
+  function startListen() {
+    if (!isSecureEnough()) {
+      setMode("idle", "请用 Chrome、Edge 或 Safari 打开后再说。当前页面不能使用麦克风。");
+      return;
+    }
+    if (isQuark()) {
+      setMode("idle", "请不要用夸克。请用 Chrome 或 Edge 打开本页后再说。");
+      return;
+    }
+    if (!localAsr) {
+      setMode("idle", asrError
+        ? "听写还没准备好。请检查网络后刷新，首次需要下载约 80MB 模型。"
+        : "正在准备听写，请稍等…");
+      return;
+    }
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      setMode("idle", "当前浏览器不能用麦克风，请换 Chrome 或 Edge。");
+      return;
+    }
+    setMode("listening", "请允许麦克风…");
+    const beginWith = function (stream) {
+      streamRef = stream;
+      Promise.resolve(startLocalRecorder(stream)).then(function (recoder) {
+        recorder = recoder;
+        function beginHear() {
+          setMode("listening", "正在听…说完再点一次按钮");
+          listenTimer = setTimeout(function () {
+            if (mode === "listening") stopListen(true);
+          }, 15000);
+        }
+        if (recorder && recorder.ready && recorder.ready.then) recorder.ready.then(beginHear).catch(beginHear);
+        else beginHear();
+      }).catch(function () {
+        releaseMic();
+        setMode("idle", "录音无法开始，请换 Chrome 或 Edge 再试。");
+      });
+    };
+    navigator.mediaDevices.getUserMedia({ audio: true }).then(beginWith).catch(function () {
+      setMode("idle", "请允许使用麦克风后再说。");
+    });
+  }
+
+  function onMic() {
+    if (mode === "listening") {
+      stopListen(true);
+      return;
+    }
+    if (mode === "judging" || mode === "speaking") return;
+    startListen();
+  }
+
+  el.mic.addEventListener("click", onMic);
+  if (window.speechSynthesis) {
+    window.speechSynthesis.getVoices();
+    window.speechSynthesis.onvoiceschanged = function () {
+      window.speechSynthesis.getVoices();
+    };
+  }
+
+  recs = loadRecs();
+  booted = true;
+  showWeChatTip();
+  renderCatalog();
+  card = nextUnpassed("") || catalogOrder()[0] || CARDS[0];
+  showCard();
+  prepareAsr();
+})();
+
+  </script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+This site uses sherpa-onnx (Apache-2.0): https://github.com/k2-fsa/sherpa-onnx
+
+Vendored browser runtime from npm package @siteed/sherpa-onnx.rn 2.0.2:
+  wasm/sherpa-onnx-wasm-combined.{js,wasm}
+  wasm/sherpa-onnx-asr.js
+ENVIRONMENT_IS_NODE is forced off so the glue always runs as a web build.
+
+Model: sherpa-onnx-paraformer-zh-small-2024-03-09 int8
+(csukuangfj on Hugging Face / the copy under asr/).
