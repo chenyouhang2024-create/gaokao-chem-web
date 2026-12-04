@@ -327,67 +327,6 @@
     #catalog .eq-formula .eq-arrow { display: inline-flex; }
     #catalog .eq-formula .eq-arrow { vertical-align: bottom; }
 
-    /* —— Redo bar —— */
-    #redo-bar {
-      flex: 0 0 auto;
-      position: relative;
-      z-index: 5;
-      width: 100%;
-      max-height: min(42%, 220px);
-      overflow-x: hidden;
-      overflow-y: auto;
-      scrollbar-width: thin;
-      border-bottom: 1px solid var(--line-strong);
-      padding: calc(10px + var(--sat)) 10px 10px 10px;
-      background: var(--bg);
-    }
-    #redo-bar[hidden] { display: none !important; }
-    #redo-bar .redo-kicker {
-      font-family: var(--ui);
-      font-size: var(--fs-10);
-      font-weight: 600;
-      letter-spacing: 0.08em;
-      color: var(--muted);
-      margin: 0 0 8px;
-    }
-    #catalog-shell:has(#redo-bar:not([hidden])) #catalog { padding-top: 8px; }
-    .redo-unit { margin: 0 0 10px; }
-    .redo-unit:last-child { margin-bottom: 0; }
-    .redo-unit-title {
-      font-family: var(--ui);
-      font-size: var(--fs-12);
-      font-weight: 600;
-      color: var(--ink);
-      margin: 0 0 6px;
-      line-height: 1.25;
-    }
-    .redo-actions {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 6px;
-    }
-    .redo-actions button {
-      font-family: var(--ui);
-      font-size: var(--fs-12);
-      font-weight: 500;
-      line-height: 1.2;
-      color: var(--ink);
-      background: var(--bg);
-      border: 1px solid var(--ink);
-      border-radius: var(--r);
-      padding: 8px 6px;
-      min-height: 34px;
-      cursor: pointer;
-      touch-action: manipulation;
-      -webkit-tap-highlight-color: transparent;
-    }
-    .redo-actions button:active { background: color-mix(in srgb, var(--ink) 6%, var(--bg)); }
-    .redo-actions button.on {
-      color: var(--bg);
-      background: var(--ink);
-      border-color: var(--ink);
-    }
-
     /* —— Main practice + controls —— */
     main {
       position: relative;
@@ -960,21 +899,6 @@
     }
     html.phone-portrait #catalog .eq-name { font-size: 12px; font-weight: 500; line-height: 1.28; color: #1c1814; }
     html.phone-portrait #catalog .eq-formula { font-size: 10px; opacity: 0.7; margin-top: 3px; color: #6d6458; }
-    html.phone-portrait #redo-bar {
-      max-height: 28%;
-      padding: calc(8px + var(--sat)) 10px 8px calc(10px + var(--sal));
-      background: color-mix(in srgb, var(--bg) 70%, var(--panel));
-    }
-    html.phone-portrait #redo-bar .redo-kicker { font-size: 9px; margin: 0 0 5px; }
-    html.phone-portrait .redo-unit { margin: 0 0 5px; }
-    html.phone-portrait .redo-unit-title { font-size: 10px; margin: 0 0 3px; }
-    html.phone-portrait .redo-actions button {
-      font-size: 10px;
-      padding: 4px 6px;
-      min-height: 26px;
-      border-radius: 6px;
-    }
-    html.phone-portrait #catalog-shell:has(#redo-bar:not([hidden])) #catalog { padding-top: 6px; }
     html.phone-portrait main {
       flex-direction: column;
       align-items: stretch;
@@ -1239,21 +1163,6 @@
     }
     html.phone-landscape #catalog .eq-name { font-size: 10px; }
     html.phone-landscape #catalog .eq-formula { font-size: 13px; }
-    html.phone-landscape #redo-bar {
-      max-height: 30%;
-      padding: calc(6px + var(--sat)) 8px 6px calc(8px + var(--sal));
-      background: color-mix(in srgb, var(--bg) 80%, var(--ink) 6%);
-    }
-    html.phone-landscape #redo-bar .redo-kicker { font-size: 9px; margin: 0 0 5px; }
-    html.phone-landscape .redo-unit { margin: 0 0 5px; }
-    html.phone-landscape .redo-unit-title { font-size: 10px; margin: 0 0 3px; }
-    html.phone-landscape .redo-actions button {
-      font-size: 10px;
-      padding: 4px 6px;
-      min-height: 26px;
-      border-radius: 5px;
-    }
-    html.phone-landscape #catalog-shell:has(#redo-bar:not([hidden])) #catalog { padding-top: 6px; }
     html.phone-landscape main {
       flex-direction: column;
       align-items: stretch;
@@ -1402,7 +1311,6 @@
   <div id="app">
   <!-- 全屏 removed -->
   <div id="catalog-shell">
-    <div id="redo-bar" hidden></div>
     <aside id="catalog" aria-label="初中可练习的方程式"></aside>
   </div>
   <main>
@@ -4513,7 +4421,7 @@ function floatToWav(float32, sampleRate) {
     const nxt = nextUnpassed(card ? card.id : "");
     card = nxt || order[0] || card;
     showCard();
-    setMode("idle", msg || "本轮已刷完，可再选重刷，或点左边继续。");
+    setMode("idle", msg || "本轮已刷完，可点左边继续。");
   }
 
   function nextCardTarget() {
@@ -4577,122 +4485,22 @@ function floatToWav(float32, sampleRate) {
     }
     if (drill) {
       const title = (findUnit(drill.unitId) && findUnit(drill.unitId).title) || "本册";
-      endDrill(title + "本轮已刷完，可再选重刷，或点左边继续。");
+      endDrill(title + "本轮已刷完，可点左边继续。");
       return;
     }
     const order = catalogOrder();
     card = order[0] || card;
     showCard();
-    setMode("idle", "都练完了。可在目录最上方重刷，或点左边再练。");
+    setMode("idle", "都练完了。可点左边再练。");
   }
 
   function startDrill(unitId, kind) {
-    const unit = findUnit(unitId);
-    if (!unit || !unit.ids.length) return;
-    const ids = unit.ids.slice();
-    if (kind === "fluency") {
-      ids.sort(function (a, b) {
-        const d = fluencyScore(b, recs) - fluencyScore(a, recs);
-        if (d) return d;
-        const order = catalogOrder();
-        let pa = 0, pb = 0;
-        for (let i = 0; i < order.length; i++) {
-          if (order[i].id === a) pa = i;
-          if (order[i].id === b) pb = i;
-        }
-        return pa - pb;
-      });
-    }
-    drill = { unitId: unitId, kind: kind, queue: ids, done: {} };
-    const byId = cardsById();
-    card = byId[ids[0]] || card;
-    renderRedoBar();
-    showCard();
-    setMode("idle", (kind === "fluency" ? "按熟练度重刷：" : "按顺序重刷：") + unit.title);
+    return;
   }
 
   function renderRedoBar() {
-    const box = el.redo;
-    if (!box) return;
-    const units = drillUnits();
-    const ready = [];
-    const wasHidden = !!box.hidden;
-    for (let i = 0; i < units.length; i++) {
-      const u = units[i];
-      if (u.id === "all") {
-        // "全书" only when every non-all junior group is complete
-        let allOk = true;
-        for (let j = 0; j < units.length; j++) {
-          if (units[j].id === "all") continue;
-          if (String(units[j].id).indexOf("topic:") === 0) continue;
-          if (!unitComplete(units[j])) { allOk = false; break; }
-        }
-        if (allOk && u.ids.length) ready.push(u);
-      } else if (unitComplete(u)) {
-        ready.push(u);
-      }
-    }
-    // If a whole book is ready, omit that book's topic rows (keep the bar "按册" first).
-    const completedBooks = {};
-    for (let i = 0; i < ready.length; i++) {
-      const id = String(ready[i].id);
-      if (id.indexOf("book:") === 0) completedBooks[id.slice(5)] = true;
-    }
-    const filtered = [];
-    for (let i = 0; i < ready.length; i++) {
-      const u = ready[i];
-      const id = String(u.id);
-      if (id.indexOf("topic:") === 0) {
-        const bookName = id.slice(6).split("|")[0];
-        if (completedBooks[bookName]) continue;
-      }
-      filtered.push(u);
-    }
-    ready.length = 0;
-    for (let i = 0; i < filtered.length; i++) ready.push(filtered[i]);
-
-    box.innerHTML = "";
-    if (!ready.length) {
-      box.hidden = true;
-      box.setAttribute("hidden", "");
-      box.setAttribute("aria-hidden", "true");
-      return;
-    }
-    box.hidden = false;
-    box.removeAttribute("hidden");
-    box.setAttribute("aria-hidden", "false");
-    const kicker = document.createElement("div");
-    kicker.className = "redo-kicker";
-    kicker.textContent = "已完成 · 重刷";
-    box.appendChild(kicker);
-    for (let i = 0; i < ready.length; i++) {
-      const u = ready[i];
-      const unit = document.createElement("div");
-      unit.className = "redo-unit";
-      const title = document.createElement("div");
-      title.className = "redo-unit-title";
-      title.textContent = u.title;
-      const actions = document.createElement("div");
-      actions.className = "redo-actions";
-      function addBtn(kind, label) {
-        const b = document.createElement("button");
-        b.type = "button";
-        b.textContent = label;
-        if (drill && drill.unitId === u.id && drill.kind === kind) b.className = "on";
-        b.addEventListener("click", function () { startDrill(u.id, kind); });
-        actions.appendChild(b);
-      }
-      addBtn("order", "按顺序重刷");
-      addBtn("fluency", "按熟练度重刷");
-      unit.appendChild(title);
-      unit.appendChild(actions);
-      box.appendChild(unit);
-    }
-    if (wasHidden) {
-      try { box.scrollIntoView({ block: "start", behavior: "smooth" }); } catch (e) {}
-      const shell = document.getElementById("catalog-shell");
-      if (shell) shell.scrollTop = 0;
-    }
+    const box = el.redo || document.getElementById("redo-bar");
+    if (box && box.parentNode) box.parentNode.removeChild(box);
   }
 
   function softWrapLabel(s) {
