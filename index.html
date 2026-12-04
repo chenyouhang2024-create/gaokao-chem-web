@@ -608,39 +608,42 @@
       position: relative;
       z-index: 0;
       flex: 0 0 auto;
-      width: 1.45em;
-      min-width: 1.45em;
-      max-width: 2em;
-      min-height: 1.45em;
-      padding: 0.08em 0.06em 4px;
+      width: 34px;
+      min-width: 34px;
+      max-width: 42px;
+      min-height: 32px;
+      padding: 1px 0 4px;
       border: 0;
       border-bottom: 2px solid #2e5a3d;
       border-radius: 0;
       background: transparent;
       color: #1c1814;
       font-family: var(--eq);
-      font-size: 1em;
+      font-size: 26px;
       font-weight: 600;
-      line-height: 1.05;
+      line-height: 26px;
       text-align: center;
       cursor: pointer;
       caret-color: transparent;
       font-variant-numeric: tabular-nums;
       box-sizing: border-box;
     }
-    .slot.wide { width: 1.95em; min-width: 1.95em; }
+    .slot.wide { width: 40px; min-width: 40px; }
+    /* Compact gray chip hugging the digit — never a tall empty plate */
     .slot::before {
       content: "";
       position: absolute;
-      left: -2px;
-      right: -2px;
-      top: 0;
-      bottom: 3px;
+      left: 50%;
+      top: 2px;
+      width: 30px;
+      height: 28px;
+      margin-left: -15px;
       border-radius: 6px;
       background: transparent;
       z-index: -1;
       pointer-events: none;
     }
+    .slot.wide::before { width: 38px; margin-left: -19px; }
     .slot:focus, .slot.cur {
       outline: none;
       background: transparent;
@@ -649,7 +652,7 @@
       border-bottom-width: 2px;
     }
     .slot:focus::before, .slot.cur::before {
-      background: rgba(180, 178, 168, 0.55);
+      background: #d5d9cd;
     }
     .slot:focus-visible { outline: none; }
     .slot.ok {
@@ -888,12 +891,12 @@
       text-transform: none;
     }
     html.phone-portrait #catalog .cat-title {
-      font-size: 15px;
+      font-size: 16px;
       font-weight: 600;
       margin: 0 0 12px;
       white-space: normal;
       letter-spacing: 0;
-      line-height: 1.26;
+      line-height: 1.25;
       color: #1c1814;
       word-break: keep-all;
       overflow-wrap: normal;
@@ -1017,7 +1020,7 @@
     }
     /* Photo: task title is the large bold line; question name slightly smaller */
     html.phone-portrait #task {
-      font-size: clamp(16px, 4.3cqw, 18px);
+      font-size: clamp(17px, 4.5cqw, 19px);
       font-weight: 600;
       margin: 0 0 5px;
       letter-spacing: 0;
@@ -1065,23 +1068,39 @@
       box-shadow: none;
     }
     html.phone-portrait #slots {
-      margin: 12px auto 0;
+      margin: 14px auto 0;
       font-size: 26px;
-      gap: 0.7em 1em;
+      gap: 0 14px;
       justify-content: center;
+      align-items: flex-end;
       width: max-content;
       max-width: 100%;
     }
     html.phone-portrait .slot {
-      width: 1.2em;
-      min-width: 1.2em;
-      min-height: 1.35em;
-      padding: 0.06em 0.04em 3px;
+      width: 34px;
+      min-width: 34px;
+      min-height: 32px;
+      padding: 2px 0 3px;
       border-bottom-width: 2px;
       border-radius: 0;
       color: #1c1814;
+      font-size: 26px;
+      line-height: 26px;
+      background: transparent;
     }
-    html.phone-portrait .slot.wide { width: 1.7em; min-width: 1.7em; }
+    html.phone-portrait .slot.wide { width: 42px; min-width: 42px; }
+    /* Photo selected chip ≈ underline W × ~30 H, soft gray #d5d9cd */
+    html.phone-portrait .slot::before {
+      width: 30px;
+      height: 28px;
+      margin-left: -15px;
+      border-radius: 6px;
+      top: 2px;
+    }
+    html.phone-portrait .slot.wide::before {
+      width: 38px;
+      margin-left: -19px;
+    }
     html.phone-portrait .slot.ok,
     html.phone-portrait .slot.cur,
     html.phone-portrait .slot:focus {
@@ -1106,16 +1125,16 @@
     }
     html.phone-portrait #status { margin-top: 6px; }
     html.phone-portrait #keypad {
-      --key: 61px;
+      /* Photo @3x÷3 exact: W=62 H=46 gap=9 R≈8.3 → 9 */
+      --key: 62px;
       --key-h: 46px;
-      --key-gap: 10px;
       grid-template-columns: repeat(3, var(--key));
       grid-auto-rows: var(--key-h);
       width: max-content;
       max-width: 100%;
-      column-gap: 10px;
-      row-gap: 6px;
-      gap: 6px 10px;
+      column-gap: 9px;
+      row-gap: 9px;
+      gap: 9px;
       margin: 0 auto;
       padding: 0;
       align-self: center;
@@ -1128,17 +1147,23 @@
       height: var(--key-h);
       min-height: var(--key-h);
       max-height: var(--key-h);
-      font-size: 20px;
-      font-weight: 600;
-      border-radius: 10px;
+      font-size: 21px;
+      font-weight: 500;
+      border-radius: 12px;
       background: #e1ddd4;
       border: 0;
       color: #14110e;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      box-sizing: border-box;
     }
     html.phone-portrait #keypad button[data-k="del"],
     html.phone-portrait #keypad #next-btn {
-      font-size: 13px;
-      font-weight: 600;
+      font-size: 14px;
+      font-weight: 500;
       letter-spacing: 0.02em;
       padding: 0;
       color: #14110e;
