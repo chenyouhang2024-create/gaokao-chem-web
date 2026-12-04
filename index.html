@@ -234,31 +234,36 @@
     #mark.on { visibility: visible; }
     #slots {
       display: flex;
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
       justify-content: center;
-      gap: 10px 14px;
+      align-items: flex-end;
+      gap: 0.3em 0.42em;
       width: 100%;
+      max-width: 100%;
       margin: 2px 0 12px;
+      font-size: 24px;
+      white-space: nowrap;
     }
     .slot {
       appearance: none;
       -webkit-appearance: none;
-      min-width: 2.35em;
-      min-height: 2.15em;
-      padding: 0 0.2em 4px;
+      flex: 0 0 auto;
+      min-width: 1.85em;
+      min-height: 2.05em;
+      padding: 0 0.1em 3px;
       border: 0;
-      border-bottom: 3px solid var(--slot);
+      border-bottom: 2.5px solid var(--slot);
       border-radius: 0;
       background: transparent;
       color: var(--ink);
       font-family: "Iowan Old Style", "Times New Roman", "Songti SC", serif;
-      font-size: 26px;
+      font-size: 1em;
       line-height: 1.15;
       text-align: center;
       cursor: pointer;
       caret-color: transparent;
     }
-    .slot.wide { min-width: 2.9em; }
+    .slot.wide { min-width: 2.5em; }
     .slot:focus, .slot.cur {
       outline: none;
       background: color-mix(in srgb, var(--slot) 14%, transparent);
@@ -449,8 +454,9 @@
       #blank, #answer, #answer.eqline { font-size: clamp(22px, 6.2vw, 30px); }
       #howto { font-size: 11px; margin: 0 0 8px; }
       #mark { font-size: 1.55em; }
-      .slot { font-size: 22px; min-width: 2.15em; }
-      .slot.wide { min-width: 2.7em; }
+      #slots { font-size: 17px; gap: 0.28em 0.36em; margin: 2px 0 10px; }
+      .slot { min-width: 1.62em; min-height: 36px; padding: 0 0.08em 2px; }
+      .slot.wide { min-width: 2.28em; }
       #keypad {
         grid-template-columns: repeat(3, minmax(56px, 1fr));
         width: min(240px, 100%);
@@ -528,9 +534,9 @@
       #eq-wrap { margin: 0 0 4px; padding: 0.1em 0.4em; }
       #blank, #answer, #answer.eqline { font-size: clamp(16px, 5.4vh, 22px); }
       #howto { display: none; }
-      #slots { margin: 2px 0 6px; gap: 6px 10px; }
-      .slot { font-size: 20px; min-width: 1.8em; min-height: 1.7em; padding: 0 0.15em 2px; }
-      .slot.wide { min-width: 2.35em; }
+      #slots { margin: 2px 0 6px; font-size: 17px; gap: 0.26em 0.34em; }
+      .slot { min-width: 1.55em; min-height: 32px; padding: 0 0.08em 2px; }
+      .slot.wide { min-width: 2.2em; }
       #keypad {
         align-self: flex-end;
         grid-template-columns: repeat(3, 44px);
@@ -3243,6 +3249,36 @@ function floatToWav(float32, sampleRate) {
       })(i);
       el.slots.appendChild(b);
     }
+    fitSlots(true);
+  }
+
+  function fitSlots(force) {
+    const n = el.slots;
+    if (!n) return;
+    const max = n.clientWidth;
+    if (max <= 0) return;
+    if (!force && n.style.fontSize && n.scrollWidth <= max + 0.5) return;
+    n.style.fontSize = "";
+    const base = parseFloat(window.getComputedStyle(n).fontSize) || 24;
+    if (n.scrollWidth <= max + 0.5) return;
+    let lo = Math.max(11, base * 0.55);
+    let hi = base;
+    let best = lo;
+    for (let k = 0; k < 14; k++) {
+      const mid = (lo + hi) / 2;
+      n.style.fontSize = mid.toFixed(2) + "px";
+      if (n.scrollWidth <= max + 0.5) {
+        best = mid;
+        lo = mid;
+      } else {
+        hi = mid;
+      }
+    }
+    n.style.fontSize = best.toFixed(2) + "px";
+    if (n.scrollWidth > max + 0.5) {
+      const s = Math.max(11, best * (max / n.scrollWidth) * 0.98);
+      n.style.fontSize = s.toFixed(2) + "px";
+    }
   }
 
   function selectSlot(idx) {
@@ -3498,11 +3534,19 @@ function floatToWav(float32, sampleRate) {
     for (let i = 0; i < nodes.length; i++) fitOne(nodes[i]);
   }
 
+  function onWinResize() {
+    fitCatalogFormulas();
+    fitSlots(true);
+  }
   renderCatalog();
   fitCatalogFormulas();
-  window.addEventListener("resize", fitCatalogFormulas);
+  window.addEventListener("resize", onWinResize);
+  if (window.visualViewport) window.visualViewport.addEventListener("resize", onWinResize);
   if (document.fonts && document.fonts.ready && document.fonts.ready.then) {
-    document.fonts.ready.then(fitCatalogFormulas);
+    document.fonts.ready.then(function () {
+      fitCatalogFormulas();
+      fitSlots(true);
+    });
   }
   card = nextUnpassed("") || catalogOrder()[0] || CARDS[0];
   showCard();
