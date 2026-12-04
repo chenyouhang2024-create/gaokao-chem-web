@@ -28,9 +28,10 @@
       var phone = Math.min(w, h) <= PHONE;
       var portrait = h > w;
       var root = document.documentElement;
-      /* Warm two-partition phone UI when device is a phone. Never CSS-rotate. */
-      root.classList.toggle("phone-landscape", !!phone);
-      root.classList.remove("phone-portrait");
+      /* Phone primary = portrait two-pane (catalog LEFT). Landscape only if rotated.
+         Never CSS-rotate / force-landscape / orientation lock. */
+      root.classList.toggle("phone-portrait", !!(phone && portrait));
+      root.classList.toggle("phone-landscape", !!(phone && !portrait));
       root.classList.remove("force-landscape");
       var app = document.getElementById("app");
       if (!app) return;
@@ -775,8 +776,10 @@
       #keypad #next-btn { width: var(--key); height: 46px; border-radius: var(--r); }
     }
 
-    /* Phone (primary): warm paper TWO vertical partitions matching the owner's landscape shot —
-       left catalog, right = equation on top + keypad below. No third column. No CSS rotate. */
+    /* Phone: warm paper TWO vertical partitions — catalog LEFT, right = equation above + keypad below.
+       PRIMARY = phone-portrait (taller than wide). SECONDARY = phone-landscape when user rotates.
+       No third column. No CSS rotate. No catalog-on-top. */
+    html.phone-portrait,
     html.phone-landscape {
       --bg: #f3eee4;
       --ink: #1c1814;
@@ -792,6 +795,7 @@
       --key-gap: 8px;
     }
     @media (prefers-color-scheme: dark) {
+      html.phone-portrait,
       html.phone-landscape {
         --bg: #1c1916;
         --ink: #f3eee4;
@@ -803,14 +807,220 @@
         --key-face: color-mix(in srgb, #1c1916 68%, #f3eee4 16%);
       }
     }
+    html.phone-portrait #app,
+    html.phone-portrait body,
     html.phone-landscape #app,
     html.phone-landscape body {
       background: var(--bg);
       color: var(--ink);
     }
+
+    /* —— PRIMARY: portrait (vertical hold) —— */
+    html.phone-portrait #catalog-shell {
+      width: min(148px, 36cqw);
+      min-width: 118px;
+      max-width: 42cqw;
+      background: var(--panel);
+      border-right-color: var(--line);
+    }
+    html.phone-portrait #catalog {
+      padding: calc(10px + var(--sat)) 7px calc(28px + var(--sab)) calc(8px + var(--sal));
+    }
+    html.phone-portrait #catalog .cat-kicker { font-size: 9px; letter-spacing: 0.1em; }
+    html.phone-portrait #catalog .cat-title {
+      font-size: 12px;
+      margin: 0 0 7px;
+      white-space: normal;
+      letter-spacing: 0;
+      line-height: 1.35;
+    }
+    html.phone-portrait #catalog h2.book { font-size: 11px; margin: 10px 0 2px; padding-bottom: 3px; border-bottom-color: var(--line); }
+    html.phone-portrait #catalog h3.topic,
+    html.phone-portrait #catalog h3.special { font-size: 10px; margin: 7px 0 2px; }
+    html.phone-portrait #catalog h4.unit { font-size: 9px; margin: 4px 0 2px; }
+    html.phone-portrait #catalog .cat-note { font-size: 9px; margin: 2px 0 5px; padding: 3px 0 3px 5px; }
+    html.phone-portrait #catalog .mode-switch {
+      font-size: 10px;
+      padding: 2px 7px;
+      margin: 0 0 7px;
+      border-radius: var(--r-pill);
+    }
+    html.phone-portrait #catalog button.eq {
+      padding: 4px 5px;
+      border-radius: var(--r-sm);
+      margin: 0 0 2px;
+    }
+    html.phone-portrait #catalog .eq-name { font-size: 10px; }
+    html.phone-portrait #catalog .eq-formula { font-size: 11px; }
+    html.phone-portrait #redo-bar {
+      max-height: 28%;
+      padding: calc(6px + var(--sat)) 7px 6px calc(7px + var(--sal));
+      background: color-mix(in srgb, var(--bg) 80%, var(--ink) 6%);
+    }
+    html.phone-portrait #redo-bar .redo-kicker { font-size: 9px; margin: 0 0 5px; }
+    html.phone-portrait .redo-unit { margin: 0 0 5px; }
+    html.phone-portrait .redo-unit-title { font-size: 10px; margin: 0 0 3px; }
+    html.phone-portrait .redo-actions button {
+      font-size: 10px;
+      padding: 4px 6px;
+      min-height: 26px;
+      border-radius: 5px;
+    }
+    html.phone-portrait #catalog-shell:has(#redo-bar:not([hidden])) #catalog { padding-top: 6px; }
+    html.phone-portrait main {
+      flex-direction: column;
+      align-items: stretch;
+      justify-content: space-between;
+      gap: 8px;
+      padding: calc(8px + var(--sat)) calc(8px + var(--sar)) calc(8px + var(--sab)) 6px;
+      background: var(--bg);
+      min-width: 0;
+    }
+    html.phone-portrait #controls {
+      flex: 0 0 auto;
+      justify-content: flex-end;
+      align-items: center;
+      align-self: stretch;
+      gap: 0;
+      width: 100%;
+      max-width: 100%;
+      max-height: 48%;
+      padding: 6px 0 calc(2px + var(--sab));
+      margin-top: auto;
+      position: sticky;
+      bottom: 0;
+      background: linear-gradient(to top, var(--bg) 72%, color-mix(in srgb, var(--bg) 70%, transparent));
+      z-index: 5;
+    }
+    html.phone-portrait #fs-btn {
+      position: absolute;
+      top: calc(6px + var(--sat));
+      right: calc(6px + var(--sar));
+      min-height: 30px;
+      min-width: 52px;
+      padding: 0 10px;
+      font-size: 12px;
+      border-radius: var(--r-sm);
+      border-color: var(--line);
+      background: var(--surface);
+      z-index: 70;
+    }
+    html.phone-portrait #fs-tip {
+      top: calc(40px + var(--sat));
+      right: calc(6px + var(--sar));
+      font-size: 11px;
+      padding: 7px 9px;
+      border-radius: var(--r-sm);
+      z-index: 71;
+    }
+    html.phone-portrait #practice {
+      flex: 1 1 auto;
+      min-height: 0;
+      justify-content: flex-start;
+      align-items: center;
+      gap: 0;
+      overflow: auto;
+      padding-top: 4px;
+      padding-right: 4px;
+      padding-left: 4px;
+    }
+    html.phone-portrait #stage {
+      align-items: center;
+      text-align: center;
+      width: 100%;
+      max-width: 100%;
+      padding-right: 46px; /* clear absolute 全屏 */
+      box-sizing: border-box;
+      overflow: hidden;
+    }
+    html.phone-portrait #task {
+      font-size: 10px;
+      font-weight: 650;
+      margin: 0 0 4px;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      text-align: center;
+    }
+    html.phone-portrait #prompt {
+      font-size: clamp(14px, 2.4cqw, 17px);
+      font-weight: 650;
+      letter-spacing: 0.02em;
+      line-height: 1.3;
+      margin: 0 0 8px;
+      text-align: center;
+    }
+    html.phone-portrait #eq-wrap {
+      margin: 0 auto;
+      padding: 0.15em 0 0;
+      row-gap: 0.28em;
+      column-gap: 0.24em;
+      width: max-content;
+      max-width: 100%;
+      justify-content: center;
+      justify-items: center;
+      box-sizing: border-box;
+    }
+    html.phone-portrait #blank,
+    html.phone-portrait #answer,
+    html.phone-portrait #answer.eqline {
+      font-size: clamp(14px, 3.6cqw, 20px);
+      flex-wrap: wrap;
+      column-gap: 0.18em;
+      row-gap: 0.14em;
+      justify-content: center;
+      line-height: 1.3;
+      text-align: center;
+      max-width: 100%;
+    }
+    html.phone-portrait .eq-blank { border-radius: 5px; }
+    html.phone-portrait #howto {
+      display: block;
+      font-size: 10px;
+      line-height: 1.4;
+      letter-spacing: 0.01em;
+      margin: 8px auto 0;
+      text-align: center;
+      max-width: 22em;
+    }
+    html.phone-portrait #keypad {
+      /* Right-pane width + viewport height so short phones keep equation room */
+      --key: clamp(48px, min(20cqw, 10.5cqh), 70px);
+      --key-gap: clamp(6px, 1.8cqw, 9px);
+      grid-template-columns: repeat(3, var(--key));
+      width: max-content;
+      max-width: 100%;
+      gap: var(--key-gap);
+      margin: 0 auto;
+      padding: 0;
+      align-self: center;
+    }
+    html.phone-portrait #keypad button,
+    html.phone-portrait #keypad #next-btn {
+      width: var(--key);
+      height: calc(var(--key) - 8px);
+      font-size: clamp(17px, 5cqw, 24px);
+      font-weight: 600;
+      border-radius: clamp(12px, 3cqw, 16px);
+      background: var(--key-face);
+      border-color: var(--line);
+    }
+    html.phone-portrait #keypad button[data-k="del"],
+    html.phone-portrait #keypad #next-btn {
+      font-size: clamp(11px, 3cqw, 13px);
+      font-weight: 650;
+      letter-spacing: 0.04em;
+      padding: 0;
+    }
+    html.phone-portrait #mark { font-size: 1.25em; }
+    html.phone-portrait #status { font-size: 10px; margin: 6px auto 0; text-align: center; }
+    html.phone-portrait .verdict { font-size: 12px; margin: 0; text-align: center; }
+    html.phone-portrait #answer.eqline { margin: 0; }
+    html.phone-portrait #eq-wrap > .verdict { justify-self: center; }
+
+    /* —— SECONDARY: physical landscape only —— */
     html.phone-landscape #catalog-shell {
-      width: min(260px, 36cqw);
-      min-width: 148px;
+      width: min(240px, 34cqw);
+      min-width: 140px;
       background: var(--panel);
       border-right-color: var(--line);
     }
@@ -910,7 +1120,7 @@
       text-align: center;
       width: 100%;
       max-width: 100%;
-      padding-right: 48px; /* keep clear of absolute 全屏 */
+      padding-right: 48px;
       box-sizing: border-box;
       overflow: hidden;
     }
@@ -953,9 +1163,7 @@
       text-align: center;
       max-width: 100%;
     }
-    html.phone-landscape .eq-blank {
-      border-radius: 5px;
-    }
+    html.phone-landscape .eq-blank { border-radius: 5px; }
     html.phone-landscape #howto {
       display: block;
       font-size: 10px;
@@ -966,7 +1174,6 @@
       max-width: 28em;
     }
     html.phone-landscape #keypad {
-      /* Size keys by the shorter phone axis so short landscape stays two stacked zones */
       --key: clamp(48px, min(12.5cqw, 15cqh), 72px);
       --key-gap: clamp(6px, min(1.2cqw, 1.6cqh), 10px);
       grid-template-columns: repeat(3, var(--key));
