@@ -405,7 +405,7 @@
       justify-content: flex-start;
       text-align: left;
       gap: 24px;
-      padding: calc(18px + var(--sat)) calc(18px + var(--sar)) calc(16px + var(--sab)) 20px;
+      padding: calc(18px + var(--sat)) calc(72px + var(--sar)) calc(16px + var(--sab)) 20px;
       background: var(--bg);
     }
     #practice {
@@ -418,8 +418,8 @@
       display: flex;
       flex-direction: column;
       align-items: stretch;
-      justify-content: flex-start;
-      gap: 18px;
+      justify-content: center;
+      gap: 0;
     }
     #practice::-webkit-scrollbar { width: 0; height: 0; display: none; }
     #stage {
@@ -535,16 +535,7 @@
     }
     .eq-coef.fill { color: var(--fill); }
     .eq-coef.wrong { color: var(--bad); }
-    .eq-blank {
-      display: inline-block;
-      width: 1.05em;
-      height: 1.05em;
-      margin: 0 0.06em 0 0;
-      border: 1.5px solid var(--ink);
-      border-radius: 1px;
-      vertical-align: -0.12em;
-      background: transparent;
-    }
+
     .eq-op, .eq-arrow {
       display: inline-flex;
       align-items: center;
@@ -585,50 +576,34 @@
     #task:empty, #howto:empty, #status:empty, .verdict:empty, #answer:empty { display: none; }
     #blank:empty, #howto:empty { display: none; }
 
-    #slots {
-      display: flex;
-      flex: 0 0 auto;
-      flex-wrap: nowrap;
-      justify-content: flex-start;
-      align-items: flex-end;
-      gap: 0.35em 0.5em;
-      width: 100%;
-      min-width: 0;
-      max-width: 100%;
-      margin: 0;
-      font-size: 22px;
-      white-space: nowrap;
-    }
-    .slot {
-      appearance: none;
-      -webkit-appearance: none;
-      flex: 0 0 auto;
-      min-width: 1.7em;
-      min-height: 2em;
-      padding: 0 0.08em 2px;
-      border: 0;
-      border-bottom: 2px solid var(--slot);
-      border-radius: 0;
+    #slots { display: none !important; }
+    .eq-blank {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 1.15em;
+      min-width: 1.15em;
+      height: 1.15em;
+      margin: 0 0.08em 0 0;
+      border: 1.5px solid var(--ink);
+      border-radius: 1px;
+      vertical-align: -0.14em;
       background: transparent;
-      color: var(--ink);
-      font-family: var(--eq);
-      font-size: 1em;
-      font-weight: 500;
-      line-height: 1.15;
-      text-align: center;
+      box-sizing: border-box;
       cursor: pointer;
-      caret-color: transparent;
     }
-    .slot.wide { min-width: 2.4em; }
-    .slot:focus, .slot.cur {
-      outline: none;
-      background: color-mix(in srgb, var(--slot) 8%, transparent);
-      border-bottom-width: 2.5px;
+    .eq-blank.wide { width: 1.55em; min-width: 1.55em; }
+    .eq-blank.cur,
+    .eq-coef.fill.cur {
+      background: color-mix(in srgb, var(--slot) 14%, transparent);
+      box-shadow: inset 0 0 0 1.5px var(--slot);
     }
-    .slot:focus-visible {
-      outline: 1px solid color-mix(in srgb, var(--slot) 55%, var(--ink));
-      outline-offset: 3px;
+    .eq-coef.fill {
+      cursor: pointer;
+      min-width: 0.7em;
+      padding: 0 0.05em;
     }
+    .eq-term { cursor: pointer; }
 
     /* —— Right controls / keypad —— */
     #controls {
@@ -637,23 +612,27 @@
       display: flex;
       flex-direction: column;
       align-items: stretch;
-      justify-content: flex-start;
-      gap: 8px;
+      justify-content: center;
+      gap: 0;
       width: max-content;
       max-width: 42%;
       align-self: stretch;
-      padding-top: clamp(28px, 8vh, 72px);
+      padding-top: 0;
+      padding-right: 4px;
     }
     #fs-btn {
       appearance: none;
       -webkit-appearance: none;
-      position: relative;
-      z-index: 40;
+      position: absolute;
+      top: calc(10px + var(--sat));
+      right: calc(10px + var(--sar));
+      z-index: 70;
       margin: 0;
-      padding: 0 10px;
-      width: 100%;
+      padding: 0 12px;
+      width: auto;
+      min-width: 64px;
       min-height: 34px;
-      border: 1px solid var(--line);
+      border: 1px solid var(--ink);
       border-radius: var(--r);
       background: var(--surface);
       color: var(--ink);
@@ -670,15 +649,15 @@
     #fs-btn::before {
       content: "";
       position: absolute;
-      inset: -8px -6px;
+      inset: -10px -8px;
     }
     #fs-btn:active { background: color-mix(in srgb, var(--ink) 5%, var(--surface)); }
     #fs-tip {
       position: absolute;
-      right: 0;
-      bottom: calc(100% + 6px);
-      z-index: 41;
-      max-width: min(240px, 70vw);
+      top: calc(48px + var(--sat));
+      right: calc(10px + var(--sar));
+      z-index: 71;
+      max-width: min(260px, 70vw);
       margin: 0;
       padding: 8px 10px;
       border: 1px solid var(--line);
@@ -787,9 +766,6 @@
       #prompt { font-size: clamp(15px, 4vw, 18px); margin: 0 0 10px; }
       #blank, #answer, #answer.eqline { font-size: clamp(18px, 5.5vw, 26px); }
       #howto { font-size: var(--fs-10); }
-      #slots { font-size: 18px; }
-      .slot { min-width: 1.5em; min-height: 34px; }
-      .slot.wide { min-width: 2.2em; }
       #keypad {
         --key: 50px;
         --key-gap: 5px;
@@ -837,28 +813,36 @@
       align-items: stretch;
       justify-content: flex-start;
       gap: 14px;
-      padding: calc(8px + var(--sat)) calc(10px + var(--sar)) calc(8px + var(--sab)) 10px;
+      padding: calc(8px + var(--sat)) calc(56px + var(--sar)) calc(8px + var(--sab)) 10px;
     }
     html.phone-landscape #controls {
-      justify-content: flex-end;
-      gap: 6px;
+      justify-content: center;
+      gap: 0;
       max-width: none;
       padding-top: 0;
     }
     html.phone-landscape #fs-btn {
-      position: relative;
-      min-height: 30px;
+      position: absolute;
+      top: calc(6px + var(--sat));
+      right: calc(8px + var(--sar));
+      min-height: 28px;
+      min-width: 52px;
+      padding: 0 8px;
       font-size: 11px;
       border-radius: var(--r);
+      z-index: 70;
     }
     html.phone-landscape #fs-tip {
+      top: calc(40px + var(--sat));
+      right: calc(8px + var(--sar));
       font-size: 10px;
       padding: 6px 8px;
       border-radius: var(--r);
+      z-index: 71;
     }
     html.phone-landscape #practice {
-      justify-content: flex-start;
-      gap: 10px;
+      justify-content: center;
+      gap: 0;
     }
     html.phone-landscape #task {
       font-size: 10px;
@@ -890,17 +874,6 @@
       margin: 6px 0 0;
       text-align: left;
     }
-    html.phone-landscape #slots {
-      flex: 0 0 auto;
-      width: 100%;
-      margin: 0;
-      font-size: 18px;
-      gap: 0.28em 0.4em;
-      justify-content: flex-start;
-      align-items: flex-end;
-    }
-    html.phone-landscape .slot { min-width: 1.4em; min-height: 32px; padding: 0 0.05em 2px; }
-    html.phone-landscape .slot.wide { min-width: 2.1em; }
     html.phone-landscape #keypad {
       --key: 48px;
       --key-gap: 5px;
@@ -965,6 +938,8 @@
 </head>
 <body>
   <div id="app">
+  <button type="button" id="fs-btn" aria-pressed="false" aria-label="全屏">全屏</button>
+  <p id="fs-tip" hidden role="status" aria-live="polite"></p>
   <div id="catalog-shell">
     <div id="redo-bar" hidden></div>
     <aside id="catalog" aria-label="初中可练习的方程式"></aside>
@@ -980,14 +955,11 @@
           <p class="verdict" id="verdict"></p>
           <p id="answer"></p>
         </div>
-        <p id="howto">在下划线里填每个空的数字，系数是 1 也要填。用右侧键盘输入，全部填完后自动判断。</p>
+        <p id="howto">在方框里填每个空的数字，系数是 1 也要填。用右侧键盘输入，全部填完后自动判断。</p>
         <p id="status"></p>
       </div>
-      <div id="slots" role="group" aria-label="系数填空"></div>
     </div>
-    <aside id="controls" aria-label="键盘与全屏">
-      <button type="button" id="fs-btn" aria-pressed="false" aria-label="全屏">全屏</button>
-      <p id="fs-tip" hidden role="status" aria-live="polite"></p>
+    <aside id="controls" aria-label="数字键盘">
       <div id="keypad" role="group" aria-label="数字键盘">
         <button type="button" data-k="1">1</button>
         <button type="button" data-k="2">2</button>
@@ -3705,7 +3677,6 @@ function floatToWav(float32, sampleRate) {
     answer: document.getElementById("answer"),
     blank: document.getElementById("blank"),
     howto: document.getElementById("howto"),
-    slots: document.getElementById("slots"),
     mark: document.getElementById("mark"),
     keypad: document.getElementById("keypad"),
     next: document.getElementById("next-btn"),
@@ -3751,12 +3722,43 @@ function floatToWav(float32, sampleRate) {
 
   function renderLiveEq(opts) {
     opts = opts || {};
+    const filled = readFilled();
+    if (opts.holdZero != null && opts.holdZero >= 0 && opts.holdZero < filled.length) {
+      filled[opts.holdZero] = null;
+    }
     renderEq(el.blank, card, true, {
-      filled: readFilled(),
-      coefClass: "eq-coef fill",
-      holdZero: opts.holdZero
+      filled: filled,
+      coefClass: "eq-coef fill"
     });
     fitLine(el.blank);
+    markEqCursor();
+    bindEqClicks();
+  }
+
+  function markEqCursor() {
+    if (!el.blank) return;
+    const terms = el.blank.querySelectorAll(".eq-term[data-i]");
+    for (let i = 0; i < terms.length; i++) {
+      const idx = +terms[i].getAttribute("data-i");
+      const box = terms[i].querySelector(".eq-blank, .eq-coef");
+      if (!box) continue;
+      box.classList.toggle("cur", idx === cur);
+      if (slotWidth(idx) > 1) box.classList.add("wide");
+      else box.classList.remove("wide");
+    }
+  }
+
+  function bindEqClicks() {
+    if (!el.blank) return;
+    const terms = el.blank.querySelectorAll(".eq-term[data-i]");
+    for (let i = 0; i < terms.length; i++) {
+      (function (idx) {
+        terms[i].onclick = function (ev) {
+          if (ev) { ev.preventDefault(); ev.stopPropagation(); }
+          selectSlot(idx);
+        };
+      })(+terms[i].getAttribute("data-i"));
+    }
   }
 
   function destNode(i) {
@@ -3819,7 +3821,10 @@ function floatToWav(float32, sampleRate) {
       renderLiveEq();
       if (done) done();
     };
-    const from = el.slots && el.slots.querySelectorAll(".slot")[i];
+    const keyDigit = String(text == null ? "" : text).slice(-1);
+    const from = el.keypad && keyDigit
+      ? el.keypad.querySelector('button[data-k="' + keyDigit + '"]')
+      : null;
     if (reduceMotion() || !from) { finish(); return; }
     renderLiveEq({ holdZero: i });
     const dest = destNode(i);
@@ -3906,7 +3911,7 @@ function floatToWav(float32, sampleRate) {
     retryFresh = false;
     shownAt = Date.now();
     missedThisShow = false;
-    renderSlots();
+    syncEqInput();
     markActive();
     setMode("idle", "");
     updateNextBtn();
@@ -4453,54 +4458,9 @@ function floatToWav(float32, sampleRate) {
     showCard();
   }
 
-  function renderSlots() {
-    if (!el.slots) return;
-    el.slots.innerHTML = "";
-    for (let i = 0; i < inputs.length; i++) {
-      const b = document.createElement("button");
-      b.type = "button";
-      b.className = "slot" + (i === cur ? " cur" : "") + (slotWidth(i) > 1 ? " wide" : "");
-      b.textContent = inputs[i];
-      b.setAttribute("aria-label", "第" + (i + 1) + "个系数" + (slotWidth(i) > 1 ? "（两位）" : ""));
-      b.tabIndex = -1;
-      (function (idx) {
-        b.addEventListener("click", function () {
-          selectSlot(idx);
-        });
-      })(i);
-      el.slots.appendChild(b);
-    }
-    fitSlots(true);
+  function syncEqInput() {
+    renderLiveEq();
     syncZeroKey();
-  }
-
-  function fitSlots(force) {
-    const n = el.slots;
-    if (!n) return;
-    const max = n.clientWidth;
-    if (max <= 0) return;
-    if (!force && n.style.fontSize && n.scrollWidth <= max + 0.5) return;
-    n.style.fontSize = "";
-    const base = parseFloat(window.getComputedStyle(n).fontSize) || 24;
-    if (n.scrollWidth <= max + 0.5) return;
-    let lo = Math.max(11, base * 0.55);
-    let hi = base;
-    let best = lo;
-    for (let k = 0; k < 14; k++) {
-      const mid = (lo + hi) / 2;
-      n.style.fontSize = mid.toFixed(2) + "px";
-      if (n.scrollWidth <= max + 0.5) {
-        best = mid;
-        lo = mid;
-      } else {
-        hi = mid;
-      }
-    }
-    n.style.fontSize = best.toFixed(2) + "px";
-    if (n.scrollWidth > max + 0.5) {
-      const s = Math.max(11, best * (max / n.scrollWidth) * 0.98);
-      n.style.fontSize = s.toFixed(2) + "px";
-    }
   }
 
   function selectSlot(idx) {
@@ -4511,17 +4471,12 @@ function floatToWav(float32, sampleRate) {
     retryFresh = false;
     replaceOnType = true;
     cur = idx;
-    highlightSlots();
+    markEqCursor();
+    syncZeroKey();
   }
 
   function highlightSlots() {
-    if (!el.slots) return;
-    const nodes = el.slots.querySelectorAll(".slot");
-    for (let i = 0; i < nodes.length; i++) {
-      nodes[i].classList.toggle("cur", i === cur);
-      nodes[i].classList.toggle("wide", slotWidth(i) > 1);
-      if (nodes[i].textContent !== inputs[i]) nodes[i].textContent = inputs[i];
-    }
+    markEqCursor();
     syncZeroKey();
   }
 
@@ -4625,7 +4580,7 @@ function floatToWav(float32, sampleRate) {
     const last = cellCompleteAt(edited) && allComplete() && !advanceToNext(edited);
     if (last) setMode("fly", "");
     else if (cellCompleteAt(edited)) advanceToNext(edited);
-    renderSlots();
+    syncZeroKey();
     flyIntoBox(edited, shown, last ? function () { beginSubmit(); } : null);
   }
 
@@ -4642,8 +4597,7 @@ function floatToWav(float32, sampleRate) {
     } else if (cur > 0) {
       cur -= 1;
     }
-    renderSlots();
-    renderLiveEq();
+    syncEqInput();
   }
 
   function playDing(done) {
@@ -4826,7 +4780,7 @@ function floatToWav(float32, sampleRate) {
   document.title = APP_MODE === "junior" ? "初中化学方程式配平系数" : "高考化学方程式配平系数";
   el.catalog.setAttribute("aria-label", APP_MODE === "junior" ? "初中可练习的方程式" : "高考可练习的方程式");
   if (el.howto) {
-    el.howto.textContent = "在下划线里填每个空的数字，系数是 1 也要填。用右侧键盘输入，全部填完后自动判断。";
+    el.howto.textContent = "在方框里填每个空的数字，系数是 1 也要填。用右侧键盘输入，全部填完后自动判断。";
   }
   function fitCatalogFormulas() {
     if (!el.catalog) return;
@@ -4837,15 +4791,13 @@ function floatToWav(float32, sampleRate) {
   function onWinResize() {
     if (typeof window.__chemLayout === "function") window.__chemLayout();
     fitCatalogFormulas();
-    fitSlots(true);
   }
   (function hookLayout() {
     var prev = window.__chemLayout;
     window.__chemLayout = function () {
       if (prev) prev();
       fitCatalogFormulas();
-      fitSlots(true);
-    };
+      };
   })();
   function tryLockLandscape() {
     if (!document.documentElement.classList.contains("phone-landscape")) return;
@@ -4864,8 +4816,7 @@ function floatToWav(float32, sampleRate) {
   if (document.fonts && document.fonts.ready && document.fonts.ready.then) {
     document.fonts.ready.then(function () {
       fitCatalogFormulas();
-      fitSlots(true);
-    });
+      });
   }
   card = nextUnpassed("") || catalogOrder()[0] || CARDS[0];
   showCard();
