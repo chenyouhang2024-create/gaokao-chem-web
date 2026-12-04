@@ -444,6 +444,14 @@
       letter-spacing: 0.04em;
       font-weight: 650;
     }
+    #keypad button[data-k="0"]:disabled {
+      opacity: 0.4;
+      cursor: default;
+      color: color-mix(in srgb, var(--ink) 40%, var(--muted));
+    }
+    #keypad button[data-k="0"]:disabled:active {
+      background: color-mix(in srgb, var(--bg) 86%, var(--ink) 8%);
+    }
     #status {
       font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
       font-size: 15px;
@@ -913,7 +921,7 @@
       <button type="button" data-k="8">8</button>
       <button type="button" data-k="9">9</button>
       <button type="button" data-k="del" aria-label="删除">删除</button>
-      <button type="button" data-k="0">0</button>
+      <button type="button" data-k="0" disabled aria-disabled="true">0</button>
     </div>
     </div>
   </main>
@@ -1144,7 +1152,7 @@ const GAOKAO_DEF = [
   {"id":"electrolysis-cucl2","book":"选择性必修1 化学反应原理","topic":"专题1 第二单元 化学能与电能的转化","prompt":"惰性电极电解氯化铜溶液","answer":"CuCl2 --通电--> Cu + Cl2↑","conds":[["通电","电解"]],"coeffs":[1,1,1]},
   {"id":"electrolysis-cuso4","book":"选择性必修1 化学反应原理","topic":"专题1 第二单元 化学能与电能的转化","prompt":"惰性电极电解硫酸铜溶液","answer":"2CuSO4 + 2H2O --通电--> 2Cu + O2↑ + 2H2SO4","conds":[["通电","电解"]],"coeffs":[2,2,2,1,2]},
   {"id":"pb-battery","book":"选择性必修1 化学反应原理","topic":"专题1 第二单元 化学能与电能的转化","prompt":"铅酸蓄电池放电总反应","answer":"Pb + PbO2 + 2H2SO4 → 2PbSO4 + 2H2O","conds":[],"coeffs":[1,1,2,2,2]},
-  {"id":"fuel-acid-neg","book":"选择性必修1 化学反应原理","topic":"专题1 第二单元 化学能与电能的转化","prompt":"氢氧燃料电池负极（酸性）","answer":"2H2 - 4e- → 4H+","conds":[],"coeffs":[2,4,4],"el":1},
+  {"id":"fuel-acid-neg","book":"选择性必修1 化学反应原理","topic":"专题1 第二单元 化学能与电能的转化","prompt":"氢氧燃料电池负极（酸性）","answer":"H2 - 2e- → 2H+","conds":[],"coeffs":[1,2,2],"el":1},
   {"id":"fuel-acid-pos","book":"选择性必修1 化学反应原理","topic":"专题1 第二单元 化学能与电能的转化","prompt":"氢氧燃料电池正极（酸性）","answer":"O2 + 4H+ + 4e- → 2H2O","conds":[],"coeffs":[1,4,4,2],"el":1},
   {"id":"fuel-base-neg","book":"选择性必修1 化学反应原理","topic":"专题1 第二单元 化学能与电能的转化","prompt":"氢氧燃料电池负极（碱性）","answer":"H2 + 2OH- - 2e- → 2H2O","conds":[],"coeffs":[1,2,2,2],"el":1},
   {"id":"cu-cathode","book":"选择性必修1 化学反应原理","topic":"专题1 第二单元 化学能与电能的转化","prompt":"电解精炼铜阴极","answer":"Cu2+ + 2e- → Cu","conds":[],"coeffs":[1,2,1],"el":1},
@@ -1345,12 +1353,9 @@ function renderEq(node, card, blank, opts) {
       if (filled) {
         const raw = filled[idx];
         if (raw == null || raw === "") showBlank = true;
-        else if (Number(raw) === 0) {
-          if (opts.holdZero === idx) showBlank = true;
-        }
         else {
           showCoef = true;
-          coefText = String(Number(raw));
+          coefText = String(raw);
         }
       } else if (blank) {
         showBlank = true;
@@ -1498,7 +1503,7 @@ function gradeBlank(card, transcripts) {
 const GAOKAO_SAY = {
   "anode-zn": "锌失去两个电子，生成锌离子",
   "cathode-h": "两个氢离子得到两个电子，生成氢气",
-  "fuel-acid-neg": "两个氢气失去四个电子，生成四个氢离子",
+  "fuel-acid-neg": "氢气失去两个电子，生成两个氢离子",
   "fuel-acid-pos": "氧气加四个氢离子，得到四个电子，生成两个水",
   "fuel-base-neg": "氢气加两个氢氧根离子，失去两个电子，生成两个水",
   "o2-corrosion": "氧气加两个水，得到四个电子，生成四个氢氧根离子",
@@ -3967,6 +3972,7 @@ function floatToWav(float32, sampleRate) {
       el.slots.appendChild(b);
     }
     fitSlots(true);
+    syncZeroKey();
   }
 
   function fitSlots(force) {
@@ -4017,6 +4023,7 @@ function floatToWav(float32, sampleRate) {
       nodes[i].classList.toggle("wide", slotWidth(i) > 1);
       if (nodes[i].textContent !== inputs[i]) nodes[i].textContent = inputs[i];
     }
+    syncZeroKey();
   }
 
   function clearQuestionBoxes() {
@@ -4043,6 +4050,29 @@ function floatToWav(float32, sampleRate) {
     return n >= 10 ? 2 : 1;
   }
 
+  function awaitingSecondDigit(i) {
+    if (!inputs || i < 0 || i >= inputs.length) return false;
+    if (slotWidth(i) < 2) return false;
+    return /^[1-9]$/.test(inputs[i] || "");
+  }
+
+  function canTypeZero() {
+    if (!inputs.length) return false;
+    if (retryFresh && !replaceOnType) return false;
+    if (replaceOnType) return false;
+    return awaitingSecondDigit(cur);
+  }
+
+  function syncZeroKey() {
+    if (!el.keypad) return;
+    const on = canTypeZero();
+    const z = el.keypad.querySelector('button[data-k="0"]');
+    if (z) {
+      z.disabled = !on;
+      z.setAttribute("aria-disabled", on ? "false" : "true");
+    }
+  }
+
   function allComplete() {
     if (!inputs.length) return false;
     for (let i = 0; i < inputs.length; i++) {
@@ -4054,7 +4084,6 @@ function floatToWav(float32, sampleRate) {
   function cellCompleteAt(i) {
     const s = inputs[i] || "";
     if (!s) return false;
-    if (s === "0") return true;
     return s.length >= slotWidth(i);
   }
 
@@ -4070,9 +4099,10 @@ function floatToWav(float32, sampleRate) {
   function typeDigit(d) {
     if (busy()) return;
     if (!/^[0-9]$/.test(String(d))) return;
+    if (!inputs.length) return;
+    if (String(d) === "0" && !canTypeZero()) return;
     clearCommitTimer();
     hideCorrection();
-    if (!inputs.length) return;
     if (retryFresh && !replaceOnType) {
       for (let i = 0; i < inputs.length; i++) inputs[i] = "";
       cur = 0;
@@ -4152,6 +4182,25 @@ function floatToWav(float32, sampleRate) {
     return true;
   }
 
+  function isMultipleOfStandard(filled, exp) {
+    if (!exp || filled.length !== exp.length) return false;
+    let k = 0;
+    for (let i = 0; i < exp.length; i++) {
+      const f = filled[i];
+      const e = exp[i];
+      if (f == null || e == null) return false;
+      if (!Number.isFinite(f) || !Number.isFinite(e)) return false;
+      if (f <= 0 || e <= 0) return false;
+      if (!Number.isInteger(f) || !Number.isInteger(e)) return false;
+      if (f % e !== 0) return false;
+      const ki = f / e;
+      if (ki < 1 || !Number.isInteger(ki)) return false;
+      if (!k) k = ki;
+      else if (k !== ki) return false;
+    }
+    return k > 1;
+  }
+
   function beginSubmit() {
     if (mode === "ok" || mode === "pop" || mode === "shake") return;
     if (!card || !allComplete()) return;
@@ -4176,6 +4225,7 @@ function floatToWav(float32, sampleRate) {
     if (!card) return;
     const exp = cardCoeffs(card);
     const ok = coeffsMatch(filled, exp);
+    const multiple = !ok && isMultipleOfStandard(filled, exp);
     renderEq(el.blank, card, true, { filled: filled, coefClass: "eq-coef " + (ok ? "fill" : "wrong") });
     fitLine(el.blank);
     if (!ok) missedThisShow = true;
@@ -4218,9 +4268,15 @@ function floatToWav(float32, sampleRate) {
         renderEq(el.answer, card, false, { coefClass: "eq-coef" });
         el.answer.className = "eqline";
         fitLine(el.answer);
+        if (multiple) {
+          el.verdict.textContent = "须用最简整数比。";
+          el.verdict.className = "verdict bad";
+        }
         if (el.answer.scrollIntoView) el.answer.scrollIntoView({ block: "nearest" });
         retryFresh = true;
         replaceOnType = false;
+        cur = 0;
+        highlightSlots();
         setMode("idle", "");
       }, SHAKE_MS);
     }
