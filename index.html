@@ -28,23 +28,17 @@
       var phone = Math.min(w, h) <= PHONE;
       var portrait = h > w;
       var root = document.documentElement;
-      root.classList.toggle("phone-landscape", phone);
-      root.classList.toggle("force-landscape", !!(phone && portrait));
+      /* True orientations: never CSS-rotate #app. */
+      root.classList.toggle("phone-portrait", !!(phone && portrait));
+      root.classList.toggle("phone-landscape", !!(phone && !portrait));
+      root.classList.remove("force-landscape");
       var app = document.getElementById("app");
       if (!app) return;
-      if (phone && portrait) {
-        var top = vv ? vv.offsetTop : 0;
-        var left = vv ? vv.offsetLeft : 0;
-        app.style.top = top + "px";
-        app.style.left = (left + w) + "px";
-        app.style.width = h + "px";
-        app.style.height = w + "px";
-      } else {
-        app.style.top = "";
-        app.style.left = "";
-        app.style.width = "";
-        app.style.height = "";
-      }
+      app.style.top = "";
+      app.style.left = "";
+      app.style.width = "";
+      app.style.height = "";
+      app.style.transform = "";
     }
     window.__chemLayout = layout;
     layout();
@@ -778,7 +772,8 @@
       #keypad #next-btn { width: var(--key); height: 46px; border-radius: var(--r); }
     }
 
-    /* Phone landscape: warm paper, soft rounded thumb keypad (pre-Swiss look). */
+    /* Phone: warm paper + soft keys (portrait upright or physical landscape). */
+    html.phone-portrait,
     html.phone-landscape {
       --bg: #f3eee4;
       --ink: #1c1814;
@@ -794,6 +789,7 @@
       --key-gap: 7px;
     }
     @media (prefers-color-scheme: dark) {
+      html.phone-portrait,
       html.phone-landscape {
         --bg: #1c1916;
         --ink: #f3eee4;
@@ -805,6 +801,8 @@
         --key-face: color-mix(in srgb, #1c1916 68%, #f3eee4 16%);
       }
     }
+    html.phone-portrait #app,
+    html.phone-portrait body,
     html.phone-landscape #app,
     html.phone-landscape body {
       background: var(--bg);
@@ -974,154 +972,200 @@
     html.phone-landscape .verdict { font-size: 12px; margin: 0; text-align: left; }
     html.phone-landscape #answer.eqline { margin: 0; }
 
-    html.force-landscape {
-      --sat: env(safe-area-inset-right, 0px);
-      --sar: env(safe-area-inset-bottom, 0px);
-      --sab: env(safe-area-inset-left, 0px);
-      --sal: env(safe-area-inset-top, 0px);
-      /* Fill ~80% of the short axis (app height) with the 4-row keypad. */
-      --key: clamp(52px, 16.5cqh, 68px);
-      --key-gap: clamp(4px, 1.4cqh, 6px);
-      --key-h: clamp(48px, 17.5cqh, 72px);
-    }
-    html.force-landscape,
-    html.force-landscape body {
+
+    /* True upright portrait: catalog → equation → keypad. No CSS rotate. */
+    html.phone-portrait #app {
+      position: relative;
+      flex-direction: column;
+      align-items: stretch;
       width: 100%;
       height: 100%;
+      max-height: 100dvh;
       overflow: hidden;
-      position: fixed;
-      inset: 0;
+      transform: none !important;
     }
-    html.force-landscape #app {
-      position: fixed;
-      top: 0;
-      left: 100vw;
-      width: 100vh;
-      height: 100vw;
-      left: 100svw;
-      width: 100svh;
-      height: 100svw;
-      left: 100dvw;
-      width: 100dvh;
-      height: 100dvw;
-      transform: rotate(90deg);
-      transform-origin: top left;
-      overflow: hidden;
-    }
-    html.force-landscape #catalog-shell,
-    html.force-landscape main {
-      height: 100%;
-      min-height: 0;
-      max-height: 100%;
-    }
-    /* Portrait-held rotate: tight three-column fill matching t97 竖版 composition.
-       Only layout/proportions — keep blanks / 下一题 / 全屏 / 苏教版 / no ×N. */
-    html.force-landscape #catalog-shell {
-      width: min(34cqw, 250px);
-      min-width: 140px;
-      max-width: 38%;
+    html.phone-portrait #catalog-shell {
       flex: 0 0 auto;
-    }
-    html.force-landscape #catalog {
-      padding: calc(6px + var(--sat)) 7px calc(10px + var(--sab)) calc(8px + var(--sal));
-    }
-    html.force-landscape main {
-      flex: 1 1 auto;
+      width: 100%;
+      max-width: 100%;
       min-width: 0;
-      gap: 8px;
-      /* fs-btn overlays top-right; do not reserve a wide empty band */
-      padding: calc(4px + var(--sat)) calc(10px + var(--sar)) calc(4px + var(--sab)) 8px;
+      height: auto;
+      max-height: min(32vh, 260px);
+      border-right: 0;
+      border-bottom: 1px solid var(--line);
+      background: var(--panel);
+      box-shadow: none;
     }
-    html.force-landscape #practice {
+    html.phone-portrait #catalog {
+      padding: calc(10px + var(--sat)) 72px 8px calc(12px + var(--sal));
+    }
+    html.phone-portrait #catalog .cat-kicker { font-size: 10px; letter-spacing: 0.1em; }
+    html.phone-portrait #catalog .cat-title { font-size: 15px; margin: 0 0 6px; white-space: nowrap; }
+    html.phone-portrait #catalog .mode-switch {
+      font-size: 11px;
+      padding: 3px 10px;
+      margin: 0 0 8px;
+      border-radius: var(--r-pill);
+    }
+    html.phone-portrait #catalog h2.book { font-size: 12px; margin: 10px 0 4px; }
+    html.phone-portrait #catalog h3.topic,
+    html.phone-portrait #catalog h3.special { font-size: 12px; margin: 8px 0 3px; }
+    html.phone-portrait #catalog h4.unit { font-size: 11px; margin: 6px 0 2px; }
+    html.phone-portrait #catalog .cat-note { font-size: 11px; margin: 2px 0 6px; }
+    html.phone-portrait #catalog button.eq {
+      padding: 6px 8px;
+      border-radius: var(--r-sm);
+      margin: 0 0 3px;
+    }
+    html.phone-portrait #catalog .eq-name { font-size: 12px; }
+    html.phone-portrait #catalog .eq-formula { font-size: 13px; }
+    html.phone-portrait #redo-bar {
+      max-height: 40%;
+      padding: calc(8px + var(--sat)) 12px 8px calc(12px + var(--sal));
+      background: color-mix(in srgb, var(--bg) 80%, var(--ink) 6%);
+    }
+    html.phone-portrait #redo-bar .redo-kicker { font-size: 10px; }
+    html.phone-portrait .redo-unit-title { font-size: 11px; }
+    html.phone-portrait .redo-actions button {
+      font-size: 11px;
+      padding: 6px 8px;
+      min-height: 32px;
+      border-radius: 8px;
+    }
+    html.phone-portrait main {
+      flex: 1 1 auto;
+      flex-direction: column;
+      align-items: stretch;
+      justify-content: flex-start;
+      min-width: 0;
+      min-height: 0;
+      width: 100%;
+      gap: 8px;
+      padding: 8px calc(12px + var(--sar)) 0 calc(12px + var(--sal));
+      overflow: hidden;
+      background: var(--bg);
+    }
+    html.phone-portrait #practice {
       flex: 1 1 auto;
       min-width: 0;
       min-height: 0;
-      justify-content: center;
+      width: 100%;
+      justify-content: flex-start;
       align-items: stretch;
       gap: 0;
-      overflow: hidden;
+      overflow: auto;
+      -webkit-overflow-scrolling: touch;
     }
-    html.force-landscape #stage {
+    html.phone-portrait #stage {
       width: 100%;
       max-width: 100%;
-      justify-content: center;
-      gap: 0;
+      padding-bottom: 4px;
     }
-    html.force-landscape #task {
-      margin: 0 0 2px;
-      font-size: 10px;
+    html.phone-portrait #task {
+      font-size: 11px;
+      font-weight: 650;
+      letter-spacing: 0.08em;
+      margin: 0 0 4px;
+      text-align: left;
     }
-    html.force-landscape #prompt {
-      font-size: clamp(15px, 4.4cqh, 18px);
-      margin: 0 0 5px;
+    html.phone-portrait #prompt {
+      font-size: clamp(16px, 4.6vw, 20px);
+      font-weight: 600;
+      line-height: 1.3;
+      margin: 0 0 10px;
+      text-align: left;
+    }
+    html.phone-portrait #eq-wrap {
+      width: 100%;
+      max-width: 100%;
+      margin: 0;
+      padding: 0;
+      row-gap: 0.35em;
+    }
+    html.phone-portrait #blank,
+    html.phone-portrait #answer,
+    html.phone-portrait #answer.eqline {
+      font-size: clamp(18px, 5.2vw, 26px);
+      flex-wrap: wrap;
+      column-gap: 0.22em;
+      row-gap: 0.25em;
+      justify-content: flex-start;
       line-height: 1.25;
-    }
-    html.force-landscape #eq-wrap {
-      padding: 0.1em 0 0;
-      row-gap: 0.22em;
-      column-gap: 0.24em;
-    }
-    html.force-landscape #blank,
-    html.force-landscape #answer,
-    html.force-landscape #answer.eqline {
-      font-size: clamp(18px, 6.4cqh, 26px);
-      column-gap: 0.2em;
-      line-height: 1.18;
-    }
-    html.force-landscape #howto {
-      display: block;
-      font-size: 10px;
-      line-height: 1.35;
-      margin: 5px 0 0;
+      width: 100%;
       max-width: 100%;
     }
-    html.force-landscape #controls {
+    html.phone-portrait .eq-blank { border-radius: 4px; }
+    html.phone-portrait #howto {
+      display: block;
+      font-size: 12px;
+      line-height: 1.45;
+      margin: 10px 0 0;
+      text-align: left;
+      max-width: 100%;
+    }
+    html.phone-portrait #status { font-size: 12px; margin: 6px 0 0; text-align: left; }
+    html.phone-portrait .verdict { font-size: 13px; text-align: left; }
+    html.phone-portrait #controls {
+      flex: 0 0 auto;
       align-self: stretch;
       justify-content: center;
-      flex: 0 0 auto;
-      width: max-content;
-      max-width: none;
-      padding: 0;
-      margin: 0;
+      align-items: center;
+      width: 100%;
+      max-width: 100%;
+      padding: 6px 0 calc(10px + var(--sab));
+      background: color-mix(in srgb, var(--bg) 92%, var(--ink) 4%);
+      border-top: 1px solid var(--line);
     }
-    html.force-landscape #keypad {
-      --key: clamp(52px, 16.5cqh, 68px);
-      --key-gap: clamp(4px, 1.4cqh, 6px);
+    html.phone-portrait #keypad {
+      --key: min(22vw, 74px);
+      --key-gap: 8px;
       grid-template-columns: repeat(3, var(--key));
       gap: var(--key-gap);
       width: max-content;
-      margin: 0;
+      max-width: 100%;
+      margin: 0 auto;
       padding: 0;
     }
-    html.force-landscape #keypad button,
-    html.force-landscape #keypad #next-btn {
+    html.phone-portrait #keypad button,
+    html.phone-portrait #keypad #next-btn {
       width: var(--key);
-      height: var(--key-h);
-      font-size: clamp(18px, 5.8cqh, 24px);
-      border-radius: 10px;
+      height: calc(var(--key) - 6px);
+      font-size: clamp(18px, 5.5vw, 24px);
+      font-weight: 600;
+      border-radius: 12px;
+      background: var(--key-face);
+      border-color: var(--line);
     }
-    html.force-landscape #keypad button[data-k="del"],
-    html.force-landscape #keypad #next-btn {
-      font-size: clamp(11px, 3.2cqh, 13px);
+    html.phone-portrait #keypad button[data-k="del"],
+    html.phone-portrait #keypad #next-btn {
+      font-size: clamp(13px, 3.6vw, 15px);
+      font-weight: 650;
       letter-spacing: 0.04em;
     }
-    html.force-landscape #fs-btn {
-      top: calc(4px + var(--sat));
-      right: calc(6px + var(--sar));
-      min-height: 28px;
-      min-width: 50px;
-      padding: 0 8px;
-      font-size: 11px;
+    html.phone-portrait #fs-btn {
+      position: absolute;
+      top: calc(8px + var(--sat));
+      right: calc(10px + var(--sar));
+      min-height: 32px;
+      min-width: 56px;
+      padding: 0 10px;
+      font-size: 12px;
+      border-radius: var(--r-sm);
+      border-color: var(--line);
+      background: var(--surface);
       z-index: 70;
     }
-    html.force-landscape #fs-tip {
-      top: calc(36px + var(--sat));
-      right: calc(6px + var(--sar));
-      max-width: min(200px, 46cqw);
-      font-size: 10px;
-      padding: 6px 8px;
+    html.phone-portrait #fs-tip {
+      top: calc(46px + var(--sat));
+      right: calc(10px + var(--sar));
+      max-width: min(260px, 78vw);
+      font-size: 11px;
+      padding: 8px 10px;
+      border-radius: var(--r-sm);
       z-index: 71;
     }
+    html.phone-portrait #mark { font-size: 1.25em; }
+
   </style>
 </head>
 <body>
@@ -1143,7 +1187,7 @@
           <p class="verdict" id="verdict"></p>
           <p id="answer"></p>
         </div>
-        <p id="howto">在方框里填每个空的数字，系数是 1 也要填。用右侧键盘输入，全部填完后自动判断。高考内极少数有两位系数，即使有系统会自动判断。</p>
+        <p id="howto">在方框里填每个空的数字，系数是 1 也要填。用键盘输入，全部填完后自动判断。高考内极少数有两位系数，即使有系统会自动判断。</p>
         <p id="status"></p>
       </div>
     </div>
@@ -4969,8 +5013,8 @@ function floatToWav(float32, sampleRate) {
   el.catalog.setAttribute("aria-label", APP_MODE === "junior" ? "初中可练习的方程式" : "高考可练习的方程式");
   if (el.howto) {
     el.howto.textContent = APP_MODE === "junior"
-      ? "在方框里填每个空的数字，系数是 1 也要填。用右侧键盘输入，全部填完后自动判断。"
-      : "在方框里填每个空的数字，系数是 1 也要填。用右侧键盘输入，全部填完后自动判断。高考内极少数有两位系数，即使有系统会自动判断。";
+      ? "在方框里填每个空的数字，系数是 1 也要填。用键盘输入，全部填完后自动判断。"
+      : "在方框里填每个空的数字，系数是 1 也要填。用键盘输入，全部填完后自动判断。高考内极少数有两位系数，即使有系统会自动判断。";
   }
   function fitCatalogFormulas() {
     if (!el.catalog) return;
@@ -4989,15 +5033,7 @@ function floatToWav(float32, sampleRate) {
       fitCatalogFormulas();
       };
   })();
-  function tryLockLandscape() {
-    if (!document.documentElement.classList.contains("phone-landscape")) return;
-    try {
-      if (screen.orientation && typeof screen.orientation.lock === "function") {
-        screen.orientation.lock("landscape").catch(function () {});
-      }
-    } catch (err) {}
-  }
-  document.addEventListener("pointerdown", tryLockLandscape, { passive: true });
+  function tryLockLandscape() { /* portrait is upright; do not force landscape */ }
   renderCatalog();
   renderRedoBar();
   fitCatalogFormulas();
@@ -5076,13 +5112,7 @@ function floatToWav(float32, sampleRate) {
         return Promise.reject(e);
       }
     }
-    function tryLock() {
-      try {
-        if (screen.orientation && typeof screen.orientation.lock === "function") {
-          screen.orientation.lock("landscape").catch(function () {});
-        }
-      } catch (e) {}
-    }
+    function tryLock() { /* keep current orientation */ }
     function unsupportedHint() {
       var ua = String(navigator.userAgent || "");
       if (/MicroMessenger/i.test(ua)) {
