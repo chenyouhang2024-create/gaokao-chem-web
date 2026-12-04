@@ -470,7 +470,18 @@
     #blank { grid-column: 1; grid-row: 1; }
     #mark { grid-column: 2; grid-row: 1; }
     #eq-wrap > .verdict { grid-column: 1 / -1; grid-row: 2; justify-self: start; }
-    #answer { grid-column: 1; grid-row: 3; }
+    #answer {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: baseline;
+      width: 100%;
+      max-width: 100%;
+      margin: 10px 0 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    #answer:empty { display: none; }
     #eq-wrap.pop { animation: eq-pop 0.28s ease-out; }
     @keyframes eq-pop {
       0% { transform: scale(1); }
@@ -575,7 +586,59 @@
     #task:empty, #howto:empty, #status:empty, .verdict:empty, #answer:empty { display: none; }
     #blank:empty, #howto:empty { display: none; }
 
-    #slots { display: none !important; }
+    #slots {
+      display: flex;
+      flex: 0 0 auto;
+      flex-wrap: nowrap;
+      justify-content: center;
+      align-items: flex-end;
+      gap: 0.35em 0.55em;
+      width: 100%;
+      min-width: 0;
+      max-width: 100%;
+      margin: 14px auto 0;
+      padding: 0 4px;
+      font-size: 28px;
+      white-space: nowrap;
+      box-sizing: border-box;
+    }
+    .slot {
+      appearance: none;
+      -webkit-appearance: none;
+      flex: 0 0 auto;
+      min-width: 1.7em;
+      min-height: 1.55em;
+      padding: 0 0.08em 4px;
+      border: 0;
+      border-bottom: 3px solid var(--slot);
+      border-radius: 0;
+      background: transparent;
+      color: var(--ink);
+      font-family: var(--eq);
+      font-size: 1em;
+      font-weight: 600;
+      line-height: 1.1;
+      text-align: center;
+      cursor: pointer;
+      caret-color: transparent;
+      font-variant-numeric: tabular-nums;
+    }
+    .slot.wide { min-width: 2.35em; }
+    .slot:focus, .slot.cur {
+      outline: none;
+      background: color-mix(in srgb, var(--slot) 14%, transparent);
+      border-bottom-width: 3.5px;
+    }
+    .slot:focus-visible {
+      outline: 2px solid color-mix(in srgb, var(--slot) 70%, var(--ink));
+      outline-offset: 3px;
+    }
+    .slot.ok { border-bottom-color: var(--slot); color: var(--ink); }
+    .slot.wrong { color: var(--bad); }
+    #answer.eqline .eq-coef {
+      color: var(--ok-coef);
+      font-weight: 600;
+    }
     .eq-blank {
       display: inline-flex;
       align-items: center;
@@ -622,6 +685,8 @@
     }
     /* 全屏 removed per owner */
     #fs-btn, #fs-tip { display: none !important; }
+    /* 下一题 removed to match photo keypad (删除 | 0 only) */
+    #next-btn { display: none !important; }
     html:fullscreen,
     html:-webkit-full-screen { background: var(--bg); }
 
@@ -737,6 +802,9 @@
       --panel: #eae6dd;
       --surface: #f7f3eb;
       --key-face: #e1ddd4;
+      --fill: #9c4a3a;
+      --bad: #9c3b2e;
+      --ok-coef: #1a5c3a;
       --r: 14px;
       --r-sm: 10px;
       --key: 60px;
@@ -782,9 +850,9 @@
     html.phone-portrait #catalog .cat-kicker {
       font-size: 11px;
       font-weight: 400;
-      letter-spacing: 0.02em;
-      color: var(--muted);
-      margin: 0 0 4px;
+      letter-spacing: 0.14em;
+      color: color-mix(in srgb, var(--muted) 88%, transparent);
+      margin: 0 0 6px;
     }
     html.phone-portrait #catalog .cat-title {
       font-size: 16px;
@@ -864,7 +932,7 @@
       align-items: stretch;
       justify-content: space-between;
       gap: 0;
-      padding: calc(18px + var(--sat)) 10px calc(10px + var(--sab)) 8px;
+      padding: calc(56px + var(--sat)) 10px calc(10px + var(--sab)) 8px;
       background: var(--bg);
       min-width: 0;
     }
@@ -945,19 +1013,38 @@
       max-width: 100%;
     }
     html.phone-portrait .eq-blank { border-radius: 5px; }
+    html.phone-portrait #slots {
+      margin: 12px auto 0;
+      font-size: 26px;
+      gap: 0.4em 0.65em;
+      justify-content: center;
+    }
+    html.phone-portrait .slot {
+      min-width: 1.55em;
+      min-height: 1.45em;
+      padding: 0 0.06em 3px;
+      border-bottom-width: 3px;
+    }
+    html.phone-portrait .slot.wide { min-width: 2.2em; }
     html.phone-portrait #howto {
       display: block;
       font-size: 12px;
       line-height: 1.55;
       letter-spacing: 0;
-      margin: 18px auto 0;
+      margin: 16px auto 0;
       text-align: center;
       max-width: 18em;
       color: var(--muted);
     }
+    html.phone-portrait #answer.eqline {
+      margin: 12px auto 0;
+      text-align: center;
+      justify-content: center;
+    }
+    html.phone-portrait #status { margin-top: 8px; }
     html.phone-portrait #keypad {
-      --key: 60px;
-      --key-gap: 7px;
+      --key: 58px;
+      --key-gap: 8px;
       grid-template-columns: repeat(3, var(--key));
       width: max-content;
       max-width: 100%;
@@ -969,10 +1056,10 @@
     html.phone-portrait #keypad button,
     html.phone-portrait #keypad #next-btn {
       width: var(--key);
-      height: 54px;
+      height: 46px;
       font-size: 22px;
       font-weight: 600;
-      border-radius: 14px;
+      border-radius: 12px;
       background: var(--key-face);
       border: 1px solid color-mix(in srgb, var(--line) 80%, transparent);
       color: var(--ink);
@@ -984,7 +1071,7 @@
       letter-spacing: 0.02em;
       padding: 0;
     }
-    html.phone-portrait #mark { font-size: 1.25em; }
+    html.phone-portrait #mark { display: none !important; }
     html.phone-portrait #status { font-size: 11px; margin: 10px auto 0; text-align: center; }
     html.phone-portrait .verdict { font-size: 13px; margin: 0; text-align: center; }
     html.phone-portrait #answer.eqline { margin: 0; }
@@ -1118,6 +1205,18 @@
       max-width: 100%;
     }
     html.phone-landscape .eq-blank { border-radius: 5px; }
+    html.phone-landscape #slots {
+      margin: 8px auto 0;
+      font-size: 20px;
+      gap: 0.3em 0.45em;
+      justify-content: center;
+    }
+    html.phone-landscape .slot {
+      min-width: 1.4em;
+      min-height: 1.3em;
+      padding: 0 0.05em 2px;
+    }
+    html.phone-landscape .slot.wide { min-width: 2.0em; }
     html.phone-landscape #howto {
       display: block;
       font-size: 10px;
@@ -1126,6 +1225,11 @@
       margin: 8px auto 0;
       text-align: center;
       max-width: 28em;
+    }
+    html.phone-landscape #answer.eqline {
+      margin: 8px auto 0;
+      text-align: center;
+      justify-content: center;
     }
     html.phone-landscape #keypad {
       --key: clamp(48px, min(12.5cqw, 15cqh), 72px);
@@ -1156,7 +1260,7 @@
       letter-spacing: 0.04em;
       padding: 0;
     }
-    html.phone-landscape #mark { font-size: 1.3em; }
+    html.phone-landscape #mark { display: none !important; }
     html.phone-landscape #status { font-size: 11px; margin: 6px auto 0; text-align: center; }
     html.phone-landscape .verdict { font-size: 12px; margin: 0; text-align: center; }
     html.phone-landscape #answer.eqline { margin: 0; }
@@ -1179,9 +1283,10 @@
           <p id="blank" class="eqline" aria-live="polite"></p>
           <span id="mark" aria-hidden="true">✓</span>
           <p class="verdict" id="verdict"></p>
-          <p id="answer"></p>
         </div>
-        <p id="howto">在方框里填每个空的数字，系数是 1 也要填。用键盘输入，全部填完后自动判断。高考内极少数有两位系数，即使有系统会自动判断。</p>
+        <div id="slots" role="group" aria-label="系数填空"></div>
+        <p id="howto">在下划线里填每个空的数字，系数是 1 也要填。用右下角键盘输入，全部填完后自动判断。</p>
+        <p id="answer"></p>
         <p id="status"></p>
       </div>
     </div>
@@ -1198,7 +1303,6 @@
         <button type="button" data-k="9">9</button>
         <button type="button" data-k="del" aria-label="删除">删除</button>
         <button type="button" data-k="0" disabled aria-disabled="true">0</button>
-        <button type="button" id="next-btn">下一题</button>
       </div>
     </aside>
   </main>
@@ -3906,6 +4010,7 @@ function floatToWav(float32, sampleRate) {
     mark: document.getElementById("mark"),
     keypad: document.getElementById("keypad"),
     next: document.getElementById("next-btn"),
+    slots: document.getElementById("slots"),
     wrap: document.getElementById("eq-wrap"),
     redo: document.getElementById("redo-bar")
   };
@@ -4045,6 +4150,7 @@ function floatToWav(float32, sampleRate) {
   function flyIntoBox(i, text, done) {
     const finish = function () {
       renderLiveEq();
+      highlightSlots();
       if (done) done();
     };
     const keyDigit = String(text == null ? "" : text).slice(-1);
@@ -4469,9 +4575,9 @@ function floatToWav(float32, sampleRate) {
     const title = document.createElement("div");
     title.className = "cat-title";
     if (APP_MODE === "junior") {
-      title.innerHTML = "九年级方程式·填<br>系数";
+      title.innerHTML = "九年级方程式 · 填<br>系数";
     } else {
-      title.innerHTML = "苏教版新教材·填<br>系数";
+      title.innerHTML = "苏教版新教材 · 填<br>系数";
     }
     box.appendChild(title);
     const sw = document.createElement("a");
@@ -4690,7 +4796,58 @@ function floatToWav(float32, sampleRate) {
 
   function syncEqInput() {
     renderLiveEq();
+    renderSlots();
     syncZeroKey();
+  }
+
+  function renderSlots() {
+    if (!el.slots) return;
+    el.slots.innerHTML = "";
+    for (let i = 0; i < inputs.length; i++) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "slot" + (i === cur ? " cur" : "") + (slotWidth(i) > 1 ? " wide" : "");
+      b.textContent = inputs[i];
+      b.setAttribute("aria-label", "第" + (i + 1) + "个系数" + (slotWidth(i) > 1 ? "（两位）" : ""));
+      b.tabIndex = -1;
+      (function (idx) {
+        b.addEventListener("click", function () {
+          selectSlot(idx);
+        });
+      })(i);
+      el.slots.appendChild(b);
+    }
+    fitSlots(true);
+    syncZeroKey();
+  }
+
+  function fitSlots(force) {
+    const n = el.slots;
+    if (!n) return;
+    const max = n.clientWidth;
+    if (max <= 0) return;
+    if (!force && n.style.fontSize && n.scrollWidth <= max + 0.5) return;
+    n.style.fontSize = "";
+    const base = parseFloat(window.getComputedStyle(n).fontSize) || 24;
+    if (n.scrollWidth <= max + 0.5) return;
+    let lo = Math.max(11, base * 0.55);
+    let hi = base;
+    let best = lo;
+    for (let k = 0; k < 14; k++) {
+      const mid = (lo + hi) / 2;
+      n.style.fontSize = mid.toFixed(2) + "px";
+      if (n.scrollWidth <= max + 0.5) {
+        best = mid;
+        lo = mid;
+      } else {
+        hi = mid;
+      }
+    }
+    n.style.fontSize = best.toFixed(2) + "px";
+    if (n.scrollWidth > max + 0.5) {
+      const s = Math.max(11, best * (max / n.scrollWidth) * 0.98);
+      n.style.fontSize = s.toFixed(2) + "px";
+    }
   }
 
   function selectSlot(idx) {
@@ -4701,12 +4858,26 @@ function floatToWav(float32, sampleRate) {
     retryFresh = false;
     replaceOnType = true;
     cur = idx;
-    markEqCursor();
-    syncZeroKey();
+    highlightSlots();
   }
 
   function highlightSlots() {
     markEqCursor();
+    if (!el.slots) {
+      syncZeroKey();
+      return;
+    }
+    const nodes = el.slots.querySelectorAll(".slot");
+    if (!nodes.length) {
+      renderSlots();
+      return;
+    }
+    for (let i = 0; i < nodes.length; i++) {
+      nodes[i].classList.toggle("cur", i === cur);
+      nodes[i].classList.toggle("wide", slotWidth(i) > 1);
+      if (nodes[i].textContent !== inputs[i]) nodes[i].textContent = inputs[i];
+      nodes[i].classList.remove("wrong");
+    }
     syncZeroKey();
   }
 
@@ -4794,6 +4965,7 @@ function floatToWav(float32, sampleRate) {
       replaceOnType = false;
       renderEq(el.blank, card, true);
       fitLine(el.blank);
+      renderSlots();
     } else {
       retryFresh = false;
       if (replaceOnType) {
@@ -4925,15 +5097,28 @@ function floatToWav(float32, sampleRate) {
     if (ok) {
       el.verdict.textContent = "";
       el.verdict.className = "verdict";
-      el.answer.textContent = "";
-      el.answer.className = "";
       if (el.mark) el.mark.classList.add("on");
+      renderEq(el.answer, card, false, { coefClass: "eq-coef", showOnes: true });
+      el.answer.className = "eqline";
+      fitLine(el.answer);
+      highlightSlots();
+      if (el.slots) {
+        const nodes = el.slots.querySelectorAll(".slot");
+        for (let i = 0; i < nodes.length; i++) {
+          nodes[i].classList.add("ok");
+          nodes[i].classList.remove("cur", "wrong");
+        }
+      }
+      if (el.blank) {
+        const curs = el.blank.querySelectorAll(".cur");
+        for (let i = 0; i < curs.length; i++) curs[i].classList.remove("cur");
+      }
       setMode("ok", "");
       playDing(function () {
         okTimer = setTimeout(function () {
           okTimer = 0;
           nextCard();
-        }, 1000);
+        }, 1600);
       });
     } else {
       if (el.mark) el.mark.classList.remove("on");
@@ -4944,6 +5129,14 @@ function floatToWav(float32, sampleRate) {
         el.blank.classList.remove("shake");
         void el.blank.offsetWidth;
         el.blank.classList.add("shake");
+      }
+      if (el.slots) {
+        const nodes = el.slots.querySelectorAll(".slot");
+        for (let i = 0; i < nodes.length; i++) {
+          nodes[i].classList.add("wrong");
+          nodes[i].classList.remove("cur", "ok");
+          if (nodes[i].textContent !== inputs[i]) nodes[i].textContent = inputs[i];
+        }
       }
       if (shakeTimer) { clearTimeout(shakeTimer); shakeTimer = 0; }
       shakeTimer = setTimeout(function () {
@@ -5011,8 +5204,8 @@ function floatToWav(float32, sampleRate) {
   el.catalog.setAttribute("aria-label", APP_MODE === "junior" ? "初中可练习的方程式" : "高考可练习的方程式");
   if (el.howto) {
     el.howto.textContent = APP_MODE === "junior"
-      ? "在方框里填每个空的数字，系数是 1 也要填。用键盘输入，全部填完后自动判断。"
-      : "在方框里填每个空的数字，系数是 1 也要填。用键盘输入，全部填完后自动判断。高考内极少数有两位系数，即使有系统会自动判断。";
+      ? "在下划线里填每个空的数字，系数是 1 也要填。用右下角键盘输入，全部填完后自动判断。"
+      : "在下划线里填每个空的数字，系数是 1 也要填。用右下角键盘输入，全部填完后自动判断。高考内极少数有两位系数，填两位即可。";
   }
   function fitCatalogFormulas() {
     if (!el.catalog) return;
@@ -5023,6 +5216,7 @@ function floatToWav(float32, sampleRate) {
   function onWinResize() {
     if (typeof window.__chemLayout === "function") window.__chemLayout();
     fitCatalogFormulas();
+    fitSlots(true);
   }
   (function hookLayout() {
     var prev = window.__chemLayout;
