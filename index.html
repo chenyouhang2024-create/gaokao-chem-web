@@ -541,7 +541,7 @@
     #blank:empty, #howto:empty { display: none; }
 
     #slots {
-      display: flex;
+      display: none !important;
       flex: 0 0 auto;
       flex-wrap: nowrap;
       justify-content: center;
@@ -930,27 +930,66 @@
       top: 7px;
       transform: rotate(-135deg);
     }
-    /* Default (no .expanded): header-only, same width, header height */
-    html.phone-portrait #catalog-shell:not(.expanded) {
+    /* Compact header only; list is a dropdown panel, never a full-height column */
+    html.phone-portrait #catalog-shell {
       height: auto;
       align-self: flex-start;
-      overflow: hidden;
+      overflow: visible;
       border-bottom: 1px solid color-mix(in srgb, var(--line) 70%, transparent);
     }
-    html.phone-portrait #catalog-shell:not(.expanded) #catalog {
+    html.phone-portrait #catalog-shell #catalog {
       flex: 0 0 auto;
-      overflow: hidden;
+      overflow: visible;
       padding-bottom: 14px;
     }
-    html.phone-portrait #catalog-shell:not(.expanded) .mode-switch {
+    html.phone-portrait #catalog-shell .mode-switch {
       margin-bottom: 0;
+    }
+    html.phone-portrait #catalog-shell:not(.expanded) {
+      overflow: hidden;
+    }
+    html.phone-portrait #catalog-shell:not(.expanded) #catalog {
+      overflow: hidden;
     }
     html.phone-portrait #catalog-shell:not(.expanded) .cat-list {
       display: none;
     }
     html.phone-portrait #catalog-shell.expanded {
-      height: 100%;
-      align-self: stretch;
+      height: auto;
+      align-self: flex-start;
+      overflow: visible;
+      z-index: 30;
+    }
+    html.phone-portrait #catalog-shell.expanded .cat-list {
+      display: block;
+      position: absolute;
+      left: 0;
+      top: 100%;
+      width: max(100%, 230px);
+      max-width: min(280px, 86vw);
+      max-height: min(68vh, 560px);
+      overflow-x: hidden;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      box-sizing: border-box;
+      padding: 6px 10px 16px;
+      background: var(--panel);
+      border: 1px solid color-mix(in srgb, var(--line) 80%, transparent);
+      border-top: 0;
+      box-shadow: 0 10px 28px rgba(40, 32, 20, 0.16);
+      z-index: 31;
+    }
+    html.phone-portrait #catalog-shell.expanded .cat-list::-webkit-scrollbar { width: 0; height: 0; display: none; }
+    html.phone-portrait #cat-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 25;
+      background: transparent;
+    }
+    html.phone-portrait #app.cat-open #cat-backdrop {
+      display: block;
     }
 
     html.phone-portrait #catalog button.eq {
@@ -1067,11 +1106,16 @@
       max-width: 100%;
     }
     html.phone-portrait .eq-blank { border-radius: 5px; }
-    /* Selection lives on underline slots (soft gray), not a green box on the equation */
-    html.phone-portrait .eq-blank.cur,
+    /* Selection is a subtle chip on the equation □ / filled coef (no underline row) */
+    html.phone-portrait .eq-blank.cur {
+      background: #d5d9cd;
+      box-shadow: inset 0 0 0 1.5px #c5c9bd;
+    }
     html.phone-portrait .eq-coef.fill.cur {
-      background: transparent;
+      background: #d5d9cd;
+      border-radius: 5px;
       box-shadow: none;
+      padding: 0 0.12em;
     }
     html.phone-portrait #slots {
       margin: 14px auto 0;
@@ -1388,6 +1432,7 @@
   <div id="catalog-shell">
     <aside id="catalog" aria-label="初中可练习的方程式"></aside>
   </div>
+  <div id="cat-backdrop" hidden></div>
   <main>
     <div id="practice">
       <div id="stage">
@@ -1399,7 +1444,7 @@
           <p class="verdict" id="verdict"></p>
         </div>
         <div id="slots" role="group" aria-label="系数填空"></div>
-        <p id="howto">下划线填系数，1 也要填。键盘输入，填完自动判断。</p>
+        <p id="howto">在方格里填系数，1 也要填。键盘输入，填完自动判断。</p>
         <p id="answer"></p>
         <p id="status"></p>
       </div>
@@ -4590,14 +4635,21 @@ function floatToWav(float32, sampleRate) {
 
   function applyCatalogFold() {
     const shell = document.getElementById("catalog-shell");
+    const app = document.getElementById("app");
+    const back = document.getElementById("cat-backdrop");
     if (!shell) return;
     const portrait = document.documentElement.classList.contains("phone-portrait");
-    shell.classList.toggle("expanded", !!(catalogExpanded && portrait) || !portrait);
-    if (!portrait) shell.classList.remove("expanded");
+    const open = !!(portrait && catalogExpanded);
+    shell.classList.toggle("expanded", open);
+    if (app) app.classList.toggle("cat-open", open);
+    if (back) {
+      if (open) back.removeAttribute("hidden");
+      else back.setAttribute("hidden", "");
+    }
     const head = shell.querySelector(".cat-head");
     if (head) {
-      const open = !portrait || catalogExpanded;
       head.setAttribute("aria-expanded", open ? "true" : "false");
+      head.setAttribute("aria-haspopup", "listbox");
     }
   }
 
@@ -4855,6 +4907,8 @@ function floatToWav(float32, sampleRate) {
     const found = CARDS.filter(function (c) { return c.id === id; })[0];
     if (!found) return;
     card = found;
+    catalogExpanded = false;
+    applyCatalogFold();
     showCard();
   }
 
@@ -5277,7 +5331,7 @@ function floatToWav(float32, sampleRate) {
   document.title = APP_MODE === "junior" ? "初中化学方程式配平系数" : "高考化学方程式配平系数";
   el.catalog.setAttribute("aria-label", APP_MODE === "junior" ? "初中可练习的方程式" : "高考可练习的方程式");
   if (el.howto) {
-    el.howto.textContent = "下划线填系数，1 也要填。键盘输入，填完自动判断。";
+    el.howto.textContent = "在方格里填系数，1 也要填。键盘输入，填完自动判断。";
   }
   function fitCatalogFormulas() {
     if (!el.catalog) return;
@@ -5300,6 +5354,25 @@ function floatToWav(float32, sampleRate) {
   })();
   function tryLockLandscape() { /* portrait is upright; do not force landscape */ }
   renderCatalog();
+  (function hookCatalogDropdown() {
+    const back = document.getElementById("cat-backdrop");
+    if (back && !back._bound) {
+      back._bound = true;
+      back.addEventListener("click", function () {
+        catalogExpanded = false;
+        applyCatalogFold();
+      });
+    }
+    if (!document._catDropEsc) {
+      document._catDropEsc = true;
+      document.addEventListener("keydown", function (ev) {
+        if (ev.key === "Escape" && catalogExpanded) {
+          catalogExpanded = false;
+          applyCatalogFold();
+        }
+      });
+    }
+  })();
   renderRedoBar();
   fitCatalogFormulas();
   window.addEventListener("resize", onWinResize);
