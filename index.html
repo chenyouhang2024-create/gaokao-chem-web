@@ -188,6 +188,21 @@
       background: transparent;
     }
     #catalog::-webkit-scrollbar { width: 0; height: 0; display: none; }
+    #catalog .cat-head {
+      display: block;
+      width: 100%;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: inherit;
+      font: inherit;
+      text-align: left;
+      cursor: pointer;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+    #catalog .cat-chevron { display: none; }
     #catalog .cat-kicker {
       font-family: var(--ui);
       font-size: var(--fs-10);
@@ -884,6 +899,60 @@
       background: transparent;
       color: #3a342c;
     }
+    html.phone-portrait #catalog .cat-head {
+      display: block;
+      position: relative;
+      width: 100%;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: inherit;
+      font: inherit;
+      text-align: left;
+      cursor: pointer;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+    html.phone-portrait #catalog .cat-chevron {
+      display: block;
+      position: absolute;
+      right: 0;
+      top: 4px;
+      width: 7px;
+      height: 7px;
+      border-right: 1.5px solid #9a9084;
+      border-bottom: 1.5px solid #9a9084;
+      transform: rotate(45deg);
+      pointer-events: none;
+    }
+    html.phone-portrait #catalog-shell.expanded .cat-chevron {
+      top: 7px;
+      transform: rotate(-135deg);
+    }
+    /* Default (no .expanded): header-only, same width, header height */
+    html.phone-portrait #catalog-shell:not(.expanded) {
+      height: auto;
+      align-self: flex-start;
+      overflow: hidden;
+      border-bottom: 1px solid color-mix(in srgb, var(--line) 70%, transparent);
+    }
+    html.phone-portrait #catalog-shell:not(.expanded) #catalog {
+      flex: 0 0 auto;
+      overflow: hidden;
+      padding-bottom: 14px;
+    }
+    html.phone-portrait #catalog-shell:not(.expanded) .mode-switch {
+      margin-bottom: 0;
+    }
+    html.phone-portrait #catalog-shell:not(.expanded) .cat-list {
+      display: none;
+    }
+    html.phone-portrait #catalog-shell.expanded {
+      height: 100%;
+      align-self: stretch;
+    }
+
     html.phone-portrait #catalog button.eq {
       padding: 8px 8px;
       border-radius: 10px;
@@ -1330,7 +1399,7 @@
           <p class="verdict" id="verdict"></p>
         </div>
         <div id="slots" role="group" aria-label="系数填空"></div>
-        <p id="howto">在下划线里填每个空的数字，系数是 1 也要填。用右下角键盘输入，全部填完后自动判断。</p>
+        <p id="howto">下划线填系数，1 也要填。键盘输入，填完自动判断。</p>
         <p id="answer"></p>
         <p id="status"></p>
       </div>
@@ -4517,14 +4586,40 @@ function floatToWav(float32, sampleRate) {
       .replace(/^(第[一二三四五六七八九十百零\d]+单元)\s+/, function (m, a) { return a + zw + " "; });
   }
 
+  let catalogExpanded = false;
+
+  function applyCatalogFold() {
+    const shell = document.getElementById("catalog-shell");
+    if (!shell) return;
+    const portrait = document.documentElement.classList.contains("phone-portrait");
+    shell.classList.toggle("expanded", !!(catalogExpanded && portrait) || !portrait);
+    if (!portrait) shell.classList.remove("expanded");
+    const head = shell.querySelector(".cat-head");
+    if (head) {
+      const open = !portrait || catalogExpanded;
+      head.setAttribute("aria-expanded", open ? "true" : "false");
+    }
+  }
+
+  function toggleCatalogFold() {
+    if (!document.documentElement.classList.contains("phone-portrait")) return;
+    catalogExpanded = !catalogExpanded;
+    applyCatalogFold();
+  }
+
   function renderCatalog() {
     const box = el.catalog;
     if (!box) return;
     box.innerHTML = "";
+    const head = document.createElement("button");
+    head.type = "button";
+    head.className = "cat-head";
+    head.setAttribute("aria-expanded", "false");
+    head.setAttribute("aria-label", "展开或收起题目列表");
     const kicker = document.createElement("div");
     kicker.className = "cat-kicker";
     kicker.textContent = APP_MODE === "junior" ? "初中化学" : "高考化学";
-    box.appendChild(kicker);
+    head.appendChild(kicker);
     const title = document.createElement("div");
     title.className = "cat-title";
     if (APP_MODE === "junior") {
@@ -4532,12 +4627,23 @@ function floatToWav(float32, sampleRate) {
     } else {
       title.innerHTML = "苏教版新教材 · 填<br>系数";
     }
-    box.appendChild(title);
+    head.appendChild(title);
+    const chev = document.createElement("span");
+    chev.className = "cat-chevron";
+    chev.setAttribute("aria-hidden", "true");
+    head.appendChild(chev);
+    head.addEventListener("click", function (ev) {
+      ev.preventDefault();
+      toggleCatalogFold();
+    });
+    box.appendChild(head);
     const sw = document.createElement("a");
     sw.className = "mode-switch";
     sw.href = APP_MODE === "junior" ? "?mode=gaokao" : "?mode=junior";
     sw.textContent = APP_MODE === "junior" ? "切换到高考版" : "切换到初中版";
     box.appendChild(sw);
+    const list = document.createElement("div");
+    list.className = "cat-list";
     let lastBook = "";
     let lastSpecial = "";
     const byId = {};
@@ -4548,7 +4654,7 @@ function floatToWav(float32, sampleRate) {
         const hb = document.createElement("h2");
         hb.className = "book";
         hb.textContent = group.book;
-        box.appendChild(hb);
+        list.appendChild(hb);
         lastBook = group.book;
         lastSpecial = "";
       }
@@ -4556,30 +4662,30 @@ function floatToWav(float32, sampleRate) {
         const hs = document.createElement("h3");
         hs.className = "special";
         hs.textContent = softWrapLabel(group.special);
-        box.appendChild(hs);
+        list.appendChild(hs);
         lastSpecial = group.special;
       }
       if (group.note && (!group.ids || !group.ids.length)) {
         const note = document.createElement("p");
         note.className = "cat-note";
         note.textContent = group.note;
-        box.appendChild(note);
+        list.appendChild(note);
         continue;
       }
       if (APP_MODE === "junior") {
         const h = document.createElement("h2");
         h.textContent = group.title;
-        box.appendChild(h);
+        list.appendChild(h);
       } else if (group.unit) {
         const hu = document.createElement("h4");
         hu.className = "unit";
         hu.textContent = softWrapLabel(group.unit);
-        box.appendChild(hu);
+        list.appendChild(hu);
       } else if (!group.special) {
         const h = document.createElement("h3");
         h.className = "topic";
         h.textContent = group.title;
-        box.appendChild(h);
+        list.appendChild(h);
       }
       for (let i = 0; i < group.ids.length; i++) {
         const item = byId[group.ids[i]];
@@ -4602,9 +4708,11 @@ function floatToWav(float32, sampleRate) {
         b.appendChild(head);
         b.appendChild(formula);
         b.addEventListener("click", function () { selectCard(item.id); });
-        box.appendChild(b);
+        list.appendChild(b);
       }
     }
+    box.appendChild(list);
+    applyCatalogFold();
   }
 
   function fitOne(n) {
@@ -5169,7 +5277,7 @@ function floatToWav(float32, sampleRate) {
   document.title = APP_MODE === "junior" ? "初中化学方程式配平系数" : "高考化学方程式配平系数";
   el.catalog.setAttribute("aria-label", APP_MODE === "junior" ? "初中可练习的方程式" : "高考可练习的方程式");
   if (el.howto) {
-    el.howto.textContent = "在下划线里填每个空的数字，系数是 1 也要填。用右下角键盘输入，全部填完后自动判断。";
+    el.howto.textContent = "下划线填系数，1 也要填。键盘输入，填完自动判断。";
   }
   function fitCatalogFormulas() {
     if (!el.catalog) return;
@@ -5186,6 +5294,7 @@ function floatToWav(float32, sampleRate) {
     var prev = window.__chemLayout;
     window.__chemLayout = function () {
       if (prev) prev();
+      applyCatalogFold();
       fitCatalogFormulas();
       };
   })();
