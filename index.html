@@ -283,18 +283,25 @@
       margin: 0 0 14px;
     }
     #eq-wrap {
-      display: flex;
-      flex-direction: row;
+      display: grid;
+      grid-template-columns: minmax(0, max-content) auto;
+      grid-template-rows: auto auto auto;
       align-items: center;
       justify-content: center;
+      justify-items: stretch;
       width: 100%;
       max-width: 100%;
-      gap: 0.4em;
+      column-gap: 0.4em;
+      row-gap: 0.45em;
       margin: 0 0 10px;
-      padding: 0.15em 1.1em;
+      padding: 0.15em 0;
       box-sizing: border-box;
       transform-origin: center center;
     }
+    #blank { grid-column: 1; grid-row: 1; }
+    #mark { grid-column: 2; grid-row: 1; }
+    #eq-wrap > .verdict { grid-column: 1 / -1; grid-row: 2; justify-self: center; }
+    #answer { grid-column: 1; grid-row: 3; }
     #eq-wrap.pop {
       animation: eq-pop 0.32s ease-out;
     }
@@ -361,7 +368,7 @@
       -webkit-appearance: none;
       flex: 0 0 auto;
       align-self: flex-end;
-      margin: 0;
+      margin: 0 0 0 auto;
       padding: 0 14px;
       min-height: 34px;
       border: 1px solid var(--line);
@@ -420,7 +427,7 @@
       gap: 8px;
       width: max-content;
       max-width: 100%;
-      margin-top: 0;
+      margin: 0 8px 0 0;
       padding: 0;
     }
     #keypad button {
@@ -466,7 +473,7 @@
       font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
       font-size: 18px;
       min-height: 0;
-      margin: 18px 0 0;
+      margin: 0;
       letter-spacing: 0.12em;
     }
     .verdict.ok { color: var(--ok); }
@@ -474,8 +481,8 @@
     #answer {
       font-family: "Iowan Old Style", "Times New Roman", "Songti SC", serif;
       font-size: clamp(24px, 4.6vw, 38px);
-      line-height: 1.45;
-      margin: 12px 0 0;
+      line-height: 1.2;
+      margin: 0;
       min-height: 0;
       width: 100%;
       max-width: 100%;
@@ -493,7 +500,7 @@
       max-width: 100%;
       display: flex;
       flex-wrap: wrap;
-      justify-content: center;
+      justify-content: flex-start;
       align-items: flex-end;
       column-gap: 0.28em;
       row-gap: 0.35em;
@@ -542,12 +549,12 @@
     .eq-coef { margin-right: 0.04em; color: var(--ok); font-weight: 650; }
     .eq-coef.fill { color: var(--fill); font-weight: 800; font-size: 1.06em; }
     .eq-coef.wrong { color: var(--bad); font-weight: 800; font-size: 1.06em; }
-    #answer.eqline { margin-top: 12px; }
+    #answer.eqline { margin: 0; }
     #answer.eqline .eq-coef {
       color: var(--ok-coef);
       font-weight: 800;
-      font-size: 1.14em;
-      margin-right: 0.08em;
+      font-size: 1.06em;
+      margin-right: 0.04em;
     }
     #catalog .eq-formula .eq-blank { width: 0.9em; height: 0.9em; border-width: 1px; border-radius: 2px; }
     #catalog .eq-formula .eq-coef { color: inherit; font-weight: inherit; }
@@ -639,8 +646,8 @@
       display: flex;
       flex-direction: row;
       align-items: flex-end;
-      justify-content: flex-end;
-      gap: 16px;
+      justify-content: flex-start;
+      gap: 14px;
       width: 100%;
       max-width: 100%;
       min-width: 0;
@@ -786,8 +793,9 @@
     }
     html.phone-landscape #eq-wrap {
       margin: 0 0 6px;
-      padding: 0.08em 0.2em;
-      gap: 0.28em;
+      padding: 0.08em 0;
+      column-gap: 0.28em;
+      row-gap: 0.4em;
       width: 100%;
     }
     html.phone-landscape #blank,
@@ -797,16 +805,17 @@
       flex-wrap: nowrap;
       column-gap: 0.22em;
       row-gap: 0;
-      justify-content: center;
+      justify-content: flex-start;
+      line-height: 1.2;
     }
     html.phone-landscape #howto { display: none; }
     html.phone-landscape #input-row {
       flex: 0 0 auto;
-      align-items: center;
+      align-items: flex-end;
       justify-content: flex-start;
-      gap: 16px;
+      gap: 14px;
       min-height: 0;
-      padding: 0 2px 0 2px;
+      padding: 0;
     }
     html.phone-landscape #slot-col {
       justify-content: center;
@@ -825,6 +834,7 @@
     html.phone-landscape #next-btn {
       min-height: 28px;
       padding: 0 12px;
+      margin-left: auto;
       font-size: 12px;
       letter-spacing: 0.12em;
       border-radius: 7px;
@@ -833,19 +843,19 @@
     html.phone-landscape .slot.wide { min-width: 2.15em; }
     html.phone-landscape #keypad {
       flex: 0 0 auto;
-      align-self: center;
+      align-self: flex-end;
       grid-template-columns: repeat(3, 56px);
       width: max-content;
       gap: 6px;
-      margin: 0;
+      margin: 0 8px 0 0;
       padding: 0;
     }
     html.phone-landscape #keypad button { width: 56px; height: 46px; font-size: 22px; border-radius: 10px; }
     html.phone-landscape #keypad button[data-k="del"] { font-size: 13px; letter-spacing: 0.06em; }
     html.phone-landscape #mark { font-size: 1.3em; }
     html.phone-landscape #status { font-size: 12px; margin: 6px 0 0; text-align: center; }
-    html.phone-landscape .verdict { font-size: 13px; margin: 6px 0 0; text-align: center; }
-    html.phone-landscape #answer.eqline { margin-top: 8px; }
+    html.phone-landscape .verdict { font-size: 13px; margin: 0; text-align: center; }
+    html.phone-landscape #answer.eqline { margin: 0; }
 
     /* Portrait phone: rotate the already-landscape UI 90° so it can be used immediately. */
     html.force-landscape {
@@ -899,16 +909,15 @@
       <div id="eq-wrap">
         <p id="blank" class="eqline" aria-live="polite"></p>
         <span id="mark" aria-hidden="true">✓</span>
+        <p class="verdict" id="verdict"></p>
+        <p id="answer"></p>
       </div>
       <p id="howto">在下划线里填每个空的数字，系数是 1 也要填。用右下角键盘输入，全部填完后自动判断。高考内极少数有两位系数，即使有系统会自动判断。</p>
       <p id="status"></p>
-      <p class="verdict" id="verdict"></p>
-      <p id="answer"></p>
     </div>
     <div id="input-row">
       <div id="slot-col">
       <div id="slots" role="group" aria-label="系数填空"></div>
-      <button type="button" id="next-btn">下一题</button>
       </div>
       <div id="keypad" role="group" aria-label="数字键盘">
       <button type="button" data-k="1">1</button>
@@ -923,6 +932,7 @@
       <button type="button" data-k="del" aria-label="删除">删除</button>
       <button type="button" data-k="0" disabled aria-disabled="true">0</button>
     </div>
+      <button type="button" id="next-btn">下一题</button>
     </div>
   </main>
   <div id="fly-layer" aria-hidden="true"></div>
@@ -3886,22 +3896,44 @@ function floatToWav(float32, sampleRate) {
   }
 
   function fitLine(n) {
-    if (!n || !n.firstChild) return;
-    n.style.fontSize = "";
-    const base = parseFloat(window.getComputedStyle(n).fontSize) || 24;
-    const max = n.clientWidth;
+    const blank = el.blank;
+    const answer = (el.answer && el.answer.classList.contains("eqline") && el.answer.firstChild) ? el.answer : null;
+    const lines = [];
+    if (blank && blank.firstChild) lines.push(blank);
+    if (answer) lines.push(answer);
+    if (!lines.length) return;
+    if (n && n !== blank && n !== el.answer) {
+      lines.length = 0;
+      if (n.firstChild) lines.push(n);
+      if (!lines.length) return;
+    }
+    for (let i = 0; i < lines.length; i++) lines[i].style.fontSize = "";
+    const base = parseFloat(window.getComputedStyle(lines[0]).fontSize) || 24;
+    let max = lines[0].clientWidth;
+    if (el.wrap) {
+      const cs = window.getComputedStyle(el.wrap);
+      const pad = (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0);
+      const gap = parseFloat(cs.columnGap || cs.gap) || 0;
+      const markW = el.mark ? el.mark.offsetWidth : 0;
+      max = el.wrap.clientWidth - pad - gap - markW;
+    }
     if (max <= 0) return;
     let size = base;
-    for (let k = 0; k < 14; k++) {
-      const kids = n.children;
-      if (!kids.length) return;
-      let overflow = n.scrollWidth > max + 0.5;
-      for (let i = 0; i < kids.length && !overflow; i++) {
-        if (kids[i].scrollWidth > max + 0.5) overflow = true;
+    function overflow() {
+      for (let i = 0; i < lines.length; i++) {
+        if (lines[i].scrollWidth > max + 0.5) return true;
+        const kids = lines[i].children;
+        for (let k = 0; k < kids.length; k++) {
+          if (kids[k].scrollWidth > max + 0.5) return true;
+        }
       }
-      if (!overflow || size <= base * 0.48) return;
+      return false;
+    }
+    for (let k = 0; k < 14; k++) {
+      if (!overflow() || size <= base * 0.48) return;
       size = size * 0.9;
-      n.style.fontSize = size.toFixed(1) + "px";
+      const fs = size.toFixed(1) + "px";
+      for (let i = 0; i < lines.length; i++) lines[i].style.fontSize = fs;
     }
   }
 
