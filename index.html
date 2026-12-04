@@ -1016,7 +1016,7 @@
       max-width: 100%;
       padding: 0 6px;
       box-sizing: border-box;
-      overflow: hidden;
+      overflow: visible;
     }
     /* Photo: task title is the large bold line; question name slightly smaller */
     html.phone-portrait #task {
@@ -1191,7 +1191,6 @@
     html.phone-portrait #mark { display: none !important; }
     html.phone-portrait #status { font-size: 11px; margin: 10px auto 0; text-align: center; }
     html.phone-portrait .verdict { font-size: 13px; margin: 0; text-align: center; }
-    html.phone-portrait #answer.eqline { margin: 0; }
     html.phone-portrait #eq-wrap > .verdict { justify-self: center; }
 
     /* —— SECONDARY: physical landscape only —— */
@@ -5189,6 +5188,13 @@ function floatToWav(float32, sampleRate) {
     const filled = readFilled();
     renderEq(el.blank, card, true, { filled: filled, coefClass: "eq-coef fill" });
     fitLine(el.blank);
+    // Show the green answer line immediately (don't wait POP_MS), so it stays
+    // visible under the hint in the correct state — photo typography, 1s shown.
+    if (el.answer && coeffsMatch(filled, cardCoeffs(card))) {
+      renderEq(el.answer, card, false, { coefClass: "eq-coef", showOnes: true });
+      el.answer.className = "eqline";
+      fitLine(el.answer);
+    }
     setMode("pop", "");
     if (popTimer) { clearTimeout(popTimer); popTimer = 0; }
     if (el.wrap) {
