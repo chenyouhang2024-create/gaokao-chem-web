@@ -4,8 +4,8 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="color-scheme" content="light dark" />
-  <meta name="theme-color" content="#f3eee4" media="(prefers-color-scheme: light)" />
-  <meta name="theme-color" content="#1c1916" media="(prefers-color-scheme: dark)" />
+  <meta name="theme-color" content="#f4f3ef" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#161616" media="(prefers-color-scheme: dark)" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -64,32 +64,36 @@
   <title>高考化学方程式配平系数</title>
   <style>
     :root {
-      --bg: #f3eee4;
-      --ink: #1c1814;
-      --muted: #6d6458;
-      --line: #d9d0c3;
+      --bg: #f4f3ef;
+      --ink: #141414;
+      --muted: #6e6e6e;
+      --line: #d2d0c8;
       --mic: #9c3b2e;
       --mic-ink: #fffaf6;
-      --ok: #2b6a3f;
+      --ok: #1f6b3a;
       --ok-coef: #0a4d24;
       --bad: #9c3b2e;
-      --fill: #0d47a1;
+      --fill: #1a4f9c;
       --slot: #1a5c3a;
       --amber: #a85b12;
       --done: #3d5a6c;
+      --panel: #ecebe6;
       --sat: env(safe-area-inset-top, 0px);
       --sar: env(safe-area-inset-right, 0px);
       --sab: env(safe-area-inset-bottom, 0px);
       --sal: env(safe-area-inset-left, 0px);
+      --ui: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Segoe UI", "Microsoft YaHei", sans-serif;
+      --eq: "Iowan Old Style", "Times New Roman", "Songti SC", "Noto Serif SC", "STSong", serif;
+      --radius: 3px;
     }
     @media (prefers-color-scheme: dark) {
       :root {
-        --bg: #1c1916;
-        --ink: #f3eee4;
-        --muted: #b3a899;
-        --line: #3a342c;
+        --bg: #161616;
+        --ink: #f2f2f0;
+        --muted: #a3a39a;
+        --line: #3a3a36;
         --mic: #c45a4b;
-        --mic-ink: #1c1916;
+        --mic-ink: #161616;
         --ok: #8fcd9f;
         --ok-coef: #1aa34a;
         --bad: #e08a7c;
@@ -97,12 +101,13 @@
         --slot: #5fbf8a;
         --amber: #e29a3a;
         --done: #8eabbe;
+        --panel: #1e1e1c;
       }
     }
     * { box-sizing: border-box; }
     html, body { height: 100%; margin: 0; }
     body {
-      font-family: "Songti SC", "Source Han Serif SC", "Noto Serif SC", "STSong", "SimSun", serif;
+      font-family: var(--ui);
       background: var(--bg);
       color: var(--ink);
       height: 100dvh;
@@ -132,16 +137,17 @@
     }
     #catalog-shell {
       flex: 0 0 auto;
-      width: min(440px, 40vw);
-      min-width: 118px;
+      width: min(360px, 34vw);
+      min-width: 128px;
       height: 100%;
       min-height: 0;
       display: flex;
       flex-direction: column;
       position: relative;
+      z-index: 2;
       border-left: 1px solid var(--line);
       border-right: 1px solid var(--line);
-      background: color-mix(in srgb, var(--bg) 88%, var(--ink) 4%);
+      background: var(--panel);
     }
     #catalog {
       flex: 1 1 auto;
@@ -152,7 +158,7 @@
       overflow-x: hidden;
       scrollbar-width: none;
       -webkit-overflow-scrolling: touch;
-      padding: calc(18px + var(--sat)) 14px calc(40px + var(--sab)) 16px;
+      padding: calc(14px + var(--sat)) 12px calc(28px + var(--sab)) 12px;
       text-align: left;
       background: transparent;
     }
@@ -162,17 +168,18 @@
       display: none;
     }
     #catalog .cat-kicker {
-      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
-      font-size: 11px;
-      letter-spacing: 0.18em;
+      font-family: var(--ui);
+      font-size: 10px;
+      letter-spacing: 0.14em;
       color: var(--muted);
       margin: 0 0 4px;
     }
     #catalog .cat-title {
-      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+      font-family: var(--ui);
       font-size: 15px;
       font-weight: 650;
-      margin: 0 0 14px;
+      margin: 0 0 10px;
+      letter-spacing: 0;
       white-space: nowrap;
       letter-spacing: 0;
     }
@@ -225,21 +232,12 @@
       color: var(--muted);
       margin: 0;
     }
-    #catalog .eq-miss {
-      flex: 0 0 auto;
-      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
-      font-size: 10px;
-      font-weight: 650;
-      font-variant-numeric: tabular-nums;
-      letter-spacing: 0;
-      color: inherit;
-      opacity: 0.9;
-    }
+    #catalog .eq-miss { display: none !important; }
     #catalog .eq-formula {
       display: block;
       width: 100%;
       box-sizing: border-box;
-      font-family: "Iowan Old Style", "Times New Roman", "Songti SC", serif;
+      font-family: var(--eq);
       font-size: 13px;
       line-height: 1.4;
       white-space: nowrap;
@@ -259,8 +257,8 @@
       align-items: stretch;
       justify-content: flex-start;
       text-align: center;
-      gap: 18px;
-      padding: calc(18px + var(--sat)) calc(18px + var(--sar)) calc(16px + var(--sab)) 18px;
+      gap: 20px;
+      padding: calc(16px + var(--sat)) calc(16px + var(--sar)) calc(14px + var(--sab)) 16px;
     }
     #practice {
       flex: 1 1 auto;
@@ -272,17 +270,19 @@
       display: flex;
       flex-direction: column;
       align-items: stretch;
-      justify-content: space-between;
-      gap: 14px;
+      justify-content: flex-start;
+      gap: 16px;
+      padding-top: 2px;
     }
     #stage {
       display: flex;
       flex-direction: column;
       align-items: stretch;
-      width: max-content;
+      width: 100%;
       max-width: 100%;
       margin: 0;
       text-align: left;
+      gap: 0;
     }
     #controls {
       position: relative;
@@ -306,18 +306,18 @@
       width: 100%;
       min-height: 36px;
       border: 1px solid var(--line);
-      border-radius: 9px;
-      background: color-mix(in srgb, var(--bg) 90%, var(--ink) 8%);
+      border-radius: var(--radius);
+      background: var(--bg);
       color: var(--ink);
-      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+      font-family: var(--ui);
       font-size: 13px;
-      font-weight: 650;
-      letter-spacing: 0.08em;
+      font-weight: 600;
+      letter-spacing: 0.06em;
       cursor: pointer;
       touch-action: manipulation;
       -webkit-tap-highlight-color: transparent;
       white-space: nowrap;
-      box-shadow: 0 1px 0 color-mix(in srgb, var(--ink) 6%, transparent);
+      box-shadow: none;
     }
     #fs-btn::before {
       content: "";
@@ -358,24 +358,26 @@
       display: none;
     }
     #task {
-      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
-      font-size: clamp(16px, 2.5vw, 20px);
-      font-weight: 650;
-      letter-spacing: 0.16em;
-      color: var(--ink);
-      margin: 0 0 6px;
+      font-family: var(--ui);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      color: var(--muted);
+      margin: 0 0 8px;
       min-height: 0;
       text-align: left;
     }
     #prompt {
-      font-size: clamp(20px, 4vw, 30px);
-      line-height: 1.3;
-      letter-spacing: 0.02em;
-      font-weight: 600;
+      font-family: var(--ui);
+      font-size: clamp(18px, 2.4vw, 26px);
+      line-height: 1.35;
+      letter-spacing: 0;
+      font-weight: 650;
       min-height: 0;
       max-width: 100%;
-      margin: 0 0 10px;
+      margin: 0 0 14px;
       text-align: left;
+      color: var(--ink);
     }
     #eq-wrap {
       display: grid;
@@ -457,13 +459,13 @@
       height: 54px;
       min-height: 0;
       border: 1px solid var(--line);
-      border-radius: 10px;
-      background: color-mix(in srgb, var(--bg) 86%, var(--ink) 8%);
+      border-radius: var(--radius);
+      background: var(--bg);
       color: var(--ink);
-      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
-      font-size: 14px;
-      font-weight: 650;
-      letter-spacing: 0.08em;
+      font-family: var(--ui);
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
       cursor: pointer;
       touch-action: manipulation;
       -webkit-tap-highlight-color: transparent;
@@ -490,7 +492,7 @@
       border-radius: 0;
       background: transparent;
       color: var(--ink);
-      font-family: "Iowan Old Style", "Times New Roman", "Songti SC", serif;
+      font-family: var(--eq);
       font-size: 1em;
       line-height: 1.15;
       text-align: center;
@@ -517,18 +519,18 @@
     #keypad #next-btn {
       width: 100%;
       height: 54px;
-      border-radius: 10px;
+      border-radius: var(--radius);
     }
     #keypad button {
       width: 62px;
       height: 54px;
       border: 1px solid var(--line);
-      border-radius: 10px;
-      background: color-mix(in srgb, var(--bg) 86%, var(--ink) 8%);
+      border-radius: var(--radius);
+      background: var(--bg);
       color: var(--ink);
-      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
-      font-size: 22px;
-      font-weight: 600;
+      font-family: var(--ui);
+      font-size: 20px;
+      font-weight: 550;
       cursor: pointer;
       touch-action: manipulation;
       -webkit-tap-highlight-color: transparent;
@@ -549,12 +551,12 @@
       background: color-mix(in srgb, var(--bg) 86%, var(--ink) 8%);
     }
     #status {
-      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
-      font-size: 15px;
+      font-family: var(--ui);
+      font-size: 12px;
       color: var(--muted);
       min-height: 0;
-      margin: 22px 0 0;
-      letter-spacing: 0.04em;
+      margin: 8px 0 0;
+      letter-spacing: 0;
       max-width: 100%;
       overflow-wrap: break-word;
     }
@@ -609,13 +611,14 @@
       max-width: 100%;
     }
     #howto {
-      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+      font-family: var(--ui);
       font-size: 12px;
-      line-height: 1.45;
+      line-height: 1.5;
       color: var(--muted);
-      margin: 8px 0 0;
-      letter-spacing: 0.02em;
+      margin: 10px 0 0;
+      letter-spacing: 0;
       text-align: left;
+      max-width: 36em;
     }
     .eq-term, .eq-op, .eq-arrow { white-space: nowrap; display: inline-flex; align-items: baseline; }
     .eq-arrow {
@@ -688,68 +691,83 @@
     }
     #catalog .mode-switch {
       display: inline-block;
-      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
-      font-size: 12px;
-      color: var(--ink);
+      font-family: var(--ui);
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--muted);
       border: 1px solid var(--line);
-      border-radius: 999px;
-      padding: 3px 10px;
-      margin: 0 0 6px;
+      border-radius: var(--radius);
+      padding: 4px 8px;
+      margin: 0 0 10px;
       text-decoration: none;
+      letter-spacing: 0;
     }
     #redo-bar {
       flex: 0 0 auto;
+      position: relative;
+      z-index: 5;
       width: 100%;
-      max-height: 34%;
+      max-height: min(42%, 220px);
       overflow-x: hidden;
       overflow-y: auto;
       scrollbar-width: thin;
-      border-bottom: 1px solid var(--line);
-      padding: calc(8px + var(--sat)) 10px 8px calc(12px + var(--sal));
-      background: color-mix(in srgb, var(--bg) 80%, var(--ink) 6%);
+      border-bottom: 1px solid var(--ink);
+      padding: calc(10px + var(--sat)) 10px 10px 10px;
+      background: var(--bg);
+      box-shadow: none;
     }
     #redo-bar[hidden] { display: none !important; }
+    #redo-bar .redo-kicker {
+      font-family: var(--ui);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: none;
+      color: var(--muted);
+      margin: 0 0 8px;
+    }
     #catalog-shell:has(#redo-bar:not([hidden])) #catalog {
-      padding-top: 10px;
+      padding-top: 8px;
     }
     .redo-unit {
-      margin: 0 0 7px;
+      margin: 0 0 10px;
     }
     .redo-unit:last-child { margin-bottom: 0; }
     .redo-unit-title {
-      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
-      font-size: 11px;
+      font-family: var(--ui);
+      font-size: 12px;
       font-weight: 650;
       color: var(--ink);
-      margin: 0 0 4px;
-      line-height: 1.3;
+      margin: 0 0 6px;
+      line-height: 1.25;
     }
     .redo-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 4px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
     }
     .redo-actions button {
-      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
-      font-size: 11px;
-      font-weight: 650;
+      font-family: var(--ui);
+      font-size: 12px;
+      font-weight: 600;
       line-height: 1.2;
       color: var(--ink);
-      background: color-mix(in srgb, var(--bg) 70%, var(--ink) 8%);
-      border: 1px solid var(--line);
-      border-radius: 6px;
-      padding: 5px 7px;
-      min-height: 28px;
+      background: var(--bg);
+      border: 1px solid var(--ink);
+      border-radius: var(--radius);
+      padding: 8px 6px;
+      min-height: 36px;
       cursor: pointer;
       touch-action: manipulation;
       -webkit-tap-highlight-color: transparent;
     }
     .redo-actions button:active {
-      background: color-mix(in srgb, var(--ink) 12%, var(--bg));
+      background: color-mix(in srgb, var(--ink) 8%, var(--bg));
     }
     .redo-actions button.on {
-      border-color: color-mix(in srgb, var(--ok) 55%, var(--line));
-      background: color-mix(in srgb, var(--ok) 16%, var(--bg));
+      color: var(--bg);
+      background: var(--ink);
+      border-color: var(--ink);
     }
     #task:empty, #status:empty, .verdict:empty, #answer:empty { display: none; }
   
@@ -832,17 +850,19 @@
     html.phone-landscape #catalog .eq-formula { font-size: 13px; }
     html.phone-landscape #catalog .mode-switch { font-size: 11px; padding: 2px 8px; }
     html.phone-landscape #redo-bar {
-      max-height: 30%;
-      padding: calc(6px + var(--sat)) 8px 6px calc(8px + var(--sal));
+      max-height: min(38%, 160px);
+      padding: 8px 8px 8px 8px;
+      border-bottom-width: 1px;
     }
-    html.phone-landscape .redo-unit { margin: 0 0 5px; }
-    html.phone-landscape .redo-unit-title { font-size: 10px; margin: 0 0 3px; }
-    html.phone-landscape .redo-actions { gap: 4px; }
+    html.phone-landscape #redo-bar .redo-kicker { font-size: 9px; margin: 0 0 5px; letter-spacing: 0.12em; }
+    html.phone-landscape .redo-unit { margin: 0 0 6px; }
+    html.phone-landscape .redo-unit-title { font-size: 11px; margin: 0 0 4px; }
+    html.phone-landscape .redo-actions { gap: 5px; }
     html.phone-landscape .redo-actions button {
-      font-size: 10px;
-      padding: 4px 6px;
-      min-height: 26px;
-      border-radius: 5px;
+      font-size: 11px;
+      padding: 7px 4px;
+      min-height: 32px;
+      border-radius: var(--radius);
     }
     html.phone-landscape #catalog-shell:has(#redo-bar:not([hidden])) #catalog {
       padding-top: 6px;
@@ -930,6 +950,10 @@
       letter-spacing: 0.01em;
       margin: 4px 0 0;
       text-align: left;
+    }
+    html.phone-landscape #practice {
+      justify-content: flex-start;
+      gap: 10px;
     }
     html.phone-landscape #slots {
       flex: 0 0 auto;
@@ -1025,7 +1049,7 @@
           <p class="verdict" id="verdict"></p>
           <p id="answer"></p>
         </div>
-        <p id="howto">在下划线里填每个空的数字，系数是 1 也要填。用右侧键盘输入，全部填完后自动判断。高考内极少数有两位系数，即使有系统会自动判断。</p>
+        <p id="howto">在下划线里填每个空的数字，系数是 1 也要填。用右侧键盘输入，全部填完后自动判断。</p>
         <p id="status"></p>
       </div>
       <div id="slots" role="group" aria-label="系数填空"></div>
@@ -3708,22 +3732,31 @@ function floatToWav(float32, sampleRate) {
       units.unshift({ id: "all", title: "全书", ids: all });
       return units;
     }
+    // Gaokao: book-level units (必修课程按册) plus topic units so finishing a 专题 also unlocks redo.
     const order = [];
     const map = {};
+    const topics = [];
     for (let g = 0; g < CATALOG_GROUPS.length; g++) {
       const group = CATALOG_GROUPS[g];
       const book = group.book;
       if (!book) continue;
       if (!map[book]) {
-        map[book] = { id: book, title: book, ids: [] };
+        map[book] = { id: "book:" + book, title: book, ids: [] };
         order.push(map[book]);
       }
       for (let i = 0; i < group.ids.length; i++) {
         const id = group.ids[i];
         if (map[book].ids.indexOf(id) < 0) map[book].ids.push(id);
       }
+      if (group.ids && group.ids.length) {
+        topics.push({
+          id: "topic:" + book + "|" + group.title,
+          title: book + " · " + group.title,
+          ids: group.ids.slice()
+        });
+      }
     }
-    return order;
+    return order.concat(topics);
   }
 
   function unitComplete(unit) {
@@ -3865,7 +3898,7 @@ function floatToWav(float32, sampleRate) {
     const order = catalogOrder();
     card = order[0] || card;
     showCard();
-    setMode("idle", APP_MODE === "junior" ? "初中方程式都练完了，可在左上角重刷，或点左边再练。" : "高考方程式都练完了，可在左上角重刷，或点左边再练。");
+    setMode("idle", "都练完了。可在目录最上方重刷，或点左边再练。");
   }
 
   function startDrill(unitId, kind) {
@@ -3898,11 +3931,15 @@ function floatToWav(float32, sampleRate) {
     if (!box) return;
     const units = drillUnits();
     const ready = [];
+    const wasHidden = !!box.hidden;
     for (let i = 0; i < units.length; i++) {
       const u = units[i];
       if (u.id === "all") {
+        // "全书" only when every non-all junior group is complete
         let allOk = true;
-        for (let j = 1; j < units.length; j++) {
+        for (let j = 0; j < units.length; j++) {
+          if (units[j].id === "all") continue;
+          if (String(units[j].id).indexOf("topic:") === 0) continue;
           if (!unitComplete(units[j])) { allOk = false; break; }
         }
         if (allOk && u.ids.length) ready.push(u);
@@ -3910,19 +3947,46 @@ function floatToWav(float32, sampleRate) {
         ready.push(u);
       }
     }
+    // If a whole book is ready, omit that book's topic rows (keep the bar "按册" first).
+    const completedBooks = {};
+    for (let i = 0; i < ready.length; i++) {
+      const id = String(ready[i].id);
+      if (id.indexOf("book:") === 0) completedBooks[id.slice(5)] = true;
+    }
+    const filtered = [];
+    for (let i = 0; i < ready.length; i++) {
+      const u = ready[i];
+      const id = String(u.id);
+      if (id.indexOf("topic:") === 0) {
+        const bookName = id.slice(6).split("|")[0];
+        if (completedBooks[bookName]) continue;
+      }
+      filtered.push(u);
+    }
+    ready.length = 0;
+    for (let i = 0; i < filtered.length; i++) ready.push(filtered[i]);
+
     box.innerHTML = "";
     if (!ready.length) {
       box.hidden = true;
+      box.setAttribute("hidden", "");
+      box.setAttribute("aria-hidden", "true");
       return;
     }
     box.hidden = false;
+    box.removeAttribute("hidden");
+    box.setAttribute("aria-hidden", "false");
+    const kicker = document.createElement("div");
+    kicker.className = "redo-kicker";
+    kicker.textContent = "已完成 · 重刷";
+    box.appendChild(kicker);
     for (let i = 0; i < ready.length; i++) {
       const u = ready[i];
       const unit = document.createElement("div");
       unit.className = "redo-unit";
-      const t = document.createElement("div");
-      t.className = "redo-unit-title";
-      t.textContent = u.title;
+      const title = document.createElement("div");
+      title.className = "redo-unit-title";
+      title.textContent = u.title;
       const actions = document.createElement("div");
       actions.className = "redo-actions";
       function addBtn(kind, label) {
@@ -3935,9 +3999,14 @@ function floatToWav(float32, sampleRate) {
       }
       addBtn("order", "按顺序重刷");
       addBtn("fluency", "按熟练度重刷");
-      unit.appendChild(t);
+      unit.appendChild(title);
       unit.appendChild(actions);
       box.appendChild(unit);
+    }
+    if (wasHidden) {
+      try { box.scrollIntoView({ block: "start", behavior: "smooth" }); } catch (e) {}
+      const shell = document.getElementById("catalog-shell");
+      if (shell) shell.scrollTop = 0;
     }
   }
 
@@ -3989,13 +4058,6 @@ function floatToWav(float32, sampleRate) {
         name.className = "eq-name";
         name.textContent = shortPrompt(item);
         head.appendChild(name);
-        const wrongs = recs[item.id] && recs[item.id].wrongs ? recs[item.id].wrongs : 0;
-        if (wrongs > 0) {
-          const miss = document.createElement("span");
-          miss.className = "eq-miss";
-          miss.textContent = "×" + wrongs;
-          head.appendChild(miss);
-        }
         const formula = document.createElement("span");
         formula.className = "eq-formula";
         renderEq(formula, item, !isPassed(item.id));
@@ -4121,19 +4183,9 @@ function floatToWav(float32, sampleRate) {
       const st = recState(id, recs);
       nodes[i].classList.remove("passed", "perfect", "recovered", "legacy");
       if (st) nodes[i].classList.add(st);
-      const head = nodes[i].querySelector(".eq-head") || nodes[i];
+      // Progress color stays (perfect/recovered); error-count ×N badges removed per design.
       let miss = nodes[i].querySelector(".eq-miss");
-      const wrongs = recs[id] && recs[id].wrongs ? recs[id].wrongs : 0;
-      if (wrongs > 0) {
-        if (!miss) {
-          miss = document.createElement("span");
-          miss.className = "eq-miss";
-          head.appendChild(miss);
-        }
-        miss.textContent = "×" + wrongs;
-      } else if (miss) {
-        miss.remove();
-      }
+      if (miss) miss.remove();
       if (nowPassed && !wasPassed) {
         const item = CARDS.filter(function (c) { return c.id === id; })[0];
         const fNode = nodes[i].querySelector(".eq-formula");
@@ -4530,9 +4582,7 @@ function floatToWav(float32, sampleRate) {
   document.title = APP_MODE === "junior" ? "初中化学方程式配平系数" : "高考化学方程式配平系数";
   el.catalog.setAttribute("aria-label", APP_MODE === "junior" ? "初中可练习的方程式" : "高考可练习的方程式");
   if (el.howto) {
-    el.howto.textContent = APP_MODE === "junior"
-      ? "在下划线里填每个空的数字，系数是 1 也要填。用右侧键盘输入，全部填完后自动判断。"
-      : "在下划线里填每个空的数字，系数是 1 也要填。用右侧键盘输入，全部填完后自动判断。高考内极少数有两位系数，即使有系统会自动判断。";
+    el.howto.textContent = "在下划线里填每个空的数字，系数是 1 也要填。用右侧键盘输入，全部填完后自动判断。";
   }
   function fitCatalogFormulas() {
     if (!el.catalog) return;
