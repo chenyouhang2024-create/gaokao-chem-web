@@ -461,6 +461,89 @@
         max-width: 100%;
       }
     }
+
+    .eq-flyer {
+      position: fixed;
+      left: 0;
+      top: 0;
+      z-index: 50;
+      pointer-events: none;
+      margin: 0;
+      color: var(--fill);
+      font-family: "Iowan Old Style", "Times New Roman", "Songti SC", serif;
+      font-weight: 800;
+      line-height: 1;
+      transform: translate(calc(var(--x0) - 50%), calc(var(--y0) - 50%)) scale(1.08);
+      transition: none;
+      will-change: transform;
+    }
+    .eq-flyer.go {
+      transform: translate(calc(var(--x1) - 50%), calc(var(--y1) - 50%)) scale(1);
+      transition: transform 0.2s cubic-bezier(0.2, 0.75, 0.15, 1);
+    }
+    .await-fly { opacity: 0 !important; }
+    @media (prefers-reduced-motion: reduce) {
+      .eq-flyer, .eq-flyer.go { transition: none; }
+    }
+
+    /* Phone / short-height landscape: keep side columns, tighten, keypad at right. */
+    @media (orientation: landscape) and (max-height: 640px) {
+      #catalog-shell {
+        width: min(200px, 26vw);
+        min-width: 132px;
+      }
+      #catalog {
+        padding: calc(8px + env(safe-area-inset-top)) 8px calc(16px + env(safe-area-inset-bottom)) calc(10px + env(safe-area-inset-left));
+      }
+      #catalog .cat-kicker { font-size: 10px; }
+      #catalog .cat-title { font-size: 13px; margin: 0 0 8px; }
+      #catalog h2.book { font-size: 12px; margin: 12px 0 2px; }
+      #catalog h3.topic, #catalog h2 { font-size: 11px; margin: 8px 0 3px; }
+      #catalog button.eq { padding: 4px 6px; }
+      #catalog .eq-name { font-size: 10px; }
+      #catalog .eq-formula { font-size: 12px; }
+      #catalog .mode-switch { font-size: 11px; padding: 2px 8px; }
+      main {
+        flex-direction: row;
+        align-items: stretch;
+        gap: 8px;
+        padding: calc(8px + env(safe-area-inset-top)) calc(8px + env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) 8px;
+      }
+      #practice {
+        flex: 1 1 auto;
+        min-width: 0;
+        min-height: 0;
+        justify-content: flex-start;
+        padding-bottom: 2px;
+      }
+      #task {
+        font-size: 12px;
+        letter-spacing: 0.1em;
+        margin: 0 0 2px;
+      }
+      #prompt {
+        font-size: clamp(13px, 3.6vh, 16px);
+        margin: 0 0 4px;
+      }
+      #eq-wrap { margin: 0 0 4px; padding: 0.1em 0.4em; }
+      #blank, #answer, #answer.eqline { font-size: clamp(16px, 5.4vh, 22px); }
+      #howto { display: none; }
+      #slots { margin: 2px 0 6px; gap: 6px 10px; }
+      .slot { font-size: 20px; min-width: 1.8em; min-height: 1.7em; padding: 0 0.15em 2px; }
+      .slot.wide { min-width: 2.35em; }
+      #keypad {
+        align-self: flex-end;
+        grid-template-columns: repeat(3, 44px);
+        width: max-content;
+        gap: 6px;
+        margin-top: 0;
+        padding: 0;
+      }
+      #keypad button { width: 44px; height: 36px; font-size: 18px; border-radius: 8px; }
+      #keypad button[data-k="del"] { font-size: 12px; }
+      #mark { font-size: 1.35em; }
+      #answer.eqline { margin-top: 8px; }
+    }
   </style>
 </head>
 <body>
@@ -586,173 +669,173 @@ const JUNIOR_CARDS = [
   C("caco3-hcl", U5, "大理石（或石灰石）与稀盐酸制取二氧化碳。写出化学方程式。", "CaCO3 + 2HCl → CaCl2 + CO2↑ + H2O", ["CaCO3", "2HCl"], ["CaCl2", "CO2↑", "H2O"], "to"),
 ];
 const GAOKAO_DEF = [
-  {"id": "ion-baso4", "book": "必修第一册", "topic": "第一章 离子反应", "prompt": "钡离子与硫酸根离子", "answer": "Ba2+ + SO42- → BaSO4↓", "conds": [], "coeffs": [1, 1, 1], "ion": 1},
-  {"id": "ion-agcl", "book": "必修第一册", "topic": "第一章 离子反应", "prompt": "银离子与氯离子", "answer": "Ag+ + Cl- → AgCl↓", "conds": [], "coeffs": [1, 1, 1], "ion": 1},
-  {"id": "ion-h2o", "book": "必修第一册", "topic": "第一章 离子反应", "prompt": "强酸与强碱中和", "answer": "H+ + OH- → H2O", "conds": [], "coeffs": [1, 1, 1], "ion": 1},
-  {"id": "ion-co3", "book": "必修第一册", "topic": "第一章 离子反应", "prompt": "碳酸钠与足量盐酸", "answer": "CO32- + 2H+ → CO2↑ + H2O", "conds": [], "coeffs": [1, 2, 1, 1], "ion": 1},
-  {"id": "ion-hco3", "book": "必修第一册", "topic": "第一章 离子反应", "prompt": "碳酸氢钠与盐酸", "answer": "HCO3- + H+ → CO2↑ + H2O", "conds": [], "coeffs": [1, 1, 1, 1], "ion": 1},
-  {"id": "ion-caco3-h", "book": "必修第一册", "topic": "第一章 离子反应", "prompt": "碳酸钙与盐酸", "answer": "CaCO3 + 2H+ → Ca2+ + CO2↑ + H2O", "conds": [], "coeffs": [1, 2, 1, 1, 1], "ion": 1},
-  {"id": "ion-cuoh2", "book": "必修第一册", "topic": "第一章 离子反应", "prompt": "硫酸铜与氢氧化钠溶液", "answer": "Cu2+ + 2OH- → Cu(OH)2↓", "conds": [], "coeffs": [1, 2, 1], "ion": 1},
-  {"id": "ion-fe-cu", "book": "必修第一册", "topic": "第一章 离子反应", "prompt": "铁与硫酸铜溶液", "answer": "Fe + Cu2+ → Fe2+ + Cu", "conds": [], "coeffs": [1, 1, 1, 1], "ion": 1},
-  {"id": "ion-baoh2-h2so4", "book": "必修第一册", "topic": "第一章 离子反应", "prompt": "氢氧化钡与稀硫酸", "answer": "Ba2+ + 2OH- + 2H+ + SO42- → BaSO4↓ + 2H2O", "conds": [], "coeffs": [1, 2, 2, 1, 1, 2], "ion": 1},
-  {"id": "ion-caoh2-co2", "book": "必修第一册", "topic": "第一章 离子反应", "prompt": "澄清石灰水通入少量二氧化碳", "answer": "Ca2+ + 2OH- + CO2 → CaCO3↓ + H2O", "conds": [], "coeffs": [1, 2, 1, 1, 1], "ion": 1},
-  {"id": "ion-caco3-co2", "book": "必修第一册", "topic": "第一章 离子反应", "prompt": "澄清石灰水通入过量二氧化碳（沉淀溶解）", "answer": "CaCO3 + CO2 + H2O → Ca2+ + 2HCO3-", "conds": [], "coeffs": [1, 1, 1, 1, 2], "ion": 1},
-  {"id": "ion-oh-co2-few", "book": "必修第一册", "topic": "第一章 离子反应", "prompt": "氢氧化钠溶液通入少量二氧化碳", "answer": "2OH- + CO2 → CO32- + H2O", "conds": [], "coeffs": [2, 1, 1, 1], "ion": 1},
-  {"id": "ion-oh-co2-xs", "book": "必修第一册", "topic": "第一章 离子反应", "prompt": "氢氧化钠溶液通入过量二氧化碳", "answer": "OH- + CO2 → HCO3-", "conds": [], "coeffs": [1, 1, 1], "ion": 1},
-  {"id": "ion-fe2o3-h", "book": "必修第一册", "topic": "第一章 离子反应", "prompt": "氧化铁与盐酸", "answer": "Fe2O3 + 6H+ → 2Fe3+ + 3H2O", "conds": [], "coeffs": [1, 6, 2, 3], "ion": 1},
-  {"id": "fe-colloid", "book": "必修第一册", "topic": "第一章 氧化还原与胶体", "prompt": "制备氢氧化铁胶体", "answer": "FeCl3 + 3H2O --加热--> Fe(OH)3(胶体) + 3HCl", "conds": [["加热", "煮沸"]], "coeffs": [1, 3, 1, 3]},
-  {"id": "h2-cuo", "book": "必修第一册", "topic": "第一章 氧化还原与胶体", "prompt": "氢气还原氧化铜", "answer": "H2 + CuO --加热--> Cu + H2O", "conds": [["加热"]], "coeffs": [1, 1, 1, 1]},
-  {"id": "co-fe2o3", "book": "必修第一册", "topic": "第一章 氧化还原与胶体", "prompt": "一氧化碳还原氧化铁", "answer": "Fe2O3 + 3CO --高温--> 2Fe + 3CO2", "conds": [["高温"]], "coeffs": [1, 3, 2, 3]},
-  {"id": "kmno4-hcl", "book": "必修第一册", "topic": "第一章 氧化还原与胶体", "prompt": "高锰酸钾与浓盐酸", "answer": "2KMnO4 + 16HCl(浓) → 2KCl + 2MnCl2 + 5Cl2↑ + 8H2O", "conds": [], "coeffs": [2, 16, 2, 2, 5, 8]},
-  {"id": "na-o2", "book": "必修第一册", "topic": "第二章 钠及其化合物", "prompt": "钠在常温下与氧气", "answer": "4Na + O2 → 2Na2O", "conds": [], "coeffs": [4, 1, 2]},
-  {"id": "na-burn", "book": "必修第一册", "topic": "第二章 钠及其化合物", "prompt": "钠在空气中燃烧", "answer": "2Na + O2 --点燃--> Na2O2", "conds": [["点燃", "加热"]], "coeffs": [2, 1, 1]},
-  {"id": "na-water", "book": "必修第一册", "topic": "第二章 钠及其化合物", "prompt": "钠与水", "answer": "2Na + 2H2O → 2NaOH + H2↑", "conds": [], "coeffs": [2, 2, 2, 1]},
-  {"id": "ion-na-water", "book": "必修第一册", "topic": "第二章 钠及其化合物", "prompt": "钠与水", "answer": "2Na + 2H2O → 2Na+ + 2OH- + H2↑", "conds": [], "coeffs": [2, 2, 2, 2, 1], "ion": 1},
-  {"id": "na2o-water", "book": "必修第一册", "topic": "第二章 钠及其化合物", "prompt": "氧化钠与水", "answer": "Na2O + H2O → 2NaOH", "conds": [], "coeffs": [1, 1, 2]},
-  {"id": "na2o2-water", "book": "必修第一册", "topic": "第二章 钠及其化合物", "prompt": "过氧化钠与水", "answer": "2Na2O2 + 2H2O → 4NaOH + O2↑", "conds": [], "coeffs": [2, 2, 4, 1]},
-  {"id": "na2o2-co2", "book": "必修第一册", "topic": "第二章 钠及其化合物", "prompt": "过氧化钠与二氧化碳", "answer": "2Na2O2 + 2CO2 → 2Na2CO3 + O2", "conds": [], "coeffs": [2, 2, 2, 1]},
-  {"id": "nahco3-heat", "book": "必修第一册", "topic": "第二章 钠及其化合物", "prompt": "碳酸氢钠受热分解", "answer": "2NaHCO3 --加热--> Na2CO3 + CO2↑ + H2O", "conds": [["加热"]], "coeffs": [2, 1, 1, 1]},
-  {"id": "na2co3-hcl", "book": "必修第一册", "topic": "第二章 钠及其化合物", "prompt": "碳酸钠与足量盐酸", "answer": "Na2CO3 + 2HCl → 2NaCl + CO2↑ + H2O", "conds": [], "coeffs": [1, 2, 2, 1, 1]},
-  {"id": "nahco3-hcl", "book": "必修第一册", "topic": "第二章 钠及其化合物", "prompt": "碳酸氢钠与盐酸", "answer": "NaHCO3 + HCl → NaCl + CO2↑ + H2O", "conds": [], "coeffs": [1, 1, 1, 1, 1]},
-  {"id": "na2co3-co2", "book": "必修第一册", "topic": "第二章 钠及其化合物", "prompt": "碳酸钠溶液通入二氧化碳", "answer": "Na2CO3 + CO2 + H2O → 2NaHCO3", "conds": [], "coeffs": [1, 1, 1, 2]},
-  {"id": "nahco3-naoh", "book": "必修第一册", "topic": "第二章 钠及其化合物", "prompt": "碳酸氢钠与氢氧化钠", "answer": "NaHCO3 + NaOH → Na2CO3 + H2O", "conds": [], "coeffs": [1, 1, 1, 1]},
-  {"id": "hou", "book": "必修第一册", "topic": "第二章 钠及其化合物", "prompt": "侯氏制碱法", "answer": "NaCl + NH3 + CO2 + H2O → NaHCO3↓ + NH4Cl", "conds": [], "coeffs": [1, 1, 1, 1, 1, 1]},
-  {"id": "na-cl2", "book": "必修第一册", "topic": "第二章 氯及其化合物", "prompt": "钠在氯气中燃烧", "answer": "2Na + Cl2 --点燃--> 2NaCl", "conds": [["点燃"]], "coeffs": [2, 1, 2]},
-  {"id": "fe-cl2", "book": "必修第一册", "topic": "第二章 氯及其化合物", "prompt": "铁在氯气中燃烧", "answer": "2Fe + 3Cl2 --点燃--> 2FeCl3", "conds": [["点燃"]], "coeffs": [2, 3, 2]},
-  {"id": "cu-cl2", "book": "必修第一册", "topic": "第二章 氯及其化合物", "prompt": "铜在氯气中燃烧", "answer": "Cu + Cl2 --点燃--> CuCl2", "conds": [["点燃"]], "coeffs": [1, 1, 1]},
-  {"id": "h2-cl2", "book": "必修第一册", "topic": "第二章 氯及其化合物", "prompt": "氢气在氯气中燃烧", "answer": "H2 + Cl2 --点燃--> 2HCl", "conds": [["点燃", "光照"]], "coeffs": [1, 1, 2]},
-  {"id": "cl2-water", "book": "必修第一册", "topic": "第二章 氯及其化合物", "prompt": "氯气与水（可逆）", "answer": "Cl2 + H2O ⇌ HCl + HClO", "conds": [], "coeffs": [1, 1, 1, 1]},
-  {"id": "ion-cl2-water", "book": "必修第一册", "topic": "第二章 氯及其化合物", "prompt": "氯气与水（可逆）", "answer": "Cl2 + H2O ⇌ H+ + Cl- + HClO", "conds": [], "coeffs": [1, 1, 1, 1, 1], "ion": 1},
-  {"id": "hclo-light", "book": "必修第一册", "topic": "第二章 氯及其化合物", "prompt": "次氯酸见光分解", "answer": "2HClO --光照--> 2HCl + O2↑", "conds": [["光照"]], "coeffs": [2, 2, 1]},
-  {"id": "cl2-naoh", "book": "必修第一册", "topic": "第二章 氯及其化合物", "prompt": "氯气与氢氧化钠溶液", "answer": "Cl2 + 2NaOH → NaCl + NaClO + H2O", "conds": [], "coeffs": [1, 2, 1, 1, 1]},
-  {"id": "ion-cl2-naoh", "book": "必修第一册", "topic": "第二章 氯及其化合物", "prompt": "氯气与氢氧化钠溶液", "answer": "Cl2 + 2OH- → Cl- + ClO- + H2O", "conds": [], "coeffs": [1, 2, 1, 1, 1], "ion": 1},
-  {"id": "cl2-lime", "book": "必修第一册", "topic": "第二章 氯及其化合物", "prompt": "氯气与石灰乳制漂白粉", "answer": "2Cl2 + 2Ca(OH)2 → CaCl2 + Ca(ClO)2 + 2H2O", "conds": [], "coeffs": [2, 2, 1, 1, 2]},
-  {"id": "bleach-co2", "book": "必修第一册", "topic": "第二章 氯及其化合物", "prompt": "漂白粉在空气中失效", "answer": "Ca(ClO)2 + CO2 + H2O → CaCO3↓ + 2HClO", "conds": [], "coeffs": [1, 1, 1, 1, 2]},
-  {"id": "mno2-hcl", "book": "必修第一册", "topic": "第二章 氯及其化合物", "prompt": "实验室制氯气", "answer": "MnO2 + 4HCl(浓) --加热--> MnCl2 + Cl2↑ + 2H2O", "conds": [["加热"]], "coeffs": [1, 4, 1, 1, 2]},
-  {"id": "ion-mno2-hcl", "book": "必修第一册", "topic": "第二章 氯及其化合物", "prompt": "实验室制氯气", "answer": "MnO2 + 4H+ + 2Cl- --加热--> Mn2+ + Cl2↑ + 2H2O", "conds": [["加热"]], "coeffs": [1, 4, 2, 1, 1, 2], "ion": 1},
-  {"id": "fe-o2", "book": "必修第一册", "topic": "第三章 铁及其化合物", "prompt": "铁在氧气中燃烧", "answer": "3Fe + 2O2 --点燃--> Fe3O4", "conds": [["点燃"]], "coeffs": [3, 2, 1]},
-  {"id": "fe-steam", "book": "必修第一册", "topic": "第三章 铁及其化合物", "prompt": "铁与水蒸气（高温）", "answer": "3Fe + 4H2O(g) --高温--> Fe3O4 + 4H2", "conds": [["高温"]], "coeffs": [3, 4, 1, 4]},
-  {"id": "fe-hcl", "book": "必修第一册", "topic": "第三章 铁及其化合物", "prompt": "铁与盐酸", "answer": "Fe + 2HCl → FeCl2 + H2↑", "conds": [], "coeffs": [1, 2, 1, 1]},
-  {"id": "fe2o3-hcl", "book": "必修第一册", "topic": "第三章 铁及其化合物", "prompt": "氧化铁与盐酸", "answer": "Fe2O3 + 6HCl → 2FeCl3 + 3H2O", "conds": [], "coeffs": [1, 6, 2, 3]},
-  {"id": "feso4-naoh", "book": "必修第一册", "topic": "第三章 铁及其化合物", "prompt": "硫酸亚铁与氢氧化钠", "answer": "FeSO4 + 2NaOH → Fe(OH)2↓ + Na2SO4", "conds": [], "coeffs": [1, 2, 1, 1]},
-  {"id": "feoh2-ox", "book": "必修第一册", "topic": "第三章 铁及其化合物", "prompt": "氢氧化亚铁在空气中被氧化", "answer": "4Fe(OH)2 + O2 + 2H2O → 4Fe(OH)3", "conds": [], "coeffs": [4, 1, 2, 4]},
-  {"id": "fecl3-naoh", "book": "必修第一册", "topic": "第三章 铁及其化合物", "prompt": "氯化铁与氢氧化钠", "answer": "FeCl3 + 3NaOH → Fe(OH)3↓ + 3NaCl", "conds": [], "coeffs": [1, 3, 1, 3]},
-  {"id": "feoh3-heat", "book": "必修第一册", "topic": "第三章 铁及其化合物", "prompt": "氢氧化铁受热分解", "answer": "2Fe(OH)3 --加热--> Fe2O3 + 3H2O", "conds": [["加热"]], "coeffs": [2, 1, 3]},
-  {"id": "fecl2-cl2", "book": "必修第一册", "topic": "第三章 铁及其化合物", "prompt": "氯化亚铁溶液通入氯气", "answer": "2FeCl2 + Cl2 → 2FeCl3", "conds": [], "coeffs": [2, 1, 2]},
-  {"id": "ion-fe2-cl2", "book": "必修第一册", "topic": "第三章 铁及其化合物", "prompt": "亚铁离子被氯气氧化", "answer": "2Fe2+ + Cl2 → 2Fe3+ + 2Cl-", "conds": [], "coeffs": [2, 1, 2, 2], "ion": 1},
-  {"id": "fecl3-fe", "book": "必修第一册", "topic": "第三章 铁及其化合物", "prompt": "氯化铁溶液与铁粉", "answer": "2FeCl3 + Fe → 3FeCl2", "conds": [], "coeffs": [2, 1, 3]},
-  {"id": "ion-fe3-fe", "book": "必修第一册", "topic": "第三章 铁及其化合物", "prompt": "铁离子与铁", "answer": "2Fe3+ + Fe → 3Fe2+", "conds": [], "coeffs": [2, 1, 3], "ion": 1},
-  {"id": "ion-fe3-cu", "book": "必修第一册", "topic": "第三章 铁及其化合物", "prompt": "氯化铁溶液腐蚀铜板", "answer": "2Fe3+ + Cu → 2Fe2+ + Cu2+", "conds": [], "coeffs": [2, 1, 2, 1], "ion": 1},
-  {"id": "ion-fe2-h2o2", "book": "必修第一册", "topic": "第三章 铁及其化合物", "prompt": "酸性条件下过氧化氢氧化亚铁离子", "answer": "2Fe2+ + H2O2 + 2H+ → 2Fe3+ + 2H2O", "conds": [], "coeffs": [2, 1, 2, 2, 2], "ion": 1},
-  {"id": "al-naoh", "book": "必修第一册", "topic": "第三章 铝与金属材料", "prompt": "铝与氢氧化钠溶液", "answer": "2Al + 2NaOH + 6H2O → 2Na[Al(OH)4] + 3H2↑", "conds": [], "coeffs": [2, 2, 6, 2, 3], "variants": [{"left": ["2Al", "2NaOH", "2H2O"], "right": ["2NaAlO2", "3H2↑"], "arrow": "to"}]},
-  {"id": "ion-al-naoh", "book": "必修第一册", "topic": "第三章 铝与金属材料", "prompt": "铝与氢氧化钠溶液", "answer": "2Al + 2OH- + 6H2O → 2[Al(OH)4]- + 3H2↑", "conds": [], "coeffs": [2, 2, 6, 2, 3], "ion": 1, "variants": [{"left": ["2Al", "2OH-", "2H2O"], "right": ["2AlO2-", "3H2↑"], "arrow": "to"}]},
-  {"id": "al-hcl", "book": "必修第一册", "topic": "第三章 铝与金属材料", "prompt": "铝与盐酸", "answer": "2Al + 6HCl → 2AlCl3 + 3H2↑", "conds": [], "coeffs": [2, 6, 2, 3]},
-  {"id": "al2o3-hcl", "book": "必修第一册", "topic": "第三章 铝与金属材料", "prompt": "氧化铝与盐酸", "answer": "Al2O3 + 6HCl → 2AlCl3 + 3H2O", "conds": [], "coeffs": [1, 6, 2, 3]},
-  {"id": "al2o3-naoh", "book": "必修第一册", "topic": "第三章 铝与金属材料", "prompt": "氧化铝与氢氧化钠溶液", "answer": "Al2O3 + 2NaOH + 3H2O → 2Na[Al(OH)4]", "conds": [], "coeffs": [1, 2, 3, 2], "variants": [{"left": ["Al2O3", "2NaOH"], "right": ["2NaAlO2", "H2O"], "arrow": "to"}]},
-  {"id": "aloh3-hcl", "book": "必修第一册", "topic": "第三章 铝与金属材料", "prompt": "氢氧化铝与盐酸", "answer": "Al(OH)3 + 3HCl → AlCl3 + 3H2O", "conds": [], "coeffs": [1, 3, 1, 3]},
-  {"id": "aloh3-naoh", "book": "必修第一册", "topic": "第三章 铝与金属材料", "prompt": "氢氧化铝与氢氧化钠溶液", "answer": "Al(OH)3 + NaOH → Na[Al(OH)4]", "conds": [], "coeffs": [1, 1, 1], "variants": [{"left": ["Al(OH)3", "NaOH"], "right": ["NaAlO2", "2H2O"], "arrow": "to"}]},
-  {"id": "ion-al-nh3", "book": "必修第一册", "topic": "第三章 铝与金属材料", "prompt": "铝盐与氨水制氢氧化铝", "answer": "Al3+ + 3NH3·H2O → Al(OH)3↓ + 3NH4+", "conds": [], "coeffs": [1, 3, 1, 3], "ion": 1},
-  {"id": "aloh3-heat", "book": "必修第一册", "topic": "第三章 铝与金属材料", "prompt": "氢氧化铝受热分解", "answer": "2Al(OH)3 --加热--> Al2O3 + 3H2O", "conds": [["加热"]], "coeffs": [2, 1, 3]},
-  {"id": "k-water", "book": "必修第一册", "topic": "第四章 元素周期律（碱金属与卤素）", "prompt": "钾与水", "answer": "2K + 2H2O → 2KOH + H2↑", "conds": [], "coeffs": [2, 2, 2, 1]},
-  {"id": "h2-f2", "book": "必修第一册", "topic": "第四章 元素周期律（碱金属与卤素）", "prompt": "氢气与氟气（暗处爆炸）", "answer": "H2 + F2 → 2HF", "conds": [], "coeffs": [1, 1, 2]},
-  {"id": "cl2-kbr", "book": "必修第一册", "topic": "第四章 元素周期律（碱金属与卤素）", "prompt": "氯气与溴化钾溶液", "answer": "Cl2 + 2KBr → 2KCl + Br2", "conds": [], "coeffs": [1, 2, 2, 1]},
-  {"id": "cl2-ki", "book": "必修第一册", "topic": "第四章 元素周期律（碱金属与卤素）", "prompt": "氯气与碘化钾溶液", "answer": "Cl2 + 2KI → 2KCl + I2", "conds": [], "coeffs": [1, 2, 2, 1]},
-  {"id": "br2-ki", "book": "必修第一册", "topic": "第四章 元素周期律（碱金属与卤素）", "prompt": "溴水与碘化钾溶液", "answer": "Br2 + 2KI → 2KBr + I2", "conds": [], "coeffs": [1, 2, 2, 1]},
-  {"id": "fe-s", "book": "必修第二册", "topic": "第五章 硫及其化合物", "prompt": "铁与硫加热", "answer": "Fe + S --加热--> FeS", "conds": [["加热"]], "coeffs": [1, 1, 1]},
-  {"id": "cu-s", "book": "必修第二册", "topic": "第五章 硫及其化合物", "prompt": "铜与硫加热", "answer": "2Cu + S --加热--> Cu2S", "conds": [["加热"]], "coeffs": [2, 1, 1]},
-  {"id": "s-o2", "book": "必修第二册", "topic": "第五章 硫及其化合物", "prompt": "硫在氧气中燃烧", "answer": "S + O2 --点燃--> SO2", "conds": [["点燃"]], "coeffs": [1, 1, 1]},
-  {"id": "so2-water", "book": "必修第二册", "topic": "第五章 硫及其化合物", "prompt": "二氧化硫与水（可逆）", "answer": "SO2 + H2O ⇌ H2SO3", "conds": [], "coeffs": [1, 1, 1]},
-  {"id": "so2-ox", "book": "必修第二册", "topic": "第五章 硫及其化合物", "prompt": "二氧化硫催化氧化（可逆）", "answer": "2SO2 + O2 ⇌ 2SO3", "conds": [["催化剂"], ["加热"]], "coeffs": [2, 1, 2], "rc": "催化剂、加热"},
-  {"id": "so2-h2s", "book": "必修第二册", "topic": "第五章 硫及其化合物", "prompt": "二氧化硫与硫化氢", "answer": "SO2 + 2H2S → 3S↓ + 2H2O", "conds": [], "coeffs": [1, 2, 3, 2]},
-  {"id": "so2-cl2", "book": "必修第二册", "topic": "第五章 硫及其化合物", "prompt": "二氧化硫与氯水", "answer": "SO2 + Cl2 + 2H2O → H2SO4 + 2HCl", "conds": [], "coeffs": [1, 1, 2, 1, 2]},
-  {"id": "so2-naoh", "book": "必修第二册", "topic": "第五章 硫及其化合物", "prompt": "二氧化硫与足量氢氧化钠", "answer": "SO2 + 2NaOH → Na2SO3 + H2O", "conds": [], "coeffs": [1, 2, 1, 1]},
-  {"id": "so2-naoh-xs", "book": "必修第二册", "topic": "第五章 硫及其化合物", "prompt": "二氧化硫与少量氢氧化钠", "answer": "SO2 + NaOH → NaHSO3", "conds": [], "coeffs": [1, 1, 1]},
-  {"id": "so3-water", "book": "必修第二册", "topic": "第五章 硫及其化合物", "prompt": "三氧化硫与水", "answer": "SO3 + H2O → H2SO4", "conds": [], "coeffs": [1, 1, 1]},
-  {"id": "cu-h2so4", "book": "必修第二册", "topic": "第五章 硫及其化合物", "prompt": "铜与浓硫酸加热", "answer": "Cu + 2H2SO4(浓) --加热--> CuSO4 + SO2↑ + 2H2O", "conds": [["加热"]], "coeffs": [1, 2, 1, 1, 2]},
-  {"id": "c-h2so4", "book": "必修第二册", "topic": "第五章 硫及其化合物", "prompt": "木炭与浓硫酸加热", "answer": "C + 2H2SO4(浓) --加热--> CO2↑ + 2SO2↑ + 2H2O", "conds": [["加热"]], "coeffs": [1, 2, 1, 2, 2]},
-  {"id": "fes2", "book": "必修第二册", "topic": "第五章 硫及其化合物", "prompt": "黄铁矿煅烧", "answer": "4FeS2 + 11O2 --高温--> 2Fe2O3 + 8SO2", "conds": [["高温"]], "coeffs": [4, 11, 2, 8]},
-  {"id": "n2-o2", "book": "必修第二册", "topic": "第五章 氮及其化合物", "prompt": "氮气与氧气（放电）", "answer": "N2 + O2 --放电--> 2NO", "conds": [["放电", "高温"]], "coeffs": [1, 1, 2]},
-  {"id": "mg-n2", "book": "必修第二册", "topic": "第五章 氮及其化合物", "prompt": "镁在氮气中燃烧", "answer": "3Mg + N2 --点燃--> Mg3N2", "conds": [["点燃"]], "coeffs": [3, 1, 1]},
-  {"id": "haber", "book": "必修第二册", "topic": "第五章 氮及其化合物", "prompt": "工业合成氨（可逆）", "answer": "N2 + 3H2 ⇌ 2NH3", "conds": [["催化剂"], ["高温"], ["高压"]], "coeffs": [1, 3, 2], "rc": "高温、高压、催化剂"},
-  {"id": "no-o2", "book": "必修第二册", "topic": "第五章 氮及其化合物", "prompt": "一氧化氮与氧气", "answer": "2NO + O2 → 2NO2", "conds": [], "coeffs": [2, 1, 2]},
-  {"id": "no2-water", "book": "必修第二册", "topic": "第五章 氮及其化合物", "prompt": "二氧化氮与水", "answer": "3NO2 + H2O → 2HNO3 + NO", "conds": [], "coeffs": [3, 1, 2, 1]},
-  {"id": "nh3-hcl", "book": "必修第二册", "topic": "第五章 氮及其化合物", "prompt": "氨气与氯化氢", "answer": "NH3 + HCl → NH4Cl", "conds": [], "coeffs": [1, 1, 1]},
-  {"id": "nh3-ox", "book": "必修第二册", "topic": "第五章 氮及其化合物", "prompt": "氨的催化氧化", "answer": "4NH3 + 5O2 --催化剂,加热--> 4NO + 6H2O", "conds": [["催化剂"], ["加热"]], "coeffs": [4, 5, 4, 6]},
-  {"id": "nh4cl-heat", "book": "必修第二册", "topic": "第五章 氮及其化合物", "prompt": "氯化铵受热分解", "answer": "NH4Cl --加热--> NH3↑ + HCl↑", "conds": [["加热"]], "coeffs": [1, 1, 1]},
-  {"id": "nh4hco3-heat", "book": "必修第二册", "topic": "第五章 氮及其化合物", "prompt": "碳酸氢铵受热分解", "answer": "NH4HCO3 --加热--> NH3↑ + H2O + CO2↑", "conds": [["加热"]], "coeffs": [1, 1, 1, 1]},
-  {"id": "nh3-lab", "book": "必修第二册", "topic": "第五章 氮及其化合物", "prompt": "实验室制氨气", "answer": "2NH4Cl + Ca(OH)2 --加热--> CaCl2 + 2NH3↑ + 2H2O", "conds": [["加热"]], "coeffs": [2, 1, 1, 2, 2]},
-  {"id": "ion-nh4", "book": "必修第二册", "topic": "第五章 氮及其化合物", "prompt": "铵盐与强碱加热", "answer": "NH4+ + OH- --加热--> NH3↑ + H2O", "conds": [["加热"]], "coeffs": [1, 1, 1, 1], "ion": 1},
-  {"id": "hno3-decomp", "book": "必修第二册", "topic": "第五章 氮及其化合物", "prompt": "浓硝酸见光分解", "answer": "4HNO3 --光照--> 4NO2↑ + O2↑ + 2H2O", "conds": [["光照", "加热"]], "coeffs": [4, 4, 1, 2]},
-  {"id": "cu-hno3c", "book": "必修第二册", "topic": "第五章 氮及其化合物", "prompt": "铜与浓硝酸", "answer": "Cu + 4HNO3(浓) → Cu(NO3)2 + 2NO2↑ + 2H2O", "conds": [], "coeffs": [1, 4, 1, 2, 2]},
-  {"id": "cu-hno3d", "book": "必修第二册", "topic": "第五章 氮及其化合物", "prompt": "铜与稀硝酸", "answer": "3Cu + 8HNO3(稀) → 3Cu(NO3)2 + 2NO↑ + 4H2O", "conds": [], "coeffs": [3, 8, 3, 2, 4]},
-  {"id": "ion-cu-hno3d", "book": "必修第二册", "topic": "第五章 氮及其化合物", "prompt": "铜与稀硝酸", "answer": "3Cu + 8H+ + 2NO3- → 3Cu2+ + 2NO↑ + 4H2O", "conds": [], "coeffs": [3, 8, 2, 3, 2, 4], "ion": 1},
-  {"id": "c-hno3", "book": "必修第二册", "topic": "第五章 氮及其化合物", "prompt": "木炭与浓硝酸加热", "answer": "C + 4HNO3(浓) --加热--> CO2↑ + 4NO2↑ + 2H2O", "conds": [["加热"]], "coeffs": [1, 4, 1, 4, 2]},
-  {"id": "sio2-c", "book": "必修第二册", "topic": "第五章 无机非金属材料（硅）", "prompt": "工业制粗硅", "answer": "SiO2 + 2C --高温--> Si + 2CO↑", "conds": [["高温"]], "coeffs": [1, 2, 1, 2]},
-  {"id": "sio2-naoh", "book": "必修第二册", "topic": "第五章 无机非金属材料（硅）", "prompt": "二氧化硅与氢氧化钠", "answer": "SiO2 + 2NaOH → Na2SiO3 + H2O", "conds": [], "coeffs": [1, 2, 1, 1]},
-  {"id": "sio2-hf", "book": "必修第二册", "topic": "第五章 无机非金属材料（硅）", "prompt": "二氧化硅与氢氟酸", "answer": "SiO2 + 4HF → SiF4↑ + 2H2O", "conds": [], "coeffs": [1, 4, 1, 2]},
-  {"id": "sio2-cao", "book": "必修第二册", "topic": "第五章 无机非金属材料（硅）", "prompt": "二氧化硅与氧化钙（高温）", "answer": "SiO2 + CaO --高温--> CaSiO3", "conds": [["高温"]], "coeffs": [1, 1, 1]},
-  {"id": "glass", "book": "必修第二册", "topic": "第五章 无机非金属材料（硅）", "prompt": "制玻璃：二氧化硅与纯碱", "answer": "SiO2 + Na2CO3 --高温--> Na2SiO3 + CO2↑", "conds": [["高温"]], "coeffs": [1, 1, 1, 1]},
-  {"id": "na2sio3-hcl", "book": "必修第二册", "topic": "第五章 无机非金属材料（硅）", "prompt": "硅酸钠与盐酸", "answer": "Na2SiO3 + 2HCl → 2NaCl + H2SiO3↓", "conds": [], "coeffs": [1, 2, 2, 1]},
-  {"id": "baoh2-nh4cl", "book": "必修第二册", "topic": "第六章 化学反应与能量", "prompt": "氢氧化钡晶体与氯化铵（吸热）", "answer": "Ba(OH)2·8H2O + 2NH4Cl → BaCl2 + 2NH3↑ + 10H2O", "conds": [], "coeffs": [1, 2, 1, 2, 10]},
-  {"id": "anode-zn", "book": "必修第二册", "topic": "第六章 化学反应与能量", "prompt": "铜锌原电池负极（稀硫酸）", "answer": "Zn - 2e- → Zn2+", "conds": [], "coeffs": [1, 2, 1], "el": 1},
-  {"id": "cathode-h", "book": "必修第二册", "topic": "第六章 化学反应与能量", "prompt": "铜锌原电池正极（稀硫酸）", "answer": "2H+ + 2e- → H2↑", "conds": [], "coeffs": [2, 2, 1], "el": 1},
-  {"id": "ch4-o2", "book": "必修第二册", "topic": "第七章 有机化合物", "prompt": "甲烷燃烧", "answer": "CH4 + 2O2 --点燃--> CO2 + 2H2O", "conds": [["点燃"]], "coeffs": [1, 2, 1, 2]},
-  {"id": "ch4-cl2", "book": "必修第二册", "topic": "第七章 有机化合物", "prompt": "甲烷与氯气（光照）", "answer": "CH4 + Cl2 --光照--> CH3Cl + HCl", "conds": [["光照"]], "coeffs": [1, 1, 1, 1]},
-  {"id": "ethene-br2", "book": "必修第二册", "topic": "第七章 有机化合物", "prompt": "乙烯与溴", "answer": "CH2=CH2 + Br2 → CH2BrCH2Br", "conds": [], "coeffs": [1, 1, 1]},
-  {"id": "ethene-h2", "book": "必修第二册", "topic": "第七章 有机化合物", "prompt": "乙烯与氢气加成", "answer": "CH2=CH2 + H2 --催化剂,加热--> CH3CH3", "conds": [["催化剂"]], "coeffs": [1, 1, 1]},
-  {"id": "ethene-h2o", "book": "必修第二册", "topic": "第七章 有机化合物", "prompt": "乙烯与水加成", "answer": "CH2=CH2 + H2O --催化剂,加热--> CH3CH2OH", "conds": [["催化剂"]], "coeffs": [1, 1, 1]},
-  {"id": "etoh-na", "book": "必修第二册", "topic": "第七章 有机化合物", "prompt": "乙醇与钠", "answer": "2CH3CH2OH + 2Na → 2CH3CH2ONa + H2↑", "conds": [], "coeffs": [2, 2, 2, 1]},
-  {"id": "etoh-burn", "book": "必修第二册", "topic": "第七章 有机化合物", "prompt": "乙醇燃烧", "answer": "CH3CH2OH + 3O2 --点燃--> 2CO2 + 3H2O", "conds": [["点燃"]], "coeffs": [1, 3, 2, 3]},
-  {"id": "etoh-ox", "book": "必修第二册", "topic": "第七章 有机化合物", "prompt": "乙醇催化氧化", "answer": "2CH3CH2OH + O2 --Cu,加热--> 2CH3CHO + 2H2O", "conds": [["Cu", "Ag", "催化剂"], ["加热"]], "coeffs": [2, 1, 2, 2]},
-  {"id": "esterify", "book": "必修第二册", "topic": "第七章 有机化合物", "prompt": "乙酸与乙醇酯化（可逆）", "answer": "CH3COOH + CH3CH2OH ⇌ CH3COOCH2CH3 + H2O", "conds": [["浓硫酸"], ["加热"]], "coeffs": [1, 1, 1, 1], "rc": "浓硫酸、加热"},
-  {"id": "acetic-nahco3", "book": "必修第二册", "topic": "第七章 有机化合物", "prompt": "乙酸与碳酸氢钠", "answer": "CH3COOH + NaHCO3 → CH3COONa + CO2↑ + H2O", "conds": [], "coeffs": [1, 1, 1, 1, 1]},
-  {"id": "glucose", "book": "必修第二册", "topic": "第七章 有机化合物", "prompt": "葡萄糖发酵生成乙醇", "answer": "C6H12O6 --酒化酶--> 2CH3CH2OH + 2CO2↑", "conds": [["酒化酶", "酶"]], "coeffs": [1, 2, 2]},
-  {"id": "hgo", "book": "必修第二册", "topic": "第八章 金属冶炼与海水资源", "prompt": "加热氧化汞", "answer": "2HgO --加热--> 2Hg + O2↑", "conds": [["加热"]], "coeffs": [2, 2, 1]},
-  {"id": "nacl-melt", "book": "必修第二册", "topic": "第八章 金属冶炼与海水资源", "prompt": "电解熔融氯化钠", "answer": "2NaCl(熔融) --通电--> 2Na + Cl2↑", "conds": [["通电", "电解"]], "coeffs": [2, 2, 1]},
-  {"id": "mgcl2-melt", "book": "必修第二册", "topic": "第八章 金属冶炼与海水资源", "prompt": "电解熔融氯化镁", "answer": "MgCl2(熔融) --通电--> Mg + Cl2↑", "conds": [["通电", "电解"]], "coeffs": [1, 1, 1]},
-  {"id": "al2o3-melt", "book": "必修第二册", "topic": "第八章 金属冶炼与海水资源", "prompt": "电解熔融氧化铝", "answer": "2Al2O3(熔融) --通电,冰晶石--> 4Al + 3O2↑", "conds": [["通电", "电解"]], "coeffs": [2, 4, 3]},
-  {"id": "thermite", "book": "必修第二册", "topic": "第八章 金属冶炼与海水资源", "prompt": "铝热反应", "answer": "2Al + Fe2O3 --高温--> 2Fe + Al2O3", "conds": [["高温"]], "coeffs": [2, 1, 2, 1]},
-  {"id": "ion-cl2-br", "book": "必修第二册", "topic": "第八章 金属冶炼与海水资源", "prompt": "海水提溴：氯气氧化溴离子", "answer": "Cl2 + 2Br- → 2Cl- + Br2", "conds": [], "coeffs": [1, 2, 2, 1], "ion": 1},
-  {"id": "br2-so2", "book": "必修第二册", "topic": "第八章 金属冶炼与海水资源", "prompt": "海水提溴：二氧化硫吸收溴", "answer": "Br2 + SO2 + 2H2O → H2SO4 + 2HBr", "conds": [], "coeffs": [1, 1, 2, 1, 2]},
-  {"id": "ion-i-h2o2", "book": "必修第二册", "topic": "第八章 金属冶炼与海水资源", "prompt": "海带提碘：酸性过氧化氢氧化碘离子", "answer": "2I- + H2O2 + 2H+ → I2 + 2H2O", "conds": [], "coeffs": [2, 1, 2, 1, 2], "ion": 1},
-  {"id": "no2-n2o4", "book": "选择性必修1", "topic": "化学平衡", "prompt": "二氧化氮聚合（可逆）", "answer": "2NO2 ⇌ N2O4", "conds": [], "coeffs": [2, 1]},
-  {"id": "cr2o7", "book": "选择性必修1", "topic": "化学平衡", "prompt": "重铬酸根与铬酸根转化（可逆）", "answer": "Cr2O72- + H2O ⇌ 2CrO42- + 2H+", "conds": [], "coeffs": [1, 1, 2, 2], "ion": 1},
-  {"id": "fe-scn", "book": "选择性必修1", "topic": "化学平衡", "prompt": "铁离子与硫氰根（可逆）", "answer": "Fe3+ + 3SCN- ⇌ Fe(SCN)3", "conds": [], "coeffs": [1, 3, 1], "ion": 1},
-  {"id": "water-ion", "book": "选择性必修1", "topic": "水溶液中的离子反应", "prompt": "水的电离（可逆）", "answer": "H2O ⇌ H+ + OH-", "conds": [], "coeffs": [1, 1, 1], "ion": 1},
-  {"id": "hoac-ion", "book": "选择性必修1", "topic": "水溶液中的离子反应", "prompt": "醋酸电离（可逆）", "answer": "CH3COOH ⇌ CH3COO- + H+", "conds": [], "coeffs": [1, 1, 1], "ion": 1},
-  {"id": "nh3-ion", "book": "选择性必修1", "topic": "水溶液中的离子反应", "prompt": "一水合氨电离（可逆）", "answer": "NH3·H2O ⇌ NH4+ + OH-", "conds": [], "coeffs": [1, 1, 1], "ion": 1},
-  {"id": "co3-hyd", "book": "选择性必修1", "topic": "水溶液中的离子反应", "prompt": "碳酸根水解（第一步）", "answer": "CO32- + H2O ⇌ HCO3- + OH-", "conds": [], "coeffs": [1, 1, 1, 1], "ion": 1},
-  {"id": "nh4-hyd", "book": "选择性必修1", "topic": "水溶液中的离子反应", "prompt": "铵根离子水解", "answer": "NH4+ + H2O ⇌ NH3·H2O + H+", "conds": [], "coeffs": [1, 1, 1, 1], "ion": 1},
-  {"id": "fe3-hyd", "book": "选择性必修1", "topic": "水溶液中的离子反应", "prompt": "铁离子水解", "answer": "Fe3+ + 3H2O ⇌ Fe(OH)3 + 3H+", "conds": [], "coeffs": [1, 3, 1, 3], "ion": 1},
-  {"id": "al3-hco3", "book": "选择性必修1", "topic": "水溶液中的离子反应", "prompt": "泡沫灭火器原理", "answer": "Al3+ + 3HCO3- → Al(OH)3↓ + 3CO2↑", "conds": [], "coeffs": [1, 3, 1, 3], "ion": 1},
-  {"id": "agcl-i", "book": "选择性必修1", "topic": "水溶液中的离子反应", "prompt": "氯化银转化为碘化银", "answer": "AgCl + I- → AgI + Cl-", "conds": [], "coeffs": [1, 1, 1, 1], "ion": 1},
-  {"id": "caso4-co3", "book": "选择性必修1", "topic": "水溶液中的离子反应", "prompt": "锅炉水垢中硫酸钙的转化", "answer": "CaSO4 + CO32- → CaCO3 + SO42-", "conds": [], "coeffs": [1, 1, 1, 1], "ion": 1},
-  {"id": "electrolysis-nacl", "book": "选择性必修1", "topic": "电化学", "prompt": "电解饱和食盐水", "answer": "2NaCl + 2H2O --通电--> 2NaOH + H2↑ + Cl2↑", "conds": [["通电", "电解"]], "coeffs": [2, 2, 2, 1, 1]},
-  {"id": "ion-electrolysis-nacl", "book": "选择性必修1", "topic": "电化学", "prompt": "电解饱和食盐水", "answer": "2Cl- + 2H2O --通电--> 2OH- + H2↑ + Cl2↑", "conds": [["通电", "电解"]], "coeffs": [2, 2, 2, 1, 1], "ion": 1},
-  {"id": "electrolysis-cucl2", "book": "选择性必修1", "topic": "电化学", "prompt": "惰性电极电解氯化铜溶液", "answer": "CuCl2 --通电--> Cu + Cl2↑", "conds": [["通电", "电解"]], "coeffs": [1, 1, 1]},
-  {"id": "electrolysis-cuso4", "book": "选择性必修1", "topic": "电化学", "prompt": "惰性电极电解硫酸铜溶液", "answer": "2CuSO4 + 2H2O --通电--> 2Cu + O2↑ + 2H2SO4", "conds": [["通电", "电解"]], "coeffs": [2, 2, 2, 1, 2]},
-  {"id": "pb-battery", "book": "选择性必修1", "topic": "电化学", "prompt": "铅酸蓄电池放电总反应", "answer": "Pb + PbO2 + 2H2SO4 → 2PbSO4 + 2H2O", "conds": [], "coeffs": [1, 1, 2, 2, 2]},
-  {"id": "fuel-acid-neg", "book": "选择性必修1", "topic": "电化学", "prompt": "氢氧燃料电池负极（酸性）", "answer": "2H2 - 4e- → 4H+", "conds": [], "coeffs": [2, 4, 4], "el": 1},
-  {"id": "fuel-acid-pos", "book": "选择性必修1", "topic": "电化学", "prompt": "氢氧燃料电池正极（酸性）", "answer": "O2 + 4H+ + 4e- → 2H2O", "conds": [], "coeffs": [1, 4, 4, 2], "el": 1},
-  {"id": "fuel-base-neg", "book": "选择性必修1", "topic": "电化学", "prompt": "氢氧燃料电池负极（碱性）", "answer": "H2 + 2OH- - 2e- → 2H2O", "conds": [], "coeffs": [1, 2, 2, 2], "el": 1},
-  {"id": "o2-corrosion", "book": "选择性必修1", "topic": "电化学", "prompt": "钢铁吸氧腐蚀正极", "answer": "O2 + 2H2O + 4e- → 4OH-", "conds": [], "coeffs": [1, 2, 4, 4], "el": 1},
-  {"id": "fe-anode", "book": "选择性必修1", "topic": "电化学", "prompt": "钢铁腐蚀负极", "answer": "Fe - 2e- → Fe2+", "conds": [], "coeffs": [1, 2, 1], "el": 1},
-  {"id": "cu-cathode", "book": "选择性必修1", "topic": "电化学", "prompt": "电解精炼铜阴极", "answer": "Cu2+ + 2e- → Cu", "conds": [], "coeffs": [1, 2, 1], "el": 1},
-  {"id": "cu-nh3", "book": "选择性必修2", "topic": "配合物", "prompt": "铜离子与过量氨水", "answer": "Cu2+ + 4NH3 → [Cu(NH3)4]2+", "conds": [], "coeffs": [1, 4, 1], "ion": 1},
-  {"id": "agcl-nh3", "book": "选择性必修2", "topic": "配合物", "prompt": "氯化银溶于氨水", "answer": "AgCl + 2NH3 → [Ag(NH3)2]+ + Cl-", "conds": [], "coeffs": [1, 2, 1, 1], "ion": 1},
-  {"id": "c2h2-lab", "book": "选择性必修3", "topic": "烃", "prompt": "实验室制乙炔", "answer": "CaC2 + 2H2O → Ca(OH)2 + C2H2↑", "conds": [], "coeffs": [1, 2, 1, 1]},
-  {"id": "c2h2-br2", "book": "选择性必修3", "topic": "烃", "prompt": "乙炔与足量溴", "answer": "CH≡CH + 2Br2 → CHBr2CHBr2", "conds": [], "coeffs": [1, 2, 1]},
-  {"id": "c6h6-br2", "book": "选择性必修3", "topic": "烃", "prompt": "苯与液溴（溴化铁催化）", "answer": "C6H6 + Br2 --FeBr3--> C6H5Br + HBr", "conds": [["FeBr3", "溴化铁", "铁", "催化剂"]], "coeffs": [1, 1, 1, 1]},
-  {"id": "c6h6-hno3", "book": "选择性必修3", "topic": "烃", "prompt": "苯的硝化", "answer": "C6H6 + HNO3 --浓硫酸,加热--> C6H5NO2 + H2O", "conds": [["浓硫酸"]], "coeffs": [1, 1, 1, 1]},
-  {"id": "etbr-water", "book": "选择性必修3", "topic": "烃的衍生物", "prompt": "溴乙烷水解", "answer": "CH3CH2Br + NaOH --水,加热--> CH3CH2OH + NaBr", "conds": [["加热"]], "coeffs": [1, 1, 1, 1]},
-  {"id": "etbr-elim", "book": "选择性必修3", "topic": "烃的衍生物", "prompt": "溴乙烷消去", "answer": "CH3CH2Br + NaOH --乙醇,加热--> CH2=CH2↑ + NaBr + H2O", "conds": [["乙醇", "醇"], ["加热"]], "coeffs": [1, 1, 1, 1, 1]},
-  {"id": "ethene-lab", "book": "选择性必修3", "topic": "烃的衍生物", "prompt": "乙醇消去制乙烯（170℃）", "answer": "CH3CH2OH --浓硫酸,170℃--> CH2=CH2↑ + H2O", "conds": [["浓硫酸"], ["170C", "170度", "170℃"]], "coeffs": [1, 1, 1], "forbid": ["140C", "140度", "140℃"]},
-  {"id": "phenol-naoh", "book": "选择性必修3", "topic": "烃的衍生物", "prompt": "苯酚与氢氧化钠", "answer": "C6H5OH + NaOH → C6H5ONa + H2O", "conds": [], "coeffs": [1, 1, 1, 1]},
-  {"id": "phenol-br", "book": "选择性必修3", "topic": "烃的衍生物", "prompt": "苯酚与浓溴水", "answer": "C6H5OH + 3Br2 → C6H2Br3OH↓ + 3HBr", "conds": [], "coeffs": [1, 3, 1, 3]},
-  {"id": "phenolate-co2", "book": "选择性必修3", "topic": "烃的衍生物", "prompt": "苯酚钠溶液通入二氧化碳", "answer": "C6H5ONa + CO2 + H2O → C6H5OH + NaHCO3", "conds": [], "coeffs": [1, 1, 1, 1, 1]},
-  {"id": "silver-mirror", "book": "选择性必修3", "topic": "烃的衍生物", "prompt": "乙醛银镜反应", "answer": "CH3CHO + 2Ag(NH3)2OH --水浴加热--> CH3COONH4 + 2Ag↓ + 3NH3 + H2O", "conds": [["加热", "水浴"]], "coeffs": [1, 2, 1, 2, 3, 1]},
-  {"id": "cho-cuoh2", "book": "选择性必修3", "topic": "烃的衍生物", "prompt": "乙醛与新制氢氧化铜", "answer": "CH3CHO + 2Cu(OH)2 + NaOH --加热--> CH3COONa + Cu2O↓ + 3H2O", "conds": [["加热"]], "coeffs": [1, 2, 1, 1, 1, 3]},
-  {"id": "ester-base", "book": "选择性必修3", "topic": "烃的衍生物", "prompt": "乙酸乙酯碱性水解", "answer": "CH3COOCH2CH3 + NaOH --加热--> CH3COONa + CH3CH2OH", "conds": [["加热"]], "coeffs": [1, 1, 1, 1]}
+  {"id":"fe-colloid","book":"必修第一册","topic":"专题1 第三单元 物质的分散系","prompt":"制备氢氧化铁胶体","answer":"FeCl3 + 3H2O --加热--> Fe(OH)3(胶体) + 3HCl","conds":[["加热","煮沸"]],"coeffs":[1,3,1,3]},
+  {"id":"na-cl2","book":"必修第一册","topic":"专题3 第一单元 氯气及氯的化合物","prompt":"钠在氯气中燃烧","answer":"2Na + Cl2 --点燃--> 2NaCl","conds":[["点燃"]],"coeffs":[2,1,2]},
+  {"id":"fe-cl2","book":"必修第一册","topic":"专题3 第一单元 氯气及氯的化合物","prompt":"铁在氯气中燃烧","answer":"2Fe + 3Cl2 --点燃--> 2FeCl3","conds":[["点燃"]],"coeffs":[2,3,2]},
+  {"id":"cu-cl2","book":"必修第一册","topic":"专题3 第一单元 氯气及氯的化合物","prompt":"铜在氯气中燃烧","answer":"Cu + Cl2 --点燃--> CuCl2","conds":[["点燃"]],"coeffs":[1,1,1]},
+  {"id":"h2-cl2","book":"必修第一册","topic":"专题3 第一单元 氯气及氯的化合物","prompt":"氢气在氯气中燃烧","answer":"H2 + Cl2 --点燃--> 2HCl","conds":[["点燃","光照"]],"coeffs":[1,1,2]},
+  {"id":"cl2-water","book":"必修第一册","topic":"专题3 第一单元 氯气及氯的化合物","prompt":"氯气与水（可逆）","answer":"Cl2 + H2O ⇌ HCl + HClO","conds":[],"coeffs":[1,1,1,1]},
+  {"id":"ion-cl2-water","book":"必修第一册","topic":"专题3 第一单元 氯气及氯的化合物","prompt":"氯气与水（可逆）","answer":"Cl2 + H2O ⇌ H+ + Cl- + HClO","conds":[],"coeffs":[1,1,1,1,1],"ion":1},
+  {"id":"hclo-light","book":"必修第一册","topic":"专题3 第一单元 氯气及氯的化合物","prompt":"次氯酸见光分解","answer":"2HClO --光照--> 2HCl + O2↑","conds":[["光照"]],"coeffs":[2,2,1]},
+  {"id":"cl2-naoh","book":"必修第一册","topic":"专题3 第一单元 氯气及氯的化合物","prompt":"氯气与氢氧化钠溶液","answer":"Cl2 + 2NaOH → NaCl + NaClO + H2O","conds":[],"coeffs":[1,2,1,1,1]},
+  {"id":"ion-cl2-naoh","book":"必修第一册","topic":"专题3 第一单元 氯气及氯的化合物","prompt":"氯气与氢氧化钠溶液","answer":"Cl2 + 2OH- → Cl- + ClO- + H2O","conds":[],"coeffs":[1,2,1,1,1],"ion":1},
+  {"id":"cl2-lime","book":"必修第一册","topic":"专题3 第一单元 氯气及氯的化合物","prompt":"氯气与石灰乳制漂白粉","answer":"2Cl2 + 2Ca(OH)2 → CaCl2 + Ca(ClO)2 + 2H2O","conds":[],"coeffs":[2,2,1,1,2]},
+  {"id":"bleach-co2","book":"必修第一册","topic":"专题3 第一单元 氯气及氯的化合物","prompt":"漂白粉在空气中失效","answer":"Ca(ClO)2 + CO2 + H2O → CaCO3↓ + 2HClO","conds":[],"coeffs":[1,1,1,1,2]},
+  {"id":"mno2-hcl","book":"必修第一册","topic":"专题3 第一单元 氯气及氯的化合物","prompt":"实验室制氯气","answer":"MnO2 + 4HCl(浓) --加热--> MnCl2 + Cl2↑ + 2H2O","conds":[["加热"]],"coeffs":[1,4,1,1,2]},
+  {"id":"ion-mno2-hcl","book":"必修第一册","topic":"专题3 第一单元 氯气及氯的化合物","prompt":"实验室制氯气","answer":"MnO2 + 4H+ + 2Cl- --加热--> Mn2+ + Cl2↑ + 2H2O","conds":[["加热"]],"coeffs":[1,4,2,1,1,2],"ion":1},
+  {"id":"kmno4-hcl","book":"必修第一册","topic":"专题3 第一单元 氯气及氯的化合物","prompt":"高锰酸钾与浓盐酸","answer":"2KMnO4 + 16HCl(浓) → 2KCl + 2MnCl2 + 5Cl2↑ + 8H2O","conds":[],"coeffs":[2,16,2,2,5,8]},
+  {"id":"na-o2","book":"必修第一册","topic":"专题3 第二单元 金属钠及钠的化合物","prompt":"钠在常温下与氧气","answer":"4Na + O2 → 2Na2O","conds":[],"coeffs":[4,1,2]},
+  {"id":"na-burn","book":"必修第一册","topic":"专题3 第二单元 金属钠及钠的化合物","prompt":"钠在空气中燃烧","answer":"2Na + O2 --点燃--> Na2O2","conds":[["点燃","加热"]],"coeffs":[2,1,1]},
+  {"id":"na-water","book":"必修第一册","topic":"专题3 第二单元 金属钠及钠的化合物","prompt":"钠与水","answer":"2Na + 2H2O → 2NaOH + H2↑","conds":[],"coeffs":[2,2,2,1]},
+  {"id":"ion-na-water","book":"必修第一册","topic":"专题3 第二单元 金属钠及钠的化合物","prompt":"钠与水","answer":"2Na + 2H2O → 2Na+ + 2OH- + H2↑","conds":[],"coeffs":[2,2,2,2,1],"ion":1},
+  {"id":"na2o-water","book":"必修第一册","topic":"专题3 第二单元 金属钠及钠的化合物","prompt":"氧化钠与水","answer":"Na2O + H2O → 2NaOH","conds":[],"coeffs":[1,1,2]},
+  {"id":"na2o2-water","book":"必修第一册","topic":"专题3 第二单元 金属钠及钠的化合物","prompt":"过氧化钠与水","answer":"2Na2O2 + 2H2O → 4NaOH + O2↑","conds":[],"coeffs":[2,2,4,1]},
+  {"id":"na2o2-co2","book":"必修第一册","topic":"专题3 第二单元 金属钠及钠的化合物","prompt":"过氧化钠与二氧化碳","answer":"2Na2O2 + 2CO2 → 2Na2CO3 + O2","conds":[],"coeffs":[2,2,2,1]},
+  {"id":"nahco3-heat","book":"必修第一册","topic":"专题3 第二单元 金属钠及钠的化合物","prompt":"碳酸氢钠受热分解","answer":"2NaHCO3 --加热--> Na2CO3 + CO2↑ + H2O","conds":[["加热"]],"coeffs":[2,1,1,1]},
+  {"id":"na2co3-hcl","book":"必修第一册","topic":"专题3 第二单元 金属钠及钠的化合物","prompt":"碳酸钠与足量盐酸","answer":"Na2CO3 + 2HCl → 2NaCl + CO2↑ + H2O","conds":[],"coeffs":[1,2,2,1,1]},
+  {"id":"nahco3-hcl","book":"必修第一册","topic":"专题3 第二单元 金属钠及钠的化合物","prompt":"碳酸氢钠与盐酸","answer":"NaHCO3 + HCl → NaCl + CO2↑ + H2O","conds":[],"coeffs":[1,1,1,1,1]},
+  {"id":"na2co3-co2","book":"必修第一册","topic":"专题3 第二单元 金属钠及钠的化合物","prompt":"碳酸钠溶液通入二氧化碳","answer":"Na2CO3 + CO2 + H2O → 2NaHCO3","conds":[],"coeffs":[1,1,1,2]},
+  {"id":"nahco3-naoh","book":"必修第一册","topic":"专题3 第二单元 金属钠及钠的化合物","prompt":"碳酸氢钠与氢氧化钠","answer":"NaHCO3 + NaOH → Na2CO3 + H2O","conds":[],"coeffs":[1,1,1,1]},
+  {"id":"hou","book":"必修第一册","topic":"专题3 第二单元 金属钠及钠的化合物","prompt":"侯氏制碱法","answer":"NaCl + NH3 + CO2 + H2O → NaHCO3↓ + NH4Cl","conds":[],"coeffs":[1,1,1,1,1,1]},
+  {"id":"nacl-melt","book":"必修第一册","topic":"专题3 第二单元 金属钠及钠的化合物","prompt":"电解熔融氯化钠","answer":"2NaCl(熔融) --通电--> 2Na + Cl2↑","conds":[["通电","电解"]],"coeffs":[2,2,1]},
+  {"id":"ion-baso4","book":"必修第一册","topic":"专题3 离子反应","prompt":"钡离子与硫酸根离子","answer":"Ba2+ + SO42- → BaSO4↓","conds":[],"coeffs":[1,1,1],"ion":1},
+  {"id":"ion-agcl","book":"必修第一册","topic":"专题3 离子反应","prompt":"银离子与氯离子","answer":"Ag+ + Cl- → AgCl↓","conds":[],"coeffs":[1,1,1],"ion":1},
+  {"id":"ion-h2o","book":"必修第一册","topic":"专题3 离子反应","prompt":"强酸与强碱中和","answer":"H+ + OH- → H2O","conds":[],"coeffs":[1,1,1],"ion":1},
+  {"id":"ion-co3","book":"必修第一册","topic":"专题3 离子反应","prompt":"碳酸钠与足量盐酸","answer":"CO32- + 2H+ → CO2↑ + H2O","conds":[],"coeffs":[1,2,1,1],"ion":1},
+  {"id":"ion-hco3","book":"必修第一册","topic":"专题3 离子反应","prompt":"碳酸氢钠与盐酸","answer":"HCO3- + H+ → CO2↑ + H2O","conds":[],"coeffs":[1,1,1,1],"ion":1},
+  {"id":"ion-caco3-h","book":"必修第一册","topic":"专题3 离子反应","prompt":"碳酸钙与盐酸","answer":"CaCO3 + 2H+ → Ca2+ + CO2↑ + H2O","conds":[],"coeffs":[1,2,1,1,1],"ion":1},
+  {"id":"ion-cuoh2","book":"必修第一册","topic":"专题3 离子反应","prompt":"硫酸铜与氢氧化钠溶液","answer":"Cu2+ + 2OH- → Cu(OH)2↓","conds":[],"coeffs":[1,2,1],"ion":1},
+  {"id":"ion-fe-cu","book":"必修第一册","topic":"专题3 离子反应","prompt":"铁与硫酸铜溶液","answer":"Fe + Cu2+ → Fe2+ + Cu","conds":[],"coeffs":[1,1,1,1],"ion":1},
+  {"id":"ion-baoh2-h2so4","book":"必修第一册","topic":"专题3 离子反应","prompt":"氢氧化钡与稀硫酸","answer":"Ba2+ + 2OH- + 2H+ + SO42- → BaSO4↓ + 2H2O","conds":[],"coeffs":[1,2,2,1,1,2],"ion":1},
+  {"id":"ion-caoh2-co2","book":"必修第一册","topic":"专题3 离子反应","prompt":"澄清石灰水通入少量二氧化碳","answer":"Ca2+ + 2OH- + CO2 → CaCO3↓ + H2O","conds":[],"coeffs":[1,2,1,1,1],"ion":1},
+  {"id":"ion-caco3-co2","book":"必修第一册","topic":"专题3 离子反应","prompt":"澄清石灰水通入过量二氧化碳（沉淀溶解）","answer":"CaCO3 + CO2 + H2O → Ca2+ + 2HCO3-","conds":[],"coeffs":[1,1,1,1,2],"ion":1},
+  {"id":"ion-oh-co2-few","book":"必修第一册","topic":"专题3 离子反应","prompt":"氢氧化钠溶液通入少量二氧化碳","answer":"2OH- + CO2 → CO32- + H2O","conds":[],"coeffs":[2,1,1,1],"ion":1},
+  {"id":"ion-oh-co2-xs","book":"必修第一册","topic":"专题3 离子反应","prompt":"氢氧化钠溶液通入过量二氧化碳","answer":"OH- + CO2 → HCO3-","conds":[],"coeffs":[1,1,1],"ion":1},
+  {"id":"ion-fe2o3-h","book":"必修第一册","topic":"专题3 离子反应","prompt":"氧化铁与盐酸","answer":"Fe2O3 + 6H+ → 2Fe3+ + 3H2O","conds":[],"coeffs":[1,6,2,3],"ion":1},
+  {"id":"mgcl2-melt","book":"必修第一册","topic":"专题3 第三单元 海洋化学资源的综合应用","prompt":"电解熔融氯化镁","answer":"MgCl2(熔融) --通电--> Mg + Cl2↑","conds":[["通电","电解"]],"coeffs":[1,1,1]},
+  {"id":"ion-cl2-br","book":"必修第一册","topic":"专题3 第三单元 海洋化学资源的综合应用","prompt":"海水提溴：氯气氧化溴离子","answer":"Cl2 + 2Br- → 2Cl- + Br2","conds":[],"coeffs":[1,2,2,1],"ion":1},
+  {"id":"br2-so2","book":"必修第一册","topic":"专题3 第三单元 海洋化学资源的综合应用","prompt":"海水提溴：二氧化硫吸收溴","answer":"Br2 + SO2 + 2H2O → H2SO4 + 2HBr","conds":[],"coeffs":[1,1,2,1,2]},
+  {"id":"ion-i-h2o2","book":"必修第一册","topic":"专题3 第三单元 海洋化学资源的综合应用","prompt":"海带提碘：酸性过氧化氢氧化碘离子","answer":"2I- + H2O2 + 2H+ → I2 + 2H2O","conds":[],"coeffs":[2,1,2,1,2],"ion":1},
+  {"id":"fe-s","book":"必修第一册","topic":"专题4 硫与环境保护","prompt":"铁与硫加热","answer":"Fe + S --加热--> FeS","conds":[["加热"]],"coeffs":[1,1,1]},
+  {"id":"cu-s","book":"必修第一册","topic":"专题4 硫与环境保护","prompt":"铜与硫加热","answer":"2Cu + S --加热--> Cu2S","conds":[["加热"]],"coeffs":[2,1,1]},
+  {"id":"s-o2","book":"必修第一册","topic":"专题4 硫与环境保护","prompt":"硫在氧气中燃烧","answer":"S + O2 --点燃--> SO2","conds":[["点燃"]],"coeffs":[1,1,1]},
+  {"id":"so2-water","book":"必修第一册","topic":"专题4 硫与环境保护","prompt":"二氧化硫与水（可逆）","answer":"SO2 + H2O ⇌ H2SO3","conds":[],"coeffs":[1,1,1]},
+  {"id":"so2-ox","book":"必修第一册","topic":"专题4 硫与环境保护","prompt":"二氧化硫催化氧化（可逆）","answer":"2SO2 + O2 ⇌ 2SO3","conds":[["催化剂"],["加热"]],"coeffs":[2,1,2],"rc":"催化剂、加热"},
+  {"id":"so2-h2s","book":"必修第一册","topic":"专题4 硫与环境保护","prompt":"二氧化硫与硫化氢","answer":"SO2 + 2H2S → 3S↓ + 2H2O","conds":[],"coeffs":[1,2,3,2]},
+  {"id":"so2-cl2","book":"必修第一册","topic":"专题4 硫与环境保护","prompt":"二氧化硫与氯水","answer":"SO2 + Cl2 + 2H2O → H2SO4 + 2HCl","conds":[],"coeffs":[1,1,2,1,2]},
+  {"id":"so2-naoh","book":"必修第一册","topic":"专题4 硫与环境保护","prompt":"二氧化硫与足量氢氧化钠","answer":"SO2 + 2NaOH → Na2SO3 + H2O","conds":[],"coeffs":[1,2,1,1]},
+  {"id":"so2-naoh-xs","book":"必修第一册","topic":"专题4 硫与环境保护","prompt":"二氧化硫与少量氢氧化钠","answer":"SO2 + NaOH → NaHSO3","conds":[],"coeffs":[1,1,1]},
+  {"id":"so3-water","book":"必修第一册","topic":"专题4 硫与环境保护","prompt":"三氧化硫与水","answer":"SO3 + H2O → H2SO4","conds":[],"coeffs":[1,1,1]},
+  {"id":"cu-h2so4","book":"必修第一册","topic":"专题4 硫与环境保护","prompt":"铜与浓硫酸加热","answer":"Cu + 2H2SO4(浓) --加热--> CuSO4 + SO2↑ + 2H2O","conds":[["加热"]],"coeffs":[1,2,1,1,2]},
+  {"id":"c-h2so4","book":"必修第一册","topic":"专题4 硫与环境保护","prompt":"木炭与浓硫酸加热","answer":"C + 2H2SO4(浓) --加热--> CO2↑ + 2SO2↑ + 2H2O","conds":[["加热"]],"coeffs":[1,2,1,2,2]},
+  {"id":"fes2","book":"必修第一册","topic":"专题4 硫与环境保护","prompt":"黄铁矿煅烧","answer":"4FeS2 + 11O2 --高温--> 2Fe2O3 + 8SO2","conds":[["高温"]],"coeffs":[4,11,2,8]},
+  {"id":"k-water","book":"必修第一册","topic":"专题5 第一单元 元素周期律和元素周期表","prompt":"钾与水","answer":"2K + 2H2O → 2KOH + H2↑","conds":[],"coeffs":[2,2,2,1]},
+  {"id":"h2-f2","book":"必修第一册","topic":"专题5 第一单元 元素周期律和元素周期表","prompt":"氢气与氟气（暗处爆炸）","answer":"H2 + F2 → 2HF","conds":[],"coeffs":[1,1,2]},
+  {"id":"cl2-kbr","book":"必修第一册","topic":"专题5 第一单元 元素周期律和元素周期表","prompt":"氯气与溴化钾溶液","answer":"Cl2 + 2KBr → 2KCl + Br2","conds":[],"coeffs":[1,2,2,1]},
+  {"id":"cl2-ki","book":"必修第一册","topic":"专题5 第一单元 元素周期律和元素周期表","prompt":"氯气与碘化钾溶液","answer":"Cl2 + 2KI → 2KCl + I2","conds":[],"coeffs":[1,2,2,1]},
+  {"id":"br2-ki","book":"必修第一册","topic":"专题5 第一单元 元素周期律和元素周期表","prompt":"溴水与碘化钾溶液","answer":"Br2 + 2KI → 2KBr + I2","conds":[],"coeffs":[1,2,2,1]},
+  {"id":"sio2-c","book":"必修第一册","topic":"专题5 第三单元 从微观结构看物质的多样性","prompt":"工业制粗硅","answer":"SiO2 + 2C --高温--> Si + 2CO↑","conds":[["高温"]],"coeffs":[1,2,1,2]},
+  {"id":"sio2-naoh","book":"必修第一册","topic":"专题5 第三单元 从微观结构看物质的多样性","prompt":"二氧化硅与氢氧化钠","answer":"SiO2 + 2NaOH → Na2SiO3 + H2O","conds":[],"coeffs":[1,2,1,1]},
+  {"id":"sio2-hf","book":"必修第一册","topic":"专题5 第三单元 从微观结构看物质的多样性","prompt":"二氧化硅与氢氟酸","answer":"SiO2 + 4HF → SiF4↑ + 2H2O","conds":[],"coeffs":[1,4,1,2]},
+  {"id":"sio2-cao","book":"必修第一册","topic":"专题5 第三单元 从微观结构看物质的多样性","prompt":"二氧化硅与氧化钙（高温）","answer":"SiO2 + CaO --高温--> CaSiO3","conds":[["高温"]],"coeffs":[1,1,1]},
+  {"id":"glass","book":"必修第一册","topic":"专题5 第三单元 从微观结构看物质的多样性","prompt":"制玻璃：二氧化硅与纯碱","answer":"SiO2 + Na2CO3 --高温--> Na2SiO3 + CO2↑","conds":[["高温"]],"coeffs":[1,1,1,1]},
+  {"id":"na2sio3-hcl","book":"必修第一册","topic":"专题5 第三单元 从微观结构看物质的多样性","prompt":"硅酸钠与盐酸","answer":"Na2SiO3 + 2HCl → 2NaCl + H2SiO3↓","conds":[],"coeffs":[1,2,2,1]},
+  {"id":"baoh2-nh4cl","book":"必修第二册","topic":"专题6 化学反应与能量变化","prompt":"氢氧化钡晶体与氯化铵（吸热）","answer":"Ba(OH)2·8H2O + 2NH4Cl → BaCl2 + 2NH3↑ + 10H2O","conds":[],"coeffs":[1,2,1,2,10]},
+  {"id":"anode-zn","book":"必修第二册","topic":"专题6 化学反应与能量变化","prompt":"铜锌原电池负极（稀硫酸）","answer":"Zn - 2e- → Zn2+","conds":[],"coeffs":[1,2,1],"el":1},
+  {"id":"cathode-h","book":"必修第二册","topic":"专题6 化学反应与能量变化","prompt":"铜锌原电池正极（稀硫酸）","answer":"2H+ + 2e- → H2↑","conds":[],"coeffs":[2,2,1],"el":1},
+  {"id":"n2-o2","book":"必修第二册","topic":"专题7 氮与社会可持续发展","prompt":"氮气与氧气（放电）","answer":"N2 + O2 --放电--> 2NO","conds":[["放电","高温"]],"coeffs":[1,1,2]},
+  {"id":"mg-n2","book":"必修第二册","topic":"专题7 氮与社会可持续发展","prompt":"镁在氮气中燃烧","answer":"3Mg + N2 --点燃--> Mg3N2","conds":[["点燃"]],"coeffs":[3,1,1]},
+  {"id":"haber","book":"必修第二册","topic":"专题7 氮与社会可持续发展","prompt":"工业合成氨（可逆）","answer":"N2 + 3H2 ⇌ 2NH3","conds":[["催化剂"],["高温"],["高压"]],"coeffs":[1,3,2],"rc":"高温、高压、催化剂"},
+  {"id":"no-o2","book":"必修第二册","topic":"专题7 氮与社会可持续发展","prompt":"一氧化氮与氧气","answer":"2NO + O2 → 2NO2","conds":[],"coeffs":[2,1,2]},
+  {"id":"no2-water","book":"必修第二册","topic":"专题7 氮与社会可持续发展","prompt":"二氧化氮与水","answer":"3NO2 + H2O → 2HNO3 + NO","conds":[],"coeffs":[3,1,2,1]},
+  {"id":"nh3-hcl","book":"必修第二册","topic":"专题7 氮与社会可持续发展","prompt":"氨气与氯化氢","answer":"NH3 + HCl → NH4Cl","conds":[],"coeffs":[1,1,1]},
+  {"id":"nh3-ox","book":"必修第二册","topic":"专题7 氮与社会可持续发展","prompt":"氨的催化氧化","answer":"4NH3 + 5O2 --催化剂,加热--> 4NO + 6H2O","conds":[["催化剂"],["加热"]],"coeffs":[4,5,4,6]},
+  {"id":"nh4cl-heat","book":"必修第二册","topic":"专题7 氮与社会可持续发展","prompt":"氯化铵受热分解","answer":"NH4Cl --加热--> NH3↑ + HCl↑","conds":[["加热"]],"coeffs":[1,1,1]},
+  {"id":"nh4hco3-heat","book":"必修第二册","topic":"专题7 氮与社会可持续发展","prompt":"碳酸氢铵受热分解","answer":"NH4HCO3 --加热--> NH3↑ + H2O + CO2↑","conds":[["加热"]],"coeffs":[1,1,1,1]},
+  {"id":"nh3-lab","book":"必修第二册","topic":"专题7 氮与社会可持续发展","prompt":"实验室制氨气","answer":"2NH4Cl + Ca(OH)2 --加热--> CaCl2 + 2NH3↑ + 2H2O","conds":[["加热"]],"coeffs":[2,1,1,2,2]},
+  {"id":"ion-nh4","book":"必修第二册","topic":"专题7 氮与社会可持续发展","prompt":"铵盐与强碱加热","answer":"NH4+ + OH- --加热--> NH3↑ + H2O","conds":[["加热"]],"coeffs":[1,1,1,1],"ion":1},
+  {"id":"hno3-decomp","book":"必修第二册","topic":"专题7 氮与社会可持续发展","prompt":"浓硝酸见光分解","answer":"4HNO3 --光照--> 4NO2↑ + O2↑ + 2H2O","conds":[["光照","加热"]],"coeffs":[4,4,1,2]},
+  {"id":"cu-hno3c","book":"必修第二册","topic":"专题7 氮与社会可持续发展","prompt":"铜与浓硝酸","answer":"Cu + 4HNO3(浓) → Cu(NO3)2 + 2NO2↑ + 2H2O","conds":[],"coeffs":[1,4,1,2,2]},
+  {"id":"cu-hno3d","book":"必修第二册","topic":"专题7 氮与社会可持续发展","prompt":"铜与稀硝酸","answer":"3Cu + 8HNO3(稀) → 3Cu(NO3)2 + 2NO↑ + 4H2O","conds":[],"coeffs":[3,8,3,2,4]},
+  {"id":"ion-cu-hno3d","book":"必修第二册","topic":"专题7 氮与社会可持续发展","prompt":"铜与稀硝酸","answer":"3Cu + 8H+ + 2NO3- → 3Cu2+ + 2NO↑ + 4H2O","conds":[],"coeffs":[3,8,2,3,2,4],"ion":1},
+  {"id":"c-hno3","book":"必修第二册","topic":"专题7 氮与社会可持续发展","prompt":"木炭与浓硝酸加热","answer":"C + 4HNO3(浓) --加热--> CO2↑ + 4NO2↑ + 2H2O","conds":[["加热"]],"coeffs":[1,4,1,4,2]},
+  {"id":"ch4-o2","book":"必修第二册","topic":"专题8 第一单元 化石燃料与有机化合物","prompt":"甲烷燃烧","answer":"CH4 + 2O2 --点燃--> CO2 + 2H2O","conds":[["点燃"]],"coeffs":[1,2,1,2]},
+  {"id":"ch4-cl2","book":"必修第二册","topic":"专题8 第一单元 化石燃料与有机化合物","prompt":"甲烷与氯气（光照）","answer":"CH4 + Cl2 --光照--> CH3Cl + HCl","conds":[["光照"]],"coeffs":[1,1,1,1]},
+  {"id":"ethene-br2","book":"必修第二册","topic":"专题8 第一单元 化石燃料与有机化合物","prompt":"乙烯与溴","answer":"CH2=CH2 + Br2 → CH2BrCH2Br","conds":[],"coeffs":[1,1,1]},
+  {"id":"ethene-h2","book":"必修第二册","topic":"专题8 第一单元 化石燃料与有机化合物","prompt":"乙烯与氢气加成","answer":"CH2=CH2 + H2 --催化剂,加热--> CH3CH3","conds":[["催化剂"]],"coeffs":[1,1,1]},
+  {"id":"ethene-h2o","book":"必修第二册","topic":"专题8 第一单元 化石燃料与有机化合物","prompt":"乙烯与水加成","answer":"CH2=CH2 + H2O --催化剂,加热--> CH3CH2OH","conds":[["催化剂"]],"coeffs":[1,1,1]},
+  {"id":"etoh-na","book":"必修第二册","topic":"专题8 第二单元 食品中的有机化合物","prompt":"乙醇与钠","answer":"2CH3CH2OH + 2Na → 2CH3CH2ONa + H2↑","conds":[],"coeffs":[2,2,2,1]},
+  {"id":"etoh-burn","book":"必修第二册","topic":"专题8 第二单元 食品中的有机化合物","prompt":"乙醇燃烧","answer":"CH3CH2OH + 3O2 --点燃--> 2CO2 + 3H2O","conds":[["点燃"]],"coeffs":[1,3,2,3]},
+  {"id":"etoh-ox","book":"必修第二册","topic":"专题8 第二单元 食品中的有机化合物","prompt":"乙醇催化氧化","answer":"2CH3CH2OH + O2 --Cu,加热--> 2CH3CHO + 2H2O","conds":[["Cu","Ag","催化剂"],["加热"]],"coeffs":[2,1,2,2]},
+  {"id":"acetic-nahco3","book":"必修第二册","topic":"专题8 第二单元 食品中的有机化合物","prompt":"乙酸与碳酸氢钠","answer":"CH3COOH + NaHCO3 → CH3COONa + CO2↑ + H2O","conds":[],"coeffs":[1,1,1,1,1]},
+  {"id":"glucose","book":"必修第二册","topic":"专题8 第二单元 食品中的有机化合物","prompt":"葡萄糖发酵生成乙醇","answer":"C6H12O6 --酒化酶--> 2CH3CH2OH + 2CO2↑","conds":[["酒化酶","酶"]],"coeffs":[1,2,2]},
+  {"id":"esterify","book":"必修第二册","topic":"专题8 第三单元 人工合成有机化合物","prompt":"乙酸与乙醇酯化（可逆）","answer":"CH3COOH + CH3CH2OH ⇌ CH3COOCH2CH3 + H2O","conds":[["浓硫酸"],["加热"]],"coeffs":[1,1,1,1],"rc":"浓硫酸、加热"},
+  {"id":"hgo","book":"必修第二册","topic":"专题9 第一单元 金属的冶炼方法","prompt":"加热氧化汞","answer":"2HgO --加热--> 2Hg + O2↑","conds":[["加热"]],"coeffs":[2,2,1]},
+  {"id":"al2o3-melt","book":"必修第二册","topic":"专题9 第一单元 金属的冶炼方法","prompt":"电解熔融氧化铝","answer":"2Al2O3(熔融) --通电,冰晶石--> 4Al + 3O2↑","conds":[["通电","电解"]],"coeffs":[2,4,3]},
+  {"id":"thermite","book":"必修第二册","topic":"专题9 第一单元 金属的冶炼方法","prompt":"铝热反应","answer":"2Al + Fe2O3 --高温--> 2Fe + Al2O3","conds":[["高温"]],"coeffs":[2,1,2,1]},
+  {"id":"h2-cuo","book":"必修第二册","topic":"专题9 第一单元 金属的冶炼方法","prompt":"氢气还原氧化铜","answer":"H2 + CuO --加热--> Cu + H2O","conds":[["加热"]],"coeffs":[1,1,1,1]},
+  {"id":"co-fe2o3","book":"必修第二册","topic":"专题9 第一单元 金属的冶炼方法","prompt":"一氧化碳还原氧化铁","answer":"Fe2O3 + 3CO --高温--> 2Fe + 3CO2","conds":[["高温"]],"coeffs":[1,3,2,3]},
+  {"id":"fe-o2","book":"必修第二册","topic":"专题9 第二单元 探究铁及其化合物的转化","prompt":"铁在氧气中燃烧","answer":"3Fe + 2O2 --点燃--> Fe3O4","conds":[["点燃"]],"coeffs":[3,2,1]},
+  {"id":"fe-steam","book":"必修第二册","topic":"专题9 第二单元 探究铁及其化合物的转化","prompt":"铁与水蒸气（高温）","answer":"3Fe + 4H2O(g) --高温--> Fe3O4 + 4H2","conds":[["高温"]],"coeffs":[3,4,1,4]},
+  {"id":"fe-hcl","book":"必修第二册","topic":"专题9 第二单元 探究铁及其化合物的转化","prompt":"铁与盐酸","answer":"Fe + 2HCl → FeCl2 + H2↑","conds":[],"coeffs":[1,2,1,1]},
+  {"id":"fe2o3-hcl","book":"必修第二册","topic":"专题9 第二单元 探究铁及其化合物的转化","prompt":"氧化铁与盐酸","answer":"Fe2O3 + 6HCl → 2FeCl3 + 3H2O","conds":[],"coeffs":[1,6,2,3]},
+  {"id":"feso4-naoh","book":"必修第二册","topic":"专题9 第二单元 探究铁及其化合物的转化","prompt":"硫酸亚铁与氢氧化钠","answer":"FeSO4 + 2NaOH → Fe(OH)2↓ + Na2SO4","conds":[],"coeffs":[1,2,1,1]},
+  {"id":"feoh2-ox","book":"必修第二册","topic":"专题9 第二单元 探究铁及其化合物的转化","prompt":"氢氧化亚铁在空气中被氧化","answer":"4Fe(OH)2 + O2 + 2H2O → 4Fe(OH)3","conds":[],"coeffs":[4,1,2,4]},
+  {"id":"fecl3-naoh","book":"必修第二册","topic":"专题9 第二单元 探究铁及其化合物的转化","prompt":"氯化铁与氢氧化钠","answer":"FeCl3 + 3NaOH → Fe(OH)3↓ + 3NaCl","conds":[],"coeffs":[1,3,1,3]},
+  {"id":"feoh3-heat","book":"必修第二册","topic":"专题9 第二单元 探究铁及其化合物的转化","prompt":"氢氧化铁受热分解","answer":"2Fe(OH)3 --加热--> Fe2O3 + 3H2O","conds":[["加热"]],"coeffs":[2,1,3]},
+  {"id":"fecl2-cl2","book":"必修第二册","topic":"专题9 第二单元 探究铁及其化合物的转化","prompt":"氯化亚铁溶液通入氯气","answer":"2FeCl2 + Cl2 → 2FeCl3","conds":[],"coeffs":[2,1,2]},
+  {"id":"ion-fe2-cl2","book":"必修第二册","topic":"专题9 第二单元 探究铁及其化合物的转化","prompt":"亚铁离子被氯气氧化","answer":"2Fe2+ + Cl2 → 2Fe3+ + 2Cl-","conds":[],"coeffs":[2,1,2,2],"ion":1},
+  {"id":"fecl3-fe","book":"必修第二册","topic":"专题9 第二单元 探究铁及其化合物的转化","prompt":"氯化铁溶液与铁粉","answer":"2FeCl3 + Fe → 3FeCl2","conds":[],"coeffs":[2,1,3]},
+  {"id":"ion-fe3-fe","book":"必修第二册","topic":"专题9 第二单元 探究铁及其化合物的转化","prompt":"铁离子与铁","answer":"2Fe3+ + Fe → 3Fe2+","conds":[],"coeffs":[2,1,3],"ion":1},
+  {"id":"ion-fe3-cu","book":"必修第二册","topic":"专题9 第二单元 探究铁及其化合物的转化","prompt":"氯化铁溶液腐蚀铜板","answer":"2Fe3+ + Cu → 2Fe2+ + Cu2+","conds":[],"coeffs":[2,1,2,1],"ion":1},
+  {"id":"ion-fe2-h2o2","book":"必修第二册","topic":"专题9 第二单元 探究铁及其化合物的转化","prompt":"酸性条件下过氧化氢氧化亚铁离子","answer":"2Fe2+ + H2O2 + 2H+ → 2Fe3+ + 2H2O","conds":[],"coeffs":[2,1,2,2,2],"ion":1},
+  {"id":"al-naoh","book":"必修第二册","topic":"专题9 第三单元 金属材料的性能及应用","prompt":"铝与氢氧化钠溶液","answer":"2Al + 2NaOH + 6H2O → 2Na[Al(OH)4] + 3H2↑","conds":[],"coeffs":[2,2,6,2,3],"variants":[{"left":["2Al","2NaOH","2H2O"],"right":["2NaAlO2","3H2↑"],"arrow":"to"}]},
+  {"id":"ion-al-naoh","book":"必修第二册","topic":"专题9 第三单元 金属材料的性能及应用","prompt":"铝与氢氧化钠溶液","answer":"2Al + 2OH- + 6H2O → 2[Al(OH)4]- + 3H2↑","conds":[],"coeffs":[2,2,6,2,3],"ion":1,"variants":[{"left":["2Al","2OH-","2H2O"],"right":["2AlO2-","3H2↑"],"arrow":"to"}]},
+  {"id":"al-hcl","book":"必修第二册","topic":"专题9 第三单元 金属材料的性能及应用","prompt":"铝与盐酸","answer":"2Al + 6HCl → 2AlCl3 + 3H2↑","conds":[],"coeffs":[2,6,2,3]},
+  {"id":"al2o3-hcl","book":"必修第二册","topic":"专题9 第三单元 金属材料的性能及应用","prompt":"氧化铝与盐酸","answer":"Al2O3 + 6HCl → 2AlCl3 + 3H2O","conds":[],"coeffs":[1,6,2,3]},
+  {"id":"al2o3-naoh","book":"必修第二册","topic":"专题9 第三单元 金属材料的性能及应用","prompt":"氧化铝与氢氧化钠溶液","answer":"Al2O3 + 2NaOH + 3H2O → 2Na[Al(OH)4]","conds":[],"coeffs":[1,2,3,2],"variants":[{"left":["Al2O3","2NaOH"],"right":["2NaAlO2","H2O"],"arrow":"to"}]},
+  {"id":"aloh3-hcl","book":"必修第二册","topic":"专题9 第三单元 金属材料的性能及应用","prompt":"氢氧化铝与盐酸","answer":"Al(OH)3 + 3HCl → AlCl3 + 3H2O","conds":[],"coeffs":[1,3,1,3]},
+  {"id":"aloh3-naoh","book":"必修第二册","topic":"专题9 第三单元 金属材料的性能及应用","prompt":"氢氧化铝与氢氧化钠溶液","answer":"Al(OH)3 + NaOH → Na[Al(OH)4]","conds":[],"coeffs":[1,1,1],"variants":[{"left":["Al(OH)3","NaOH"],"right":["NaAlO2","2H2O"],"arrow":"to"}]},
+  {"id":"ion-al-nh3","book":"必修第二册","topic":"专题9 第三单元 金属材料的性能及应用","prompt":"铝盐与氨水制氢氧化铝","answer":"Al3+ + 3NH3·H2O → Al(OH)3↓ + 3NH4+","conds":[],"coeffs":[1,3,1,3],"ion":1},
+  {"id":"aloh3-heat","book":"必修第二册","topic":"专题9 第三单元 金属材料的性能及应用","prompt":"氢氧化铝受热分解","answer":"2Al(OH)3 --加热--> Al2O3 + 3H2O","conds":[["加热"]],"coeffs":[2,1,3]},
+  {"id":"electrolysis-nacl","book":"选择性必修1 化学反应原理","topic":"专题1 第二单元 化学能与电能的转化","prompt":"电解饱和食盐水","answer":"2NaCl + 2H2O --通电--> 2NaOH + H2↑ + Cl2↑","conds":[["通电","电解"]],"coeffs":[2,2,2,1,1]},
+  {"id":"ion-electrolysis-nacl","book":"选择性必修1 化学反应原理","topic":"专题1 第二单元 化学能与电能的转化","prompt":"电解饱和食盐水","answer":"2Cl- + 2H2O --通电--> 2OH- + H2↑ + Cl2↑","conds":[["通电","电解"]],"coeffs":[2,2,2,1,1],"ion":1},
+  {"id":"electrolysis-cucl2","book":"选择性必修1 化学反应原理","topic":"专题1 第二单元 化学能与电能的转化","prompt":"惰性电极电解氯化铜溶液","answer":"CuCl2 --通电--> Cu + Cl2↑","conds":[["通电","电解"]],"coeffs":[1,1,1]},
+  {"id":"electrolysis-cuso4","book":"选择性必修1 化学反应原理","topic":"专题1 第二单元 化学能与电能的转化","prompt":"惰性电极电解硫酸铜溶液","answer":"2CuSO4 + 2H2O --通电--> 2Cu + O2↑ + 2H2SO4","conds":[["通电","电解"]],"coeffs":[2,2,2,1,2]},
+  {"id":"pb-battery","book":"选择性必修1 化学反应原理","topic":"专题1 第二单元 化学能与电能的转化","prompt":"铅酸蓄电池放电总反应","answer":"Pb + PbO2 + 2H2SO4 → 2PbSO4 + 2H2O","conds":[],"coeffs":[1,1,2,2,2]},
+  {"id":"fuel-acid-neg","book":"选择性必修1 化学反应原理","topic":"专题1 第二单元 化学能与电能的转化","prompt":"氢氧燃料电池负极（酸性）","answer":"2H2 - 4e- → 4H+","conds":[],"coeffs":[2,4,4],"el":1},
+  {"id":"fuel-acid-pos","book":"选择性必修1 化学反应原理","topic":"专题1 第二单元 化学能与电能的转化","prompt":"氢氧燃料电池正极（酸性）","answer":"O2 + 4H+ + 4e- → 2H2O","conds":[],"coeffs":[1,4,4,2],"el":1},
+  {"id":"fuel-base-neg","book":"选择性必修1 化学反应原理","topic":"专题1 第二单元 化学能与电能的转化","prompt":"氢氧燃料电池负极（碱性）","answer":"H2 + 2OH- - 2e- → 2H2O","conds":[],"coeffs":[1,2,2,2],"el":1},
+  {"id":"cu-cathode","book":"选择性必修1 化学反应原理","topic":"专题1 第二单元 化学能与电能的转化","prompt":"电解精炼铜阴极","answer":"Cu2+ + 2e- → Cu","conds":[],"coeffs":[1,2,1],"el":1},
+  {"id":"o2-corrosion","book":"选择性必修1 化学反应原理","topic":"专题1 第三单元 金属的腐蚀与防护","prompt":"钢铁吸氧腐蚀正极","answer":"O2 + 2H2O + 4e- → 4OH-","conds":[],"coeffs":[1,2,4,4],"el":1},
+  {"id":"fe-anode","book":"选择性必修1 化学反应原理","topic":"专题1 第三单元 金属的腐蚀与防护","prompt":"钢铁腐蚀负极","answer":"Fe - 2e- → Fe2+","conds":[],"coeffs":[1,2,1],"el":1},
+  {"id":"no2-n2o4","book":"选择性必修1 化学反应原理","topic":"专题2 化学反应速率与化学平衡","prompt":"二氧化氮聚合（可逆）","answer":"2NO2 ⇌ N2O4","conds":[],"coeffs":[2,1]},
+  {"id":"cr2o7","book":"选择性必修1 化学反应原理","topic":"专题2 化学反应速率与化学平衡","prompt":"重铬酸根与铬酸根转化（可逆）","answer":"Cr2O72- + H2O ⇌ 2CrO42- + 2H+","conds":[],"coeffs":[1,1,2,2],"ion":1},
+  {"id":"fe-scn","book":"选择性必修1 化学反应原理","topic":"专题2 化学反应速率与化学平衡","prompt":"铁离子与硫氰根（可逆）","answer":"Fe3+ + 3SCN- ⇌ Fe(SCN)3","conds":[],"coeffs":[1,3,1],"ion":1},
+  {"id":"water-ion","book":"选择性必修1 化学反应原理","topic":"专题3 第一单元 弱电解质的电离平衡","prompt":"水的电离（可逆）","answer":"H2O ⇌ H+ + OH-","conds":[],"coeffs":[1,1,1],"ion":1},
+  {"id":"hoac-ion","book":"选择性必修1 化学反应原理","topic":"专题3 第一单元 弱电解质的电离平衡","prompt":"醋酸电离（可逆）","answer":"CH3COOH ⇌ CH3COO- + H+","conds":[],"coeffs":[1,1,1],"ion":1},
+  {"id":"nh3-ion","book":"选择性必修1 化学反应原理","topic":"专题3 第一单元 弱电解质的电离平衡","prompt":"一水合氨电离（可逆）","answer":"NH3·H2O ⇌ NH4+ + OH-","conds":[],"coeffs":[1,1,1],"ion":1},
+  {"id":"co3-hyd","book":"选择性必修1 化学反应原理","topic":"专题3 第三单元 盐类的水解","prompt":"碳酸根水解（第一步）","answer":"CO32- + H2O ⇌ HCO3- + OH-","conds":[],"coeffs":[1,1,1,1],"ion":1},
+  {"id":"nh4-hyd","book":"选择性必修1 化学反应原理","topic":"专题3 第三单元 盐类的水解","prompt":"铵根离子水解","answer":"NH4+ + H2O ⇌ NH3·H2O + H+","conds":[],"coeffs":[1,1,1,1],"ion":1},
+  {"id":"fe3-hyd","book":"选择性必修1 化学反应原理","topic":"专题3 第三单元 盐类的水解","prompt":"铁离子水解","answer":"Fe3+ + 3H2O ⇌ Fe(OH)3 + 3H+","conds":[],"coeffs":[1,3,1,3],"ion":1},
+  {"id":"al3-hco3","book":"选择性必修1 化学反应原理","topic":"专题3 第三单元 盐类的水解","prompt":"泡沫灭火器原理","answer":"Al3+ + 3HCO3- → Al(OH)3↓ + 3CO2↑","conds":[],"coeffs":[1,3,1,3],"ion":1},
+  {"id":"agcl-i","book":"选择性必修1 化学反应原理","topic":"专题3 第四单元 沉淀溶解平衡","prompt":"氯化银转化为碘化银","answer":"AgCl + I- → AgI + Cl-","conds":[],"coeffs":[1,1,1,1],"ion":1},
+  {"id":"caso4-co3","book":"选择性必修1 化学反应原理","topic":"专题3 第四单元 沉淀溶解平衡","prompt":"锅炉水垢中硫酸钙的转化","answer":"CaSO4 + CO32- → CaCO3 + SO42-","conds":[],"coeffs":[1,1,1,1],"ion":1},
+  {"id":"cu-nh3","book":"选择性必修2 物质结构与性质","topic":"专题4 第二单元 配合物的形成和应用","prompt":"铜离子与过量氨水","answer":"Cu2+ + 4NH3 → [Cu(NH3)4]2+","conds":[],"coeffs":[1,4,1],"ion":1},
+  {"id":"agcl-nh3","book":"选择性必修2 物质结构与性质","topic":"专题4 第二单元 配合物的形成和应用","prompt":"氯化银溶于氨水","answer":"AgCl + 2NH3 → [Ag(NH3)2]+ + Cl-","conds":[],"coeffs":[1,2,1,1],"ion":1},
+  {"id":"c2h2-lab","book":"选择性必修3 有机化学基础","topic":"专题3 第一单元 脂肪烃的性质及应用","prompt":"实验室制乙炔","answer":"CaC2 + 2H2O → Ca(OH)2 + C2H2↑","conds":[],"coeffs":[1,2,1,1]},
+  {"id":"c2h2-br2","book":"选择性必修3 有机化学基础","topic":"专题3 第一单元 脂肪烃的性质及应用","prompt":"乙炔与足量溴","answer":"CH≡CH + 2Br2 → CHBr2CHBr2","conds":[],"coeffs":[1,2,1]},
+  {"id":"c6h6-br2","book":"选择性必修3 有机化学基础","topic":"专题3 第二单元 芳香烃","prompt":"苯与液溴（溴化铁催化）","answer":"C6H6 + Br2 --FeBr3--> C6H5Br + HBr","conds":[["FeBr3","溴化铁","铁","催化剂"]],"coeffs":[1,1,1,1]},
+  {"id":"c6h6-hno3","book":"选择性必修3 有机化学基础","topic":"专题3 第二单元 芳香烃","prompt":"苯的硝化","answer":"C6H6 + HNO3 --浓硫酸,加热--> C6H5NO2 + H2O","conds":[["浓硫酸"]],"coeffs":[1,1,1,1]},
+  {"id":"ethene-lab","book":"选择性必修3 有机化学基础","topic":"专题4 第一单元 醇和酚","prompt":"乙醇消去制乙烯（170℃）","answer":"CH3CH2OH --浓硫酸,170℃--> CH2=CH2↑ + H2O","conds":[["浓硫酸"],["170C","170度","170℃"]],"coeffs":[1,1,1],"forbid":["140C","140度","140℃"]},
+  {"id":"phenol-naoh","book":"选择性必修3 有机化学基础","topic":"专题4 第一单元 醇和酚","prompt":"苯酚与氢氧化钠","answer":"C6H5OH + NaOH → C6H5ONa + H2O","conds":[],"coeffs":[1,1,1,1]},
+  {"id":"phenol-br","book":"选择性必修3 有机化学基础","topic":"专题4 第一单元 醇和酚","prompt":"苯酚与浓溴水","answer":"C6H5OH + 3Br2 → C6H2Br3OH↓ + 3HBr","conds":[],"coeffs":[1,3,1,3]},
+  {"id":"phenolate-co2","book":"选择性必修3 有机化学基础","topic":"专题4 第一单元 醇和酚","prompt":"苯酚钠溶液通入二氧化碳","answer":"C6H5ONa + CO2 + H2O → C6H5OH + NaHCO3","conds":[],"coeffs":[1,1,1,1,1]},
+  {"id":"silver-mirror","book":"选择性必修3 有机化学基础","topic":"专题4 第二单元 醛、羧酸","prompt":"乙醛银镜反应","answer":"CH3CHO + 2Ag(NH3)2OH --水浴加热--> CH3COONH4 + 2Ag↓ + 3NH3 + H2O","conds":[["加热","水浴"]],"coeffs":[1,2,1,2,3,1]},
+  {"id":"cho-cuoh2","book":"选择性必修3 有机化学基础","topic":"专题4 第二单元 醛、羧酸","prompt":"乙醛与新制氢氧化铜","answer":"CH3CHO + 2Cu(OH)2 + NaOH --加热--> CH3COONa + Cu2O↓ + 3H2O","conds":[["加热"]],"coeffs":[1,2,1,1,1,3]},
+  {"id":"ester-base","book":"选择性必修3 有机化学基础","topic":"专题4 第二单元 醛、羧酸","prompt":"乙酸乙酯碱性水解","answer":"CH3COOCH2CH3 + NaOH --加热--> CH3COONa + CH3CH2OH","conds":[["加热"]],"coeffs":[1,1,1,1]},
+  {"id":"etbr-water","book":"选择性必修3 有机化学基础","topic":"专题5 第一单元 卤代烃","prompt":"溴乙烷水解","answer":"CH3CH2Br + NaOH --水,加热--> CH3CH2OH + NaBr","conds":[["加热"]],"coeffs":[1,1,1,1]},
+  {"id":"etbr-elim","book":"选择性必修3 有机化学基础","topic":"专题5 第一单元 卤代烃","prompt":"溴乙烷消去","answer":"CH3CH2Br + NaOH --乙醇,加热--> CH2=CH2↑ + NaBr + H2O","conds":[["乙醇","醇"],["加热"]],"coeffs":[1,1,1,1,1]}
 ];
 const ION_SHOW = {"H+": "H⁺", "OH-": "OH⁻", "Na+": "Na⁺", "Ag+": "Ag⁺", "Cl-": "Cl⁻", "Ba2+": "Ba²⁺", "SO42-": "SO₄²⁻", "CO32-": "CO₃²⁻", "HCO3-": "HCO₃⁻", "Ca2+": "Ca²⁺", "Cu2+": "Cu²⁺", "Fe2+": "Fe²⁺", "Fe3+": "Fe³⁺", "ClO-": "ClO⁻", "Mn2+": "Mn²⁺", "[Al(OH)4]-": "[Al(OH)₄]⁻", "Al3+": "Al³⁺", "NH4+": "NH₄⁺", "NO3-": "NO₃⁻", "Br-": "Br⁻", "I-": "I⁻", "Cr2O72-": "Cr₂O₇²⁻", "CrO42-": "CrO₄²⁻", "SCN-": "SCN⁻", "Zn2+": "Zn²⁺", "e-": "e⁻", "[Cu(NH3)4]2+": "[Cu(NH₃)₄]²⁺", "[Ag(NH3)2]+": "[Ag(NH₃)₂]⁺", "AlO2-": "AlO₂⁻", "CH3COO-": "CH₃COO⁻"};
 
@@ -912,14 +995,18 @@ function renderEq(node, card, blank, opts) {
       span.appendChild(line);
     } else {
       span.className = "eq-term";
+      const idx = termI;
+      termI += 1;
+      span.setAttribute("data-i", String(idx));
       let showBlank = false;
       let showCoef = false;
       let coefText = "";
       if (filled) {
-        const raw = filled[termI];
-        termI += 1;
+        const raw = filled[idx];
         if (raw == null || raw === "") showBlank = true;
-        else if (Number(raw) === 0) { /* 0: drop the box, show only the formula */ }
+        else if (Number(raw) === 0) {
+          if (opts.holdZero === idx) showBlank = true;
+        }
         else {
           showCoef = true;
           coefText = String(Number(raw));
@@ -2847,6 +2934,73 @@ function floatToWav(float32, sampleRate) {
   let retryFresh = false;
   const POP_MS = 320;
   const SHAKE_MS = 380;
+  const FLY_MS = 200;
+
+  function busy() {
+    return mode === "ok" || mode === "pop" || mode === "shake" || mode === "fly";
+  }
+
+  function reduceMotion() {
+    return window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  }
+
+  function clearFlyers() {
+    const nodes = document.querySelectorAll(".eq-flyer");
+    for (let i = 0; i < nodes.length; i++) nodes[i].remove();
+    if (el.blank) {
+      const hid = el.blank.querySelectorAll(".await-fly");
+      for (let i = 0; i < hid.length; i++) hid[i].classList.remove("await-fly");
+    }
+  }
+
+  function renderLiveEq(opts) {
+    opts = opts || {};
+    renderEq(el.blank, card, true, {
+      filled: readFilled(),
+      coefClass: "eq-coef fill",
+      holdZero: opts.holdZero
+    });
+    fitLine(el.blank);
+  }
+
+  function destNode(i) {
+    if (!el.blank) return null;
+    const term = el.blank.querySelector('.eq-term[data-i="' + i + '"]');
+    if (!term) return null;
+    return term.querySelector(".eq-coef, .eq-blank") || term;
+  }
+
+  function flyIntoBox(i, text, done) {
+    const finish = function () {
+      renderLiveEq();
+      if (done) done();
+    };
+    const from = el.slots && el.slots.querySelectorAll(".slot")[i];
+    if (reduceMotion() || !from) { finish(); return; }
+    renderLiveEq({ holdZero: i });
+    const dest = destNode(i);
+    if (!dest) { finish(); return; }
+    dest.classList.add("await-fly");
+    if (dest.scrollIntoView) dest.scrollIntoView({ block: "nearest", inline: "nearest" });
+    const a = from.getBoundingClientRect();
+    const b = dest.getBoundingClientRect();
+    const flyer = document.createElement("span");
+    flyer.className = "eq-flyer";
+    flyer.textContent = text;
+    const fs = window.getComputedStyle(dest).fontSize;
+    if (fs) flyer.style.fontSize = fs;
+    flyer.style.setProperty("--x0", (a.left + a.width / 2) + "px");
+    flyer.style.setProperty("--y0", (a.top + a.height / 2) + "px");
+    flyer.style.setProperty("--x1", (b.left + b.width / 2) + "px");
+    flyer.style.setProperty("--y1", (b.top + b.height / 2) + "px");
+    document.body.appendChild(flyer);
+    void flyer.offsetWidth;
+    flyer.classList.add("go");
+    setTimeout(function () {
+      if (flyer.parentNode) flyer.remove();
+      finish();
+    }, FLY_MS);
+  }
 
   function clearOkTimer() {
     if (okTimer) {
@@ -2888,6 +3042,7 @@ function floatToWav(float32, sampleRate) {
     clearCommitTimer();
     clearPopTimer();
     clearShakeTimer();
+    clearFlyers();
     if (el.task) el.task.textContent = taskHint(card);
     el.prompt.textContent = shortPrompt(card);
     renderEq(el.blank, card, true);
@@ -2964,7 +3119,7 @@ function floatToWav(float32, sampleRate) {
     box.appendChild(kicker);
     const title = document.createElement("div");
     title.className = "cat-title";
-    title.textContent = APP_MODE === "junior" ? "九年级方程式 · 填系数" : "人教版新教材 · 填系数";
+    title.textContent = APP_MODE === "junior" ? "九年级方程式 · 填系数" : "苏教版新教材 · 填系数";
     box.appendChild(title);
     const sw = document.createElement("a");
     sw.className = "mode-switch";
@@ -3091,13 +3246,12 @@ function floatToWav(float32, sampleRate) {
   }
 
   function selectSlot(idx) {
-    if (mode === "ok" || mode === "pop" || mode === "shake") return;
+    if (busy()) return;
     if (idx < 0 || idx >= inputs.length) return;
     clearCommitTimer();
     retryFresh = false;
     replaceOnType = true;
     cur = idx;
-    clearQuestionBoxes();
     highlightSlots();
   }
 
@@ -3149,7 +3303,7 @@ function floatToWav(float32, sampleRate) {
   }
 
   function typeDigit(d) {
-    if (mode === "ok" || mode === "pop" || mode === "shake") return;
+    if (busy()) return;
     if (!/^[0-9]$/.test(String(d))) return;
     clearCommitTimer();
     if (!inputs.length) return;
@@ -3158,36 +3312,32 @@ function floatToWav(float32, sampleRate) {
       cur = 0;
       retryFresh = false;
       replaceOnType = false;
-      clearQuestionBoxes();
+      renderEq(el.blank, card, true);
+      fitLine(el.blank);
     } else {
       retryFresh = false;
       if (replaceOnType) {
         inputs[cur] = "";
         replaceOnType = false;
       }
-      clearQuestionBoxes();
     }
     if (cur < 0 || cur >= inputs.length) cur = 0;
     const max = slotWidth(cur);
     if (inputs[cur].length >= max) return;
     inputs[cur] += String(d);
     const edited = cur;
-    if (cellCompleteAt(edited)) {
-      if (allComplete() && !advanceToNext(edited)) {
-        renderSlots();
-        beginSubmit();
-        return;
-      }
-      advanceToNext(edited);
-    }
+    const shown = inputs[edited];
+    const last = cellCompleteAt(edited) && allComplete() && !advanceToNext(edited);
+    if (last) setMode("fly", "");
+    else if (cellCompleteAt(edited)) advanceToNext(edited);
     renderSlots();
+    flyIntoBox(edited, shown, last ? function () { beginSubmit(); } : null);
   }
 
   function delDigit() {
-    if (mode === "ok" || mode === "pop" || mode === "shake") return;
+    if (busy()) return;
     clearCommitTimer();
     retryFresh = false;
-    clearQuestionBoxes();
     if (!inputs.length) return;
     if (cur < 0 || cur >= inputs.length) cur = Math.max(0, inputs.length - 1);
     replaceOnType = false;
@@ -3197,6 +3347,7 @@ function floatToWav(float32, sampleRate) {
       cur -= 1;
     }
     renderSlots();
+    renderLiveEq();
   }
 
   function playDing(done) {
@@ -3293,6 +3444,7 @@ function floatToWav(float32, sampleRate) {
         renderEq(el.answer, card, false, { showOnes: true, coefClass: "eq-coef" });
         el.answer.className = "eqline";
         fitLine(el.answer);
+        if (el.answer.scrollIntoView) el.answer.scrollIntoView({ block: "nearest" });
         retryFresh = true;
         replaceOnType = false;
         setMode("idle", "");
@@ -3324,10 +3476,10 @@ function floatToWav(float32, sampleRate) {
       delDigit();
     } else if (key === "ArrowLeft") {
       ev.preventDefault();
-      if (mode !== "ok" && cur > 0) { cur -= 1; highlightSlots(); }
+      if (!busy() && cur > 0) { cur -= 1; highlightSlots(); }
     } else if (key === "ArrowRight") {
       ev.preventDefault();
-      if (mode !== "ok" && cur < inputs.length - 1) { cur += 1; highlightSlots(); }
+      if (!busy() && cur < inputs.length - 1) { cur += 1; highlightSlots(); }
     }
   });
 
