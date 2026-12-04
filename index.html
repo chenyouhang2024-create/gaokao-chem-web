@@ -858,13 +858,13 @@
       flex-direction: row;
       align-items: stretch;
       justify-content: flex-start;
-      gap: 12px;
-      padding: calc(8px + var(--sat)) calc(56px + var(--sar)) calc(8px + var(--sab)) 10px;
+      gap: 10px;
+      padding: calc(6px + var(--sat)) calc(12px + var(--sar)) calc(6px + var(--sab)) 8px;
       background: var(--bg);
     }
     html.phone-landscape #controls {
       justify-content: center;
-      align-self: center;
+      align-self: stretch;
       gap: 0;
       max-width: none;
       padding-top: 0;
@@ -979,6 +979,10 @@
       --sar: env(safe-area-inset-bottom, 0px);
       --sab: env(safe-area-inset-left, 0px);
       --sal: env(safe-area-inset-top, 0px);
+      /* Fill ~80% of the short axis (app height) with the 4-row keypad. */
+      --key: clamp(52px, 16.5cqh, 68px);
+      --key-gap: clamp(4px, 1.4cqh, 6px);
+      --key-h: clamp(48px, 17.5cqh, 72px);
     }
     html.force-landscape,
     html.force-landscape body {
@@ -1009,6 +1013,114 @@
       height: 100%;
       min-height: 0;
       max-height: 100%;
+    }
+    /* Portrait-held rotate: tight three-column fill matching t97 竖版 composition.
+       Only layout/proportions — keep blanks / 下一题 / 全屏 / 苏教版 / no ×N. */
+    html.force-landscape #catalog-shell {
+      width: min(34cqw, 250px);
+      min-width: 140px;
+      max-width: 38%;
+      flex: 0 0 auto;
+    }
+    html.force-landscape #catalog {
+      padding: calc(6px + var(--sat)) 7px calc(10px + var(--sab)) calc(8px + var(--sal));
+    }
+    html.force-landscape main {
+      flex: 1 1 auto;
+      min-width: 0;
+      gap: 8px;
+      /* fs-btn overlays top-right; do not reserve a wide empty band */
+      padding: calc(4px + var(--sat)) calc(10px + var(--sar)) calc(4px + var(--sab)) 8px;
+    }
+    html.force-landscape #practice {
+      flex: 1 1 auto;
+      min-width: 0;
+      min-height: 0;
+      justify-content: center;
+      align-items: stretch;
+      gap: 0;
+      overflow: hidden;
+    }
+    html.force-landscape #stage {
+      width: 100%;
+      max-width: 100%;
+      justify-content: center;
+      gap: 0;
+    }
+    html.force-landscape #task {
+      margin: 0 0 2px;
+      font-size: 10px;
+    }
+    html.force-landscape #prompt {
+      font-size: clamp(15px, 4.4cqh, 18px);
+      margin: 0 0 5px;
+      line-height: 1.25;
+    }
+    html.force-landscape #eq-wrap {
+      padding: 0.1em 0 0;
+      row-gap: 0.22em;
+      column-gap: 0.24em;
+    }
+    html.force-landscape #blank,
+    html.force-landscape #answer,
+    html.force-landscape #answer.eqline {
+      font-size: clamp(18px, 6.4cqh, 26px);
+      column-gap: 0.2em;
+      line-height: 1.18;
+    }
+    html.force-landscape #howto {
+      display: block;
+      font-size: 10px;
+      line-height: 1.35;
+      margin: 5px 0 0;
+      max-width: 100%;
+    }
+    html.force-landscape #controls {
+      align-self: stretch;
+      justify-content: center;
+      flex: 0 0 auto;
+      width: max-content;
+      max-width: none;
+      padding: 0;
+      margin: 0;
+    }
+    html.force-landscape #keypad {
+      --key: clamp(52px, 16.5cqh, 68px);
+      --key-gap: clamp(4px, 1.4cqh, 6px);
+      grid-template-columns: repeat(3, var(--key));
+      gap: var(--key-gap);
+      width: max-content;
+      margin: 0;
+      padding: 0;
+    }
+    html.force-landscape #keypad button,
+    html.force-landscape #keypad #next-btn {
+      width: var(--key);
+      height: var(--key-h);
+      font-size: clamp(18px, 5.8cqh, 24px);
+      border-radius: 10px;
+    }
+    html.force-landscape #keypad button[data-k="del"],
+    html.force-landscape #keypad #next-btn {
+      font-size: clamp(11px, 3.2cqh, 13px);
+      letter-spacing: 0.04em;
+    }
+    html.force-landscape #fs-btn {
+      top: calc(4px + var(--sat));
+      right: calc(6px + var(--sar));
+      min-height: 28px;
+      min-width: 50px;
+      padding: 0 8px;
+      font-size: 11px;
+      z-index: 70;
+    }
+    html.force-landscape #fs-tip {
+      top: calc(36px + var(--sat));
+      right: calc(6px + var(--sar));
+      max-width: min(200px, 46cqw);
+      font-size: 10px;
+      padding: 6px 8px;
+      z-index: 71;
     }
   </style>
 </head>
