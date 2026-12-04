@@ -236,29 +236,6 @@
     }
     #task:empty, #status:empty, .verdict:empty, #heard:empty, #answer:empty { display: none; }
   
-    #wechat-tip {
-      display: none;
-      position: fixed;
-      z-index: 30;
-      left: 0;
-      right: 0;
-      top: 0;
-      margin: 0;
-      padding: calc(10px + env(safe-area-inset-top)) 16px 10px;
-      background: #9c3b2e;
-      color: #fffaf6;
-      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
-      font-size: 14px;
-      line-height: 1.5;
-    }
-    body.wechat #wechat-tip { display: block; }
-    body.wechat { padding-top: 4.6em; box-sizing: border-box; }
-    body.wechat #catalog-shell,
-    body.wechat main {
-      height: auto;
-      min-height: 0;
-      align-self: stretch;
-    }
     @media (max-width: 720px) {
       #catalog-shell { width: 66vw; }
       #catalog {
@@ -288,12 +265,10 @@
         margin-right: 0;
       }
       #status { margin-top: 12px; }
-      body.wechat { padding-top: 5.2em; }
     }
   </style>
 </head>
 <body>
-  <p id="wechat-tip" hidden>微信里通常不能用麦克风。请点右上角「…」，选择「在浏览器中打开」，或把链接复制到 Chrome、Safari 或 Edge。</p>
   <div id="catalog-shell">
     <aside id="catalog" aria-label="初中可练习的方程式"></aside>
     <div id="catalog-rail" aria-hidden="true"><div id="catalog-thumb"></div></div>
@@ -2013,17 +1988,6 @@ function floatToWav(float32, sampleRate) {
     "https://huggingface.co/csukuangfj/sherpa-onnx-paraformer-zh-small-2024-03-09/resolve/main/model.int8.onnx"
   ];
 
-  function isWeChat() {
-    return /MicroMessenger/i.test(navigator.userAgent || "");
-  }
-
-  function showWeChatTip() {
-    if (!isWeChat()) return;
-    document.body.classList.add("wechat");
-    const tip = document.getElementById("wechat-tip");
-    if (tip) tip.hidden = false;
-  }
-
   function fmtMB(n) {
     return (n / 1048576).toFixed(0);
   }
@@ -2964,7 +2928,6 @@ function floatToWav(float32, sampleRate) {
     if (typeof syncCatalogBar === "function") syncCatalogBar();
   }
 
-  showWeChatTip();
   renderCatalog();
   bindCatalogBar();
   fitCatalogFormulas();
