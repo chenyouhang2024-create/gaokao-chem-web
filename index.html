@@ -415,7 +415,8 @@ function tidy(raw) {
   s = s.split("℃").join("C").split("°C").join("C").split("摄氏度").join("C");
   s = s.split("<==>").join("⇌").split("<=>").join("⇌").split("<->").join("⇌");
   s = s.split("⇋").join("⇌").split("↔").join("⇌");
-  s = s.split("--->").join("→").split("-->").join("→").split("=>").join("→");
+  s = s.split("--->").join("→").split("-->").join("→").split("=>").join("→").split("->").join("→");
+  s = s.replace(/-+→/g, "→");
   let p = "";
   let i = 0;
   while (i < s.length) {
@@ -485,10 +486,19 @@ function stateOk(exp, got, formula) {
 
 function stateOkVoice(exp, got, formula) {
   if (stateOk(exp, got, formula)) return true;
-  const ign = (x) => x === "↑" || x === "↓" || x === "";
+  const ign = function (x) {
+    return x === "↑" || x === "↓" || x === "" || x === "(稀)" || x === "(浓)" || x === "(aq)" || x === "(s)" || x === "(l)" || x === "(g)" || x === "g" || x === "(气)";
+  };
   if (ign(exp) && ign(got)) return true;
   if ((exp === "g" || exp === "(g)") && (got === "" || got === "↑" || got === "g" || got === "(g)")) return true;
   if (got === "g" && (exp === "↑" || exp === "")) return true;
+  return false;
+}
+
+function coeffOk(expC, gotC, voice) {
+  if (expC === gotC) return true;
+  // Oral recitation often omits coefficients; treat an unspoken "1" as omitted, not as a wrong number.
+  if (voice && gotC === 1) return true;
   return false;
 }
 
@@ -502,7 +512,7 @@ function matchTerms(exp, got, voice) {
     for (let j = 0; j < got.length; j++) {
       if (used[j]) continue;
       const g = got[j];
-      if (e.c === g.c && e.f === g.f && st(e.st, g.st, e.f)) {
+      if (coeffOk(e.c, g.c, voice) && e.f === g.f && st(e.st, g.st, e.f)) {
         used[j] = true;
         found = true;
         break;
@@ -1199,17 +1209,112 @@ function replaceAll(s, a, b) {
   return s.split(a).join(b);
 }
 
+const ELEM_HOMO = {
+  氢: ["轻"],
+  氧: ["养"],
+  氮: ["淡"],
+  硫: ["流"],
+  钠: ["那", "纳"],
+  钙: ["盖"],
+  镁: ["美"],
+  铝: ["吕", "旅"],
+  锌: ["辛"],
+  铁: ["贴"],
+  铜: ["同"],
+  氯: ["绿"],
+  钡: ["贝"],
+  磷: ["林"],
+  铵: ["安"],
+};
+
+const TYPO_ELEM = {
+  轻: "氢", 养: "氧", 淡: "氮", 流: "硫", 那: "钠", 纳: "钠", 盖: "钙",
+  美: "镁", 吕: "铝", 旅: "铝", 辛: "锌", 贴: "铁", 同: "铜", 绿: "氯",
+  林: "磷", 贝: "钡",
+};
+
+function chemTypoVariants(name) {
+  const chars = Array.from(name);
+  let acc = [""];
+  let hasTypo = false;
+  for (let i = 0; i < chars.length; i++) {
+    const ch = chars[i];
+    const opts = ELEM_HOMO[ch] ? [ch].concat(ELEM_HOMO[ch]) : [ch];
+    if (opts.length > 1) hasTypo = true;
+    const next = [];
+    for (let a = 0; a < acc.length; a++) {
+      for (let o = 0; o < opts.length; o++) next.push(acc[a] + opts[o]);
+    }
+    acc = next;
+    if (acc.length > 256) break;
+  }
+  if (!hasTypo) return [];
+  return acc.filter(function (v) { return v !== name; });
+}
+
+const CHEM_TYPO_FIX = (function () {
+  const out = [];
+  const seen = {};
+  function add(wrong, right) {
+    if (!wrong || wrong === right || seen[wrong]) return;
+    seen[wrong] = true;
+    out.push([wrong, right]);
+  }
+  for (let i = 0; i < NAME_FORMULA.length; i++) {
+    const name = NAME_FORMULA[i][0];
+    const vars = chemTypoVariants(name);
+    for (let j = 0; j < vars.length; j++) add(vars[j], name);
+  }
+  const extra = ["氢氧化物", "氢氧化", "氧化物", "氧化", "硫酸", "亚硫酸", "硝酸", "碳酸", "氯化", "硫化", "氢气", "氧气", "氯气", "氮气", "氨气"];
+  for (let i = 0; i < extra.length; i++) {
+    const name = extra[i];
+    const vars = chemTypoVariants(name);
+    for (let j = 0; j < vars.length; j++) add(vars[j], name);
+  }
+  const explicit = [
+    ["高锰酸甲", "高锰酸钾"], ["氯酸甲", "氯酸钾"], ["锰酸甲", "锰酸钾"],
+    ["氢氧化甲", "氢氧化钾"], ["氯化甲", "氯化钾"], ["碳酸甲", "碳酸钾"],
+    ["硫酸甲", "硫酸钾"], ["硝酸甲", "硝酸钾"], ["氯化安", "氯化铵"],
+  ];
+  for (let i = 0; i < explicit.length; i++) add(explicit[i][0], explicit[i][1]);
+  out.sort(function (a, b) { return b[0].length - a[0].length; });
+  return out;
+})();
+
+function fixLoneTypoElements(s) {
+  return s.replace(/[轻养淡流那纳盖美吕旅辛贴同绿林贝]/g, function (ch, idx, str) {
+    const next = str.charAt(idx + 1);
+    if (/[0-9A-Za-z\u4e00-\u9fff]/.test(next) && !/[加和与及还点燃点火燃烧加热受热高温通电电解生成等于等箭气沉升变产得放冒逸]/.test(next)) {
+      if (/[化气酸根离子]/.test(next)) return TYPO_ELEM[ch] || ch;
+      return ch;
+    }
+    return TYPO_ELEM[ch] || ch;
+  });
+}
+
+function squeezeCnSpaces(s) {
+  let o = s;
+  let prev;
+  do {
+    prev = o;
+    o = o.replace(/([\u4e00-\u9fff])\s+([\u4e00-\u9fff])/g, "$1$2");
+  } while (o !== prev);
+  return o;
+}
+
 function fixSTT(text) {
   let s = String(text == null ? "" : text);
   s = s.replace(/[，。、,.；;：:\n\r\t]+/g, " ");
+  s = squeezeCnSpaces(s);
   s = replaceAll(s, "摄氏度", "℃");
   s = replaceAll(s, "度C", "℃");
   s = replaceAll(s, "°C", "℃");
   for (let i = 0; i < STT_FIX.length; i++) s = replaceAll(s, STT_FIX[i][0], STT_FIX[i][1]);
+  for (let i = 0; i < CHEM_TYPO_FIX.length; i++) s = replaceAll(s, CHEM_TYPO_FIX[i][0], CHEM_TYPO_FIX[i][1]);
   s = replaceAll(s, "吕", "铝");
+  s = fixLoneTypoElements(s);
   return s;
 }
-
 const COND_PATTERNS = [
   { re: /一百七十\s*(?:℃|度|C)/g, tok: "170℃" },
   { re: /170\s*(?:℃|度|C)/g, tok: "170℃" },
@@ -1221,11 +1326,12 @@ const COND_PATTERNS = [
   { re: /催化剂|触媒/g, tok: "催化剂" },
   { re: /高压/g, tok: "高压" },
   { re: /高温/g, tok: "高温" },
-  { re: /点燃|点火/g, tok: "点燃" },
+  { re: /点燃|点火|燃烧/g, tok: "点燃" },
   { re: /光照|见光|光照下/g, tok: "光照" },
   { re: /放电/g, tok: "放电" },
   { re: /通电|电解/g, tok: "通电" },
-  { re: /加热|受热|加热条件/g, tok: "加热" },
+  { re: /煅烧/g, tok: "高温" },
+  { re: /加热|受热|加热条件|加温/g, tok: "加热" },
 ];
 
 function extractConds(raw) {
@@ -1384,42 +1490,20 @@ function splicePolymerAndElectrons(s) {
 
 function applyOperators(s) {
   let o = s;
-  o = replaceAll(o, "可逆地生成", "⇌");
-  o = replaceAll(o, "可逆生成", "⇌");
-  o = replaceAll(o, "发生可逆反应", "⇌");
-  o = replaceAll(o, "可逆反应", "⇌");
-  o = replaceAll(o, "可逆", "⇌");
-  o = replaceAll(o, "分解生成", "→");
-  o = replaceAll(o, "反应生成", "→");
-  o = replaceAll(o, "氧化生成", "→");
-  o = replaceAll(o, "加成生成", "→");
-  o = replaceAll(o, "取代生成", "→");
-  o = replaceAll(o, "水解生成", "→");
-  o = replaceAll(o, "加聚生成", "→");
-  o = replaceAll(o, "加聚", "→");
-  o = replaceAll(o, "电解生成", "→");
-  o = replaceAll(o, "得到", "→");
-  o = replaceAll(o, "产生", "→");
-  o = replaceAll(o, "变成", "→");
-  o = replaceAll(o, "变为", "→");
-  o = replaceAll(o, "生成", "→");
-  o = replaceAll(o, "等于", "→");
-  o = replaceAll(o, "放出", "");
-  o = replaceAll(o, "向上箭头", "↑");
-  o = replaceAll(o, "向下箭头", "↓");
-  o = replaceAll(o, "气体箭头", "↑");
-  o = replaceAll(o, "沉淀箭头", "↓");
-  o = replaceAll(o, "箭头", "→");
-  o = replaceAll(o, "再加上", "⊕");
-  o = replaceAll(o, "加上", "⊕");
-  o = replaceAll(o, "还有", "⊕");
-  o = replaceAll(o, "以及", "⊕");
-  o = replaceAll(o, "与", "⊕");
-  o = replaceAll(o, "和", "⊕");
-  o = replaceAll(o, "加", "⊕");
-  o = replaceAll(o, "沉淀", "↓");
-  o = replaceAll(o, "气体", "↑");
-  o = replaceAll(o, "气态", "(g)");
+  o = o.replace(/可逆地生成|可逆生成|发生可逆反应|可逆反应|可逆/g, "⇌");
+  o = o.replace(/分解生成|反应生成|氧化生成|加成生成|取代生成|水解生成|加聚生成|加聚|电解生成/g, "→");
+  o = o.replace(/等于\s*号|等\s*号|等于|得到|产生|变成|变为|生成/g, "→");
+  o = o.replace(/向上\s*箭头/g, "↑");
+  o = o.replace(/向下\s*箭头/g, "↓");
+  o = o.replace(/气体\s*箭头/g, "↑");
+  o = o.replace(/沉淀\s*箭头/g, "↓");
+  o = o.replace(/箭头/g, "→");
+  o = o.replace(/通入到?|通进|滴入|加入|放入|投入|还原/g, "⊕");
+  o = o.replace(/再加上|加上|还有|以及|与|和|加/g, "⊕");
+  o = o.replace(/放出|冒出|逸出/g, "");
+  o = o.replace(/沉淀/g, "↓");
+  o = o.replace(/气体/g, "↑");
+  o = o.replace(/气态/g, "(g)");
   return o;
 }
 
@@ -1430,7 +1514,8 @@ function unwrapAndCleanup(s) {
   o = replaceAll(o, "⟦", "");
   o = replaceAll(o, "⟧", "");
   o = o.replace(/\s+/g, "");
-  o = o.replace(/在|条件下|条件|发生反应|反应|溶液|固体|混合|足量|过量|冷的|写出|化学方程式|离子方程式|电极反应式/g, "");
+  o = o.replace(/在|的?条件下?|条件|发生反应|反应|溶液|固体|混合|足量|过量|冷的|充分|不充分|完全|不完全|写出|化学方程式|离子方程式|电极反应式/g, "");
+  o = o.replace(/的(?=→|⇌|\+|#|$)/g, "");
   o = o.replace(/正(?=[A-Z\[n])/g, "n");
   o = o.replace(/⊕⊕/g, "⊕");
   o = o.replace(/→→/g, "→");
@@ -1467,20 +1552,20 @@ function pullCondPhrases(s) {
   const rules = [
     [/加热到\s*(?:一百七十|170)\s*(?:℃|度|C)/g, ["加热", "170℃"]],
     [/加热到\s*(?:一百四十|140)\s*(?:℃|度|C)/g, ["加热", "140℃"]],
-    [/(?:在)?二氧化锰作(?:为)?催化剂(?:时|的条件下?)?/g, ["二氧化锰", "催化剂"]],
-    [/(?:在)?(?:铜或银|铜|银)作(?:为)?催化剂(?:时)?/g, ["催化剂", "Cu"]],
+    [/(?:在)?二氧化锰作(?:为)?催化剂(?:时|的?条件下?)?/g, ["二氧化锰", "催化剂"]],
+    [/(?:在)?(?:铜或银|铜|银)作(?:为)?催化剂(?:时|的?条件下?)?/g, ["催化剂", "Cu"]],
     [/一百七十\s*(?:℃|度|C)/g, ["170℃"]],
     [/170\s*(?:℃|度|C)/g, ["170℃"]],
     [/一百四十\s*(?:℃|度|C)/g, ["140℃"]],
     [/140\s*(?:℃|度|C)/g, ["140℃"]],
-    [/高温/g, ["高温"]],
-    [/点燃|点火/g, ["点燃"]],
+    [/(?:在)?高温(?:煅烧)?(?:的?条件下?|时)?|煅烧/g, ["高温"]],
+    [/(?:在)?(?:点燃|点火|燃烧)(?:的?条件下?|时)?/g, ["点燃"]],
     [/光照|见光/g, ["光照"]],
     [/放电/g, ["放电"]],
-    [/通电|电解/g, ["通电"]],
+    [/(?:在)?(?:通电|电解)(?:的?条件下?|时)?/g, ["通电"]],
     [/高压/g, ["高压"]],
-    [/催化剂|触媒/g, ["催化剂"]],
-    [/受热|加热/g, ["加热"]],
+    [/(?:在)?(?:催化剂|触媒|催化)(?:的?条件下?|时)?/g, ["催化剂"]],
+    [/(?:在)?(?:受热|加热|加温)(?:的?条件下?|时)?/g, ["加热"]],
   ];
   let o = s;
   for (let i = 0; i < rules.length; i++) {
@@ -1531,21 +1616,8 @@ function stripConditionOnlyTerms(eq, card) {
   return left.join("+") + arrow + right.join("+") + meta;
 }
 
-function parseSpoken(text) {
-  const raw = String(text == null ? "" : text).trim();
-  if (!raw) return "";
-  if (/[→⇌=]/.test(raw) && /[A-Z]/.test(raw) && !/[\u4e00-\u9fff]/.test(raw.replace(/加热|点燃|高温|光照|放电|通电|电解|催化剂|浓硫酸|稀硫酸|摄氏度/g, ""))) {
-    return raw;
-  }
-  const pulled = pullCondPhrases(fixSTT(raw));
-  const conds = unique((pulled.conds || []).concat(extractConds(raw)));
-  let s2 = pulled.text;
-  s2 = splicePolymerAndElectrons(s2);
-  s2 = letterSpell(s2);
-  s2 = applyNames(s2);
-  s2 = attachNumbers(s2);
-  s2 = applyOperators(s2);
-  s2 = unwrapAndCleanup(s2);
+function appendConds(s2, conds) {
+  s2 = tidy(s2);
   const extra = [];
   for (let i = 0; i < conds.length; i++) {
     const t = tidy(conds[i]);
@@ -1553,6 +1625,26 @@ function parseSpoken(text) {
   }
   if (extra.length) s2 = s2 + " #" + extra.join(",");
   return s2.trim();
+}
+
+function parseSpoken(text) {
+  const raw = String(text == null ? "" : text).trim();
+  if (!raw) return "";
+  const fixed = fixSTT(raw);
+  const pulled = pullCondPhrases(fixed);
+  const conds = unique((pulled.conds || []).concat(extractConds(fixed)));
+  const leftoverCn = (pulled.text || fixed).replace(/加热|点燃|高温|光照|放电|通电|电解|催化剂|浓硫酸|稀硫酸|摄氏度|燃烧|煅烧|加温/g, "");
+  if (/[→⇌=]/.test(fixed) && /[A-Z]/.test(fixed) && !/[\u4e00-\u9fff]/.test(leftoverCn)) {
+    return appendConds(tidy(pulled.text || fixed), conds);
+  }
+  let s2 = pulled.text;
+  s2 = splicePolymerAndElectrons(s2);
+  s2 = letterSpell(s2);
+  s2 = applyNames(s2);
+  s2 = attachNumbers(s2);
+  s2 = applyOperators(s2);
+  s2 = unwrapAndCleanup(s2);
+  return appendConds(s2, conds);
 }
 
 function formulaName(f) {
@@ -1698,13 +1790,13 @@ function gradeSpoken(card, transcripts) {
     const stripped = stripConditionOnlyTerms(parsed, card);
     const bundled = stripped + " " + parsed + " " + fixSTT(raw);
     if (grade(card, stripped, true) || grade(card, bundled, true) || grade(card, parsed, true) || grade(card, raw, true)) {
-      return { ok: true, parsed: stripped || parsed, heard: raw };
+      return { ok: true, parsed: stripped || parsed, heard: fixSTT(raw) };
     }
   }
   const parsed = parseSpoken(list[0] || "");
   const stripped = stripConditionOnlyTerms(parsed, card);
   const why = explainWrong(card, stripped || parsed, list[0] || "");
-  return { ok: false, parsed: stripped || parsed, heard: list[0] || "", why: why };
+  return { ok: false, parsed: stripped || parsed, heard: fixSTT(list[0] || ""), why: why };
 }
 
 /* ---------- speak the official equation ---------- */
@@ -2559,7 +2651,7 @@ function floatToWav(float32, sampleRate) {
       (function () { const i = Date.now() % MISS_LINES.length; speakParts([{ file: "miss-" + i, text: MISS_LINES[i] }]); }());
       return;
     }
-    el.heard.textContent = clean[0];
+    el.heard.textContent = fixSTT(clean[0]);
     const result = gradeSpoken(card, clean);
     const ok = result.ok;
     recs[card.id] = applyResult(recs[card.id], ok, Date.now());
@@ -2608,7 +2700,7 @@ function floatToWav(float32, sampleRate) {
           interims = res[0].transcript;
         }
       }
-      const show = (finals[0] || interims || "").trim();
+      const show = fixSTT((finals[0] || interims || "").trim());
       if (show) el.heard.textContent = show;
     };
     recognition.onerror = function (ev) {
