@@ -15,6 +15,8 @@
       --mic-ink: #fffaf6;
       --ok: #2b6a3f;
       --bad: #9c3b2e;
+      --fill: #1565c0;
+      --slot: #1a5c3a;
     }
     @media (prefers-color-scheme: dark) {
       :root {
@@ -26,6 +28,8 @@
         --mic-ink: #1c1916;
         --ok: #8fcd9f;
         --bad: #e08a7c;
+        --fill: #7eb6ff;
+        --slot: #5fbf8a;
       }
     }
     * { box-sizing: border-box; }
@@ -133,14 +137,30 @@
       width: auto;
       min-width: 0;
       min-height: 100dvh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      justify-content: flex-start;
+      text-align: center;
+      gap: 0;
+      padding: calc(24px + env(safe-area-inset-top)) 20px calc(16px + env(safe-area-inset-bottom));
+    }
+    #practice {
+      flex: 1 1 auto;
+      min-height: 0;
+      width: 100%;
       overflow: auto;
+      scrollbar-width: none;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      text-align: center;
-      gap: 0;
-      padding: calc(24px + env(safe-area-inset-top)) 20px calc(28px + env(safe-area-inset-bottom));
+    }
+    #practice::-webkit-scrollbar {
+      width: 0;
+      height: 0;
+      display: none;
     }
     #task {
       font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
@@ -160,28 +180,119 @@
       max-width: 100%;
       margin: 0 0 14px;
     }
-    #mic {
-      width: 88px;
-      height: 88px;
-      flex: 0 0 auto;
-      border: 0;
-      border-radius: 999px;
-      background: var(--mic);
-      color: var(--mic-ink);
-      display: grid;
-      place-items: center;
-      cursor: pointer;
-      padding: 0;
-      box-shadow: 0 8px 24px color-mix(in srgb, var(--mic) 28%, transparent);
-      transition: background 0.35s ease, box-shadow 0.35s ease, color 0.35s ease;
+    #eq-wrap {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      max-width: 100%;
+      gap: 0.4em;
+      margin: 0 0 10px;
+      padding: 0.15em 1.1em;
+      box-sizing: border-box;
+      transform-origin: center center;
     }
-    #mic:focus-visible { outline: 3px solid color-mix(in srgb, var(--mic) 50%, var(--ink)); outline-offset: 4px; }
-    #mic[data-mode="listening"] { animation: pulse 1.4s ease-in-out infinite; }
-    #mic[data-mode="judging"], #mic[data-mode="speaking"] { opacity: 0.7; cursor: default; }
-    #mic svg { width: 34px; height: 34px; fill: currentColor; }
-    @keyframes pulse {
-      0%, 100% { transform: scale(1); }
-      50% { transform: scale(1.06); }
+    #eq-wrap.pop {
+      animation: eq-pop 0.32s ease-out;
+    }
+    @keyframes eq-pop {
+      0% { transform: scale(1); }
+      35% { transform: scale(1.12); }
+      100% { transform: scale(1); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #eq-wrap.pop, #blank.shake, #blank.shake .eq-coef.wrong { animation-duration: 0.01s; }
+    }
+    #blank.shake {
+      animation: eq-shake 0.38s ease-in-out;
+    }
+    #blank.shake .eq-coef.wrong {
+      display: inline-block;
+      animation: eq-shake 0.38s ease-in-out;
+    }
+    @keyframes eq-shake {
+      0%, 100% { transform: translateX(0); }
+      16% { transform: translateX(-6px); }
+      32% { transform: translateX(6px); }
+      48% { transform: translateX(-5px); }
+      64% { transform: translateX(5px); }
+      80% { transform: translateX(-3px); }
+    }
+    #mark {
+      flex: 0 0 auto;
+      width: 1.15em;
+      font-size: 1.85em;
+      line-height: 1;
+      color: var(--ok);
+      font-weight: 700;
+      visibility: hidden;
+      font-family: "Segoe UI Symbol", "Noto Sans Symbols", "PingFang SC", sans-serif;
+    }
+    #mark.on { visibility: visible; }
+    #slots {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px 14px;
+      width: 100%;
+      margin: 2px 0 12px;
+    }
+    .slot {
+      appearance: none;
+      -webkit-appearance: none;
+      min-width: 2.15em;
+      min-height: 2em;
+      padding: 0 0.2em 4px;
+      border: 0;
+      border-bottom: 3px solid var(--slot);
+      border-radius: 0;
+      background: transparent;
+      color: var(--ink);
+      font-family: "Iowan Old Style", "Times New Roman", "Songti SC", serif;
+      font-size: 22px;
+      line-height: 1.15;
+      text-align: center;
+      cursor: pointer;
+      caret-color: transparent;
+    }
+    .slot:focus, .slot.cur {
+      outline: none;
+      background: color-mix(in srgb, var(--slot) 14%, transparent);
+      border-bottom-width: 3.5px;
+    }
+    .slot:focus-visible { outline: 2px solid color-mix(in srgb, var(--slot) 70%, var(--ink)); outline-offset: 3px; }
+    #keypad {
+      flex: 0 0 auto;
+      align-self: flex-end;
+      display: grid;
+      grid-template-columns: repeat(3, 58px);
+      gap: 8px;
+      width: max-content;
+      max-width: 100%;
+      margin-top: 8px;
+      padding: 4px 0 0;
+    }
+    #keypad button {
+      width: 58px;
+      height: 52px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: color-mix(in srgb, var(--bg) 86%, var(--ink) 8%);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+      font-size: 22px;
+      font-weight: 600;
+      cursor: pointer;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+      padding: 0;
+    }
+    #keypad button:active { background: color-mix(in srgb, var(--ink) 10%, var(--bg)); }
+    #keypad button[data-k="del"] {
+      font-size: 15px;
+      letter-spacing: 0.04em;
+      font-weight: 650;
     }
     #status {
       font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
@@ -213,16 +324,6 @@
       word-break: normal;
       overflow-wrap: break-word;
     }
-    #heard {
-      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
-      font-size: 15px;
-      color: var(--ink);
-      margin: 6px 0 0;
-      min-height: 0;
-      width: 100%;
-      max-width: 100%;
-      overflow-wrap: break-word;
-    }
     #task, #prompt, #status, .verdict {
       width: 100%;
       max-width: 100%;
@@ -241,15 +342,17 @@
       line-height: 1.2;
     }
     #blank {
+      flex: 1 1 auto;
+      min-width: 0;
       font-size: clamp(17px, 3.2vw, 28px);
-      margin: 0 0 10px;
+      margin: 0;
     }
     #blank:empty, #howto:empty { display: none; }
     #howto {
       font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
       font-size: 12px;
       color: var(--muted);
-      margin: 0 0 22px;
+      margin: 0 0 10px;
       max-width: 100%;
       letter-spacing: 0.02em;
     }
@@ -279,6 +382,8 @@
       opacity: 0.75;
     }
     .eq-coef { margin-right: 0.04em; color: var(--ok); font-weight: 650; }
+    .eq-coef.fill { color: var(--fill); font-weight: 700; }
+    .eq-coef.wrong { color: var(--bad); font-weight: 700; }
     #answer.eqline { margin-top: 10px; }
     #catalog .eq-formula .eq-blank { width: 0.9em; height: 0.9em; border-width: 1px; border-radius: 2px; }
     #catalog .eq-formula .eq-coef { color: inherit; font-weight: inherit; }
@@ -311,7 +416,7 @@
       margin: 0 0 6px;
       text-decoration: none;
     }
-    #task:empty, #status:empty, .verdict:empty, #heard:empty, #answer:empty { display: none; }
+    #task:empty, #status:empty, .verdict:empty, #answer:empty { display: none; }
   
     @media (max-width: 720px) {
       #catalog-shell { width: 40vw; min-width: 118px; }
@@ -321,7 +426,7 @@
       #catalog button.eq { padding: 7px 4px; }
       main {
         min-height: 0;
-        padding: calc(20px + env(safe-area-inset-top)) 10px calc(24px + env(safe-area-inset-bottom));
+        padding: calc(20px + env(safe-area-inset-top)) 10px calc(12px + env(safe-area-inset-bottom));
       }
       #task {
         font-size: 15px;
@@ -333,10 +438,16 @@
         margin: 0 0 12px;
       }
       #blank { font-size: clamp(15px, 4.4vw, 22px); }
-      #howto { font-size: 11px; margin: 0 0 18px; }
-      #mic { width: 88px; height: 88px; }
-      #mic svg { width: 34px; height: 34px; }
-      #status, #heard, #answer {
+      #howto { font-size: 11px; margin: 0 0 8px; }
+      #mark { font-size: 1.55em; }
+      .slot { font-size: 18px; min-width: 1.9em; }
+      #keypad {
+        grid-template-columns: repeat(3, minmax(52px, 1fr));
+        width: min(220px, 100%);
+        gap: 7px;
+      }
+      #keypad button { width: 100%; height: 48px; }
+      #status, #answer {
         max-width: 100%;
       }
       #answer {
@@ -350,20 +461,33 @@
     <aside id="catalog" aria-label="初中可练习的方程式"></aside>
   </div>
   <main>
-    <p id="task"></p>
-    <p id="prompt"></p>
-    <p id="blank" class="eqline" aria-live="polite"></p>
-    <p id="howto">按顺序说出每个空的数字，如「二、一、二」；系数是 1 也要说。也可以读整条方程式。</p>
-    <button type="button" id="mic" data-mode="idle" aria-label="开始说">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 14a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v5a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.93V21h2v-3.07A7 7 0 0 0 19 11h-2z"/></svg>
-    </button>
-    <p id="status"></p>
-    <p class="verdict" id="verdict"></p>
-    <p id="heard"></p>
-    <p id="answer"></p>
+    <div id="practice">
+      <p id="task"></p>
+      <p id="prompt"></p>
+      <div id="eq-wrap">
+        <p id="blank" class="eqline" aria-live="polite"></p>
+        <span id="mark" aria-hidden="true">✓</span>
+      </div>
+      <div id="slots" role="group" aria-label="系数填空"></div>
+      <p id="howto">在下划线里填每个空的数字，系数是 1 也要填。用右下角键盘输入，全部填完后自动判断。</p>
+      <p id="status"></p>
+      <p class="verdict" id="verdict"></p>
+      <p id="answer"></p>
+    </div>
+    <div id="keypad" role="group" aria-label="数字键盘">
+      <button type="button" data-k="1">1</button>
+      <button type="button" data-k="2">2</button>
+      <button type="button" data-k="3">3</button>
+      <button type="button" data-k="4">4</button>
+      <button type="button" data-k="5">5</button>
+      <button type="button" data-k="6">6</button>
+      <button type="button" data-k="7">7</button>
+      <button type="button" data-k="8">8</button>
+      <button type="button" data-k="9">9</button>
+      <button type="button" data-k="del" aria-label="删除">删除</button>
+      <button type="button" data-k="0">0</button>
+    </div>
   </main>
-  <script>window.SherpaOnnx = window.SherpaOnnx || {};</script>
-  <script src="vendor/sherpa-onnx-asr.js"></script>
   <script>
 function C(id, unit, prompt, answer, left, right, arrow, conds, forbid, variants, accept) {
   return { id, unit, prompt, answer, left, right, arrow, conds: conds || [], forbid: forbid || [], variants: variants || [], accept: accept || [] };
@@ -753,11 +877,16 @@ function eqPlain(card, blank) {
   }).join("");
 }
 
-function renderEq(node, card, blank) {
+function renderEq(node, card, blank, opts) {
   if (!node) return;
   node.innerHTML = "";
   if (!card) return;
+  opts = opts || {};
+  const filled = opts.filled;
+  const showOnes = !!opts.showOnes;
+  const coefClass = opts.coefClass || "eq-coef";
   const parts = eqParts(card, blank);
+  let termI = 0;
   for (let i = 0; i < parts.length; i++) {
     const x = parts[i];
     const span = document.createElement("span");
@@ -776,15 +905,33 @@ function renderEq(node, card, blank) {
       span.appendChild(line);
     } else {
       span.className = "eq-term";
-      if (x.blank) {
+      let showBlank = false;
+      let showCoef = false;
+      let coefText = "";
+      if (filled) {
+        const raw = filled[termI];
+        termI += 1;
+        if (raw == null || raw === "") showBlank = true;
+        else if (Number(raw) === 0) { /* 0: drop the box, show only the formula */ }
+        else {
+          showCoef = true;
+          coefText = String(Number(raw));
+        }
+      } else if (blank) {
+        showBlank = true;
+      } else if (showOnes || x.c !== 1) {
+        showCoef = true;
+        coefText = String(x.c);
+      }
+      if (showBlank) {
         const b = document.createElement("span");
         b.className = "eq-blank";
         b.textContent = "\u00a0";
         span.appendChild(b);
-      } else if (x.c !== 1) {
+      } else if (showCoef) {
         const k = document.createElement("span");
-        k.className = "eq-coef";
-        k.textContent = String(x.c);
+        k.className = coefClass;
+        k.textContent = coefText;
         span.appendChild(k);
       }
       span.appendChild(document.createTextNode(x.f));
@@ -2664,333 +2811,92 @@ function floatToWav(float32, sampleRate) {
 (function () {
   "use strict";
 
-  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   const el = {
     catalog: document.getElementById("catalog"),
     task: document.getElementById("task"),
     prompt: document.getElementById("prompt"),
-    mic: document.getElementById("mic"),
     status: document.getElementById("status"),
     verdict: document.getElementById("verdict"),
     answer: document.getElementById("answer"),
-    heard: document.getElementById("heard"),
     blank: document.getElementById("blank"),
     howto: document.getElementById("howto"),
+    slots: document.getElementById("slots"),
+    mark: document.getElementById("mark"),
+    keypad: document.getElementById("keypad"),
+    wrap: document.getElementById("eq-wrap")
   };
 
   let recs = {};
   let booted = false;
   let card = CARDS[0];
   let mode = "idle";
-  let rec = null;
-  let finals = [];
-  let interims = "";
-  let streamRef = null;
-  let listenTimer = 0;
-  let localAsr = false;
-  let recorder = null;
-  let recognizer = null;
-  let sherpaMod = null;
-  let asrError = "";
-  const MODEL_BYTES = 81828675;
-  const MODEL_IDB_KEY = "paraformer-zh-small-2024-03-09-int8";
-  const MODEL_URLS = [
-    "https://hf-mirror.com/csukuangfj/sherpa-onnx-paraformer-zh-small-2024-03-09/resolve/main/model.int8.onnx",
-    "asr/model.int8.onnx",
-    "https://huggingface.co/csukuangfj/sherpa-onnx-paraformer-zh-small-2024-03-09/resolve/main/model.int8.onnx"
-  ];
+  let inputs = [];
+  let cur = 0;
+  let okTimer = 0;
+  let commitTimer = 0;
+  let popTimer = 0;
+  let shakeTimer = 0;
+  const WAIT_SECOND_DIGIT = 600;
+  const WAIT_COMPLETE_CELL = 220;
+  const POP_MS = 320;
+  const SHAKE_MS = 380;
 
-  function fmtMB(n) {
-    return (n / 1048576).toFixed(0);
-  }
-
-  function setPrepStatus(extra) {
-    const base = "正在准备听写…";
-    setMode("idle", extra ? base + extra : base);
-  }
-
-  function openAsrDb() {
-    return new Promise(function (resolve, reject) {
-      const req = indexedDB.open("gaokao-chem-asr", 1);
-      req.onupgradeneeded = function () {
-        const db = req.result;
-        if (!db.objectStoreNames.contains("files")) db.createObjectStore("files");
-      };
-      req.onsuccess = function () { resolve(req.result); };
-      req.onerror = function () { reject(req.error); };
-    });
-  }
-
-  function idbGet(key) {
-    return openAsrDb().then(function (db) {
-      return new Promise(function (resolve, reject) {
-        const tx = db.transaction("files", "readonly");
-        const r = tx.objectStore("files").get(key);
-        r.onsuccess = function () { resolve(r.result || null); };
-        r.onerror = function () { reject(r.error); };
-      });
-    }).catch(function () { return null; });
-  }
-
-  function idbPut(key, value) {
-    return openAsrDb().then(function (db) {
-      return new Promise(function (resolve, reject) {
-        const tx = db.transaction("files", "readwrite");
-        const r = tx.objectStore("files").put(value, key);
-        r.onsuccess = function () { resolve(); };
-        r.onerror = function () { reject(r.error); };
-      });
-    }).catch(function () { return; });
-  }
-
-  function lookLikeModel(buf) {
-    return buf && buf.byteLength >= 70 * 1048576;
-  }
-
-  function fetchModelFrom(url, onProgress, timeoutMs) {
-    const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
-    let timer = 0;
-    if (ctrl && timeoutMs) {
-      timer = setTimeout(function () { try { ctrl.abort(); } catch (e) {} }, timeoutMs);
-    }
-    const opts = { mode: url.indexOf("http") === 0 ? "cors" : "same-origin", credentials: "omit" };
-    if (ctrl) opts.signal = ctrl.signal;
-    return fetch(url, opts).then(function (res) {
-      if (timer) { clearTimeout(timer); timer = 0; }
-      if (!res.ok) throw new Error("http " + res.status);
-      const total = Number(res.headers.get("content-length")) || MODEL_BYTES;
-      if (!res.body || !res.body.getReader) {
-        return res.arrayBuffer().then(function (buf) {
-          if (onProgress) onProgress(buf.byteLength, total);
-          return buf;
-        });
-      }
-      const reader = res.body.getReader();
-      const chunks = [];
-      let received = 0;
-      function pump() {
-        return reader.read().then(function (part) {
-          if (part.done) {
-            const out = new Uint8Array(received);
-            let o = 0;
-            for (let i = 0; i < chunks.length; i++) { out.set(chunks[i], o); o += chunks[i].length; }
-            return out.buffer;
-          }
-          chunks.push(part.value);
-          received += part.value.length;
-          if (onProgress) onProgress(received, total);
-          return pump();
-        });
-      }
-      return pump();
-    }).finally(function () {
-      if (timer) clearTimeout(timer);
-    });
-  }
-
-  function downloadModel() {
-    return idbGet(MODEL_IDB_KEY).then(function (cached) {
-      if (lookLikeModel(cached)) return cached;
-      let lastErr = null;
-      function tryAt(i) {
-        if (i >= MODEL_URLS.length) {
-          return Promise.reject(lastErr || new Error("model download failed"));
-        }
-        const url = MODEL_URLS[i];
-        setPrepStatus(" 正在下载模型，约 80MB");
-        const timeout = url.indexOf("asr/") === 0 ? 180000 : 45000;
-        return fetchModelFrom(url, function (got, total) {
-          const t = total || MODEL_BYTES;
-          const pct = Math.min(99, Math.floor(got * 100 / t));
-          setPrepStatus(" " + pct + "%（" + fmtMB(got) + "/" + fmtMB(t) + " MB）");
-        }, timeout).then(function (buf) {
-          if (!lookLikeModel(buf)) throw new Error("bad model size");
-          return idbPut(MODEL_IDB_KEY, buf).then(function () { return buf; });
-        }).catch(function (err) {
-          lastErr = err;
-          return tryAt(i + 1);
-        });
-      }
-      return tryAt(0);
-    });
-  }
-
-  function loadWasmModule() {
-    return new Promise(function (resolve, reject) {
-      let done = false;
-      function finish(err, mod) {
-        if (done) return;
-        done = true;
-        if (timer) clearTimeout(timer);
-        if (err) reject(err);
-        else resolve(mod);
-      }
-      function ready(mod) {
-        if (!mod || typeof mod.FS === "undefined") {
-          finish(new Error("wasm fs missing"));
-          return;
-        }
-        finish(null, mod);
-      }
-      const existing = window.Module;
-      if (existing && existing.calledRun && existing.FS) {
-        ready(existing);
-        return;
-      }
-      const prevInit = existing && existing.onRuntimeInitialized;
-      window.Module = {
-        locateFile: function (path) { return "vendor/" + path; },
-        onRuntimeInitialized: function () {
-          if (typeof prevInit === "function") try { prevInit(); } catch (e) {}
-          ready(window.Module);
-        }
-      };
-      const s = document.createElement("script");
-      s.src = "vendor/sherpa-onnx-wasm-combined.js";
-      s.async = true;
-      s.onerror = function () { finish(new Error("wasm js")); };
-      document.head.appendChild(s);
-      var timer = setTimeout(function () {
-        finish(new Error("wasm timeout"));
-      }, 120000);
-    });
-  }
-
-  function writeFs(mod, path, data) {
-    const parts = path.split("/").filter(Boolean);
-    let dir = "";
-    for (let i = 0; i < parts.length - 1; i++) {
-      dir += "/" + parts[i];
-      try { mod.FS.mkdir(dir); } catch (e) {}
-    }
-    const bytes = data instanceof Uint8Array ? data : new Uint8Array(data);
-    mod.FS.writeFile(path, bytes);
-  }
-
-  function createRecognizer(mod) {
-    if (typeof OfflineRecognizer !== "function") throw new Error("missing OfflineRecognizer");
-    const rec = new OfflineRecognizer({
-      featConfig: { sampleRate: 16000, featureDim: 80 },
-      modelConfig: {
-        paraformer: { model: "/asr/model.int8.onnx" },
-        tokens: "/asr/tokens.txt",
-        numThreads: 1,
-        provider: "cpu",
-        modelType: "paraformer",
-        debug: 0
-      },
-      decodingMethod: "greedy_search"
-    }, mod);
-    if (!rec || !rec.handle) throw new Error("recognizer failed");
-    return rec;
-  }
-
-  function transcribePcm(samples) {
-    if (!recognizer) throw new Error("asr not ready");
-    const stream = recognizer.createStream();
-    try {
-      stream.acceptWaveform(16000, samples);
-      recognizer.decode(stream);
-      const result = recognizer.getResult(stream);
-      return result && result.text ? String(result.text) : "";
-    } finally {
-      try { stream.free(); } catch (e) {}
+  function clearOkTimer() {
+    if (okTimer) {
+      clearTimeout(okTimer);
+      okTimer = 0;
     }
   }
 
-  function prepareAsr() {
-    setPrepStatus("");
-    return loadWasmModule().then(function (mod) {
-      sherpaMod = mod;
-      setPrepStatus(" 正在加载词表");
-      return fetch("asr/tokens.txt", { cache: "force-cache" }).then(function (r) {
-        if (!r.ok) throw new Error("tokens");
-        return r.arrayBuffer();
-      }).then(function (tokens) {
-        writeFs(mod, "/asr/tokens.txt", tokens);
-        return downloadModel();
-      }).then(function (modelBuf) {
-        setPrepStatus(" 正在加载识别模型");
-        writeFs(mod, "/asr/model.int8.onnx", modelBuf);
-        recognizer = createRecognizer(mod);
-        localAsr = true;
-        asrError = "";
-        showCard();
-      });
-    }).catch(function (err) {
-      localAsr = false;
-      asrError = (err && err.message) ? String(err.message) : "load failed";
-      setMode("idle", "听写还没准备好。请检查网络后刷新，首次需要下载约 80MB 模型。也可换 Chrome、Edge 或 Safari 再试。");
-    });
+  function clearCommitTimer() {
+    if (commitTimer) {
+      clearTimeout(commitTimer);
+      commitTimer = 0;
+    }
   }
 
-  function isSecureEnough() {
-    if (window.isSecureContext) return true;
-    const h = location.hostname;
-    return h === "localhost" || h === "127.0.0.1" || h === "[::1]";
+  function clearPopTimer() {
+    if (popTimer) {
+      clearTimeout(popTimer);
+      popTimer = 0;
+    }
+    if (el.wrap) el.wrap.classList.remove("pop");
   }
 
-  function isQuark() {
-    return /Quark|QuarkPC|quark/i.test(navigator.userAgent || "");
+  function clearShakeTimer() {
+    if (shakeTimer) {
+      clearTimeout(shakeTimer);
+      shakeTimer = 0;
+    }
+    if (el.blank) el.blank.classList.remove("shake");
   }
 
   function setMode(next, statusText) {
     mode = next;
-    el.mic.setAttribute("data-mode", next);
-    el.mic.setAttribute("aria-label", next === "listening" ? "停止收音" : "开始说");
-    if (statusText != null) el.status.textContent = statusText;
-  }
-
-  const MIC_COLORS = [
-    { bg: "#9c3b2e", ink: "#fffaf6" },
-    { bg: "#2f5d8c", ink: "#fffaf6" },
-    { bg: "#6b3f8f", ink: "#fffaf6" },
-    { bg: "#b25a12", ink: "#fffaf6" },
-    { bg: "#1f6b5a", ink: "#fffaf6" },
-    { bg: "#8a3a62", ink: "#fffaf6" }
-  ];
-  const MIC_COLORS_DARK = [
-    { bg: "#c45a4b", ink: "#1c1916" },
-    { bg: "#6ea0d4", ink: "#1c1916" },
-    { bg: "#b58ad8", ink: "#1c1916" },
-    { bg: "#e0a05a", ink: "#1c1916" },
-    { bg: "#5cbc9a", ink: "#1c1916" },
-    { bg: "#e08ab0", ink: "#1c1916" }
-  ];
-  let micHue = 0;
-  let micHueCard = "";
-
-  function paintMic() {
-    if (!el.mic || !card) return;
-    if (micHueCard && micHueCard !== card.id) {
-      micHue = (micHue + 1) % MIC_COLORS.length;
-    }
-    micHueCard = card.id;
-    const dark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
-    const c = (dark ? MIC_COLORS_DARK : MIC_COLORS)[micHue];
-    el.mic.style.setProperty("--mic", c.bg);
-    el.mic.style.setProperty("--mic-ink", c.ink);
+    if (statusText != null && el.status) el.status.textContent = statusText;
   }
 
   function showCard() {
+    clearOkTimer();
+    clearCommitTimer();
+    clearPopTimer();
+    clearShakeTimer();
     if (el.task) el.task.textContent = taskHint(card);
     el.prompt.textContent = shortPrompt(card);
     renderEq(el.blank, card, true);
     fitLine(el.blank);
+    if (el.mark) el.mark.classList.remove("on");
     el.verdict.textContent = "";
     el.verdict.className = "verdict";
     el.answer.textContent = "";
     el.answer.className = "";
-    el.heard.textContent = "";
-    paintMic();
+    const n = cardCoeffs(card).length;
+    inputs = [];
+    for (let i = 0; i < n; i++) inputs.push("");
+    cur = 0;
+    renderSlots();
     markActive();
-    if (!isSecureEnough()) {
-      setMode("idle", "请用 Chrome、Edge 或 Safari 打开后再说。当前页面不能使用麦克风。");
-    } else if (isQuark()) {
-      setMode("idle", "请不要用夸克。请用 Chrome 或 Edge 打开本页后再说。");
-    } else {
-      setMode("idle", localAsr ? "" : (asrError ? "听写还没准备好。请检查网络后刷新，首次需要下载约 80MB 模型。" : "正在准备听写…"));
-    }
+    setMode("idle", "");
   }
 
   function catalogOrder() {
@@ -3146,479 +3052,282 @@ function floatToWav(float32, sampleRate) {
   }
 
   function selectCard(id) {
-    if (mode === "judging") return;
-    if (mode === "listening") stopListen(false);
+    if (mode === "ok") clearOkTimer();
     const found = CARDS.filter(function (c) { return c.id === id; })[0];
     if (!found) return;
     card = found;
     showCard();
   }
 
-  function pickVoice() {
-    const voices = window.speechSynthesis ? window.speechSynthesis.getVoices() : [];
-    if (!voices.length) return null;
-    function score(v) {
-      const n = ((v.name || "") + " " + (v.lang || "")).toLowerCase();
-      if (!/zh|chinese|中文|huayu|cmn/.test(n) && !/^zh/i.test(v.lang || "")) return -1;
-      let s = 10;
-      if (/xiaoshuang|晓双|yaoyao|瑶瑶|yunxia|云夏|kangkang|康康|child|kid|童/.test(n)) s += 100;
-      if (/xiaoxiao|晓晓|xiaoyi|晓伊|xiaoyou|晓悠/.test(n)) s += 40;
-      if (/natural|online|neural/.test(n)) s += 8;
-      if (/zh-cn|zh_cn|zh-hans/.test(n)) s += 5;
-      return s;
-    }
-    let best = null, bestS = -1;
-    for (let i = 0; i < voices.length; i++) {
-      const sc = score(voices[i]);
-      if (sc > bestS) { bestS = sc; best = voices[i]; }
-    }
-    return best;
-  }
-
-  function isChildVoice(v) {
-    const n = v ? ((v.name || "") + " " + (v.lang || "")).toLowerCase() : "";
-    return /xiaoshuang|晓双|yaoyao|瑶瑶|yunxia|云夏|kangkang|康康|child|kid|童/.test(n);
-  }
-
-  function voiceStyle() {
-    const v = pickVoice();
-    const child = isChildVoice(v);
-    return { voice: v, pitch: child ? 1.16 : 1.4, rateTalk: child ? 1.12 : 1.16, rateAnswer: child ? 0.98 : 1.0 };
-  }
-
-  let voiceAudio = null;
-
-  function stopVoice() {
-    if (window.speechSynthesis) {
-      try { window.speechSynthesis.cancel(); } catch (e) {}
-    }
-    if (voiceAudio) {
-      try {
-        voiceAudio.onended = null;
-        voiceAudio.onerror = null;
-        voiceAudio.pause();
-        voiceAudio.src = "";
-      } catch (e) {}
-      voiceAudio = null;
-    }
-  }
-
-  function playHuman(src) {
-    return new Promise(function (resolve) {
-      try {
-        const a = new Audio(src);
-        voiceAudio = a;
-        let done = false;
-        function finish(ok) {
-          if (done) return;
-          done = true;
-          resolve(ok);
-        }
-        a.onended = function () { finish(true); };
-        a.onerror = function () { finish(false); };
-        const p = a.play();
-        if (p && p.catch) p.catch(function () { finish(false); });
-      } catch (e) {
-        resolve(false);
-      }
-    });
-  }
-
-  function speakSynth(text, rate, pitch) {
-    return new Promise(function (resolve) {
-      if (!window.speechSynthesis || !text) { resolve(); return; }
-      const style = voiceStyle();
-      const u = new SpeechSynthesisUtterance(text);
-      u.lang = "zh-CN";
-      u.rate = rate != null ? rate : style.rateTalk;
-      u.pitch = pitch != null ? pitch : style.pitch;
-      if (style.voice) u.voice = style.voice;
-      u.onend = function () { resolve(); };
-      u.onerror = function () { resolve(); };
-      window.speechSynthesis.speak(u);
-      setTimeout(function () { resolve(); }, Math.max(2500, String(text).length * 320));
-    });
-  }
-
-  function speakParts(parts, done) {
-    if (!parts || !parts.length) {
-      if (done) done();
-      return;
-    }
-    stopVoice();
-    const style = voiceStyle();
-    let i = 0;
-    let finished = false;
-    function finish() {
-      if (finished) return;
-      finished = true;
-      if (done) done();
-    }
-    function next() {
-      if (i >= parts.length) { finish(); return; }
-      const part = parts[i++];
-      const text = part.text || "";
-      if (part.file) {
-        playHuman("voice/" + part.file + ".mp3").then(function (ok) {
-          if (ok) next();
-          else speakSynth(text, part.rate, part.pitch).then(next);
+  function renderSlots() {
+    if (!el.slots) return;
+    el.slots.innerHTML = "";
+    for (let i = 0; i < inputs.length; i++) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "slot" + (i === cur ? " cur" : "");
+      b.textContent = inputs[i];
+      b.setAttribute("aria-label", "第" + (i + 1) + "个系数");
+      b.tabIndex = -1;
+      (function (idx) {
+        b.addEventListener("click", function () {
+          if (mode === "ok" || mode === "pop" || mode === "shake") return;
+          clearCommitTimer();
+          cur = idx;
+          highlightSlots();
         });
-        return;
-      }
-      speakSynth(text, part.rate != null ? part.rate : style.rateTalk, part.pitch != null ? part.pitch : style.pitch).then(next);
-    }
-    next();
-    let total = 0;
-    for (let k = 0; k < parts.length; k++) total += String(parts[k].text || parts[k].file || "").length + 8;
-    setTimeout(finish, Math.max(8000, total * 400));
-  }
-
-  function speak(text, done) {
-    speakParts([{ text: text }], done);
-  }
-
-  function releaseMic() {
-    if (streamRef) {
-      streamRef.getTracks().forEach(function (t) { t.stop(); });
-      streamRef = null;
+      })(i);
+      el.slots.appendChild(b);
     }
   }
 
-  function stopListen(submit) {
-    if (listenTimer) {
-      clearTimeout(listenTimer);
-      listenTimer = 0;
-    }
-    if (rec) {
-      try { rec.onresult = null; rec.onend = null; rec.onerror = null; rec.stop(); } catch (e) {}
-      rec = null;
-    }
-    const recoder = recorder;
-    recorder = null;
-    if (recoder && recoder.stop) {
-      recoder.stop().then(function (blob) {
-        releaseMic();
-        if (submit) recognizeBlob(blob);
-        else setMode("idle", "");
-      }).catch(function () {
-        releaseMic();
-        if (submit) judge([]);
-        else setMode("idle", "");
-      });
-      return;
-    }
-    releaseMic();
-    if (submit) {
-      const texts = finals.slice();
-      if (interims && texts.indexOf(interims) < 0) texts.unshift(interims);
-      judge(texts);
+  function highlightSlots() {
+    if (!el.slots) return;
+    const nodes = el.slots.querySelectorAll(".slot");
+    for (let i = 0; i < nodes.length; i++) {
+      nodes[i].classList.toggle("cur", i === cur);
+      if (nodes[i].textContent !== inputs[i]) nodes[i].textContent = inputs[i];
     }
   }
 
-  function recognizeBlob(blob) {
-    if (!blob || blob.size < 200 || (typeof blob._peak === "number" && blob._peak < 0.01)) {
-      setMode("idle", "没录到声音。请点红按钮后马上大声说，说完再点一次。");
-      (function () { const i = Date.now() % MISS_LINES.length; speakParts([{ file: "miss-" + i, text: MISS_LINES[i] }]); }());
-      return;
-    }
-    setMode("judging", "正在识别…");
-    const pcm = blob._pcm;
-    Promise.resolve(pcm || null).then(function (samples) {
-      if (samples && samples.length) return samples;
-      return decodeBlobToWav(blob).then(function (wav) { return wav._pcm; });
-    }).then(function (samples) {
-      if (!samples || !samples.length) throw new Error("empty pcm");
-      return transcribePcm(samples);
-    }).then(function (text) {
-      text = String(text || "").trim();
-      if (!text) {
-        setMode("idle", "识别没有得到文字。请靠近麦克风，稍慢、大声再说一次。");
-        (function () { const i = Date.now() % MISS_LINES.length; speakParts([{ file: "miss-" + i, text: MISS_LINES[i] }]); }());
-        return;
-      }
-      judge([text]);
-    }).catch(function () {
-      setMode("idle", "识别失败，请再试一次，或换 Chrome、Edge 或 Safari。");
-    });
-  }
-
-  function judge(texts) {
-    const clean = texts.map(function (t) { return String(t || "").trim(); }).filter(Boolean);
-    setMode("judging", "正在判断…");
-    if (!clean.length) {
-      setMode("idle", "没听到话。请点按钮后马上开始说，一口气说完。");
-      (function () { const i = Date.now() % MISS_LINES.length; speakParts([{ file: "miss-" + i, text: MISS_LINES[i] }]); }());
-      return;
-    }
-    el.heard.textContent = fixSTT(clean[0]);
-    const result = gradeBlank(card, clean);
-    if (result.heard) el.heard.textContent = result.heard;
-    const ok = result.ok;
-    recs[card.id] = applyResult(recs[card.id], ok, Date.now());
-    if (booted) saveRecs(recs);
-    el.verdict.textContent = ok ? "对了" : "错了";
-    el.verdict.className = "verdict " + (ok ? "ok" : "bad");
-    if (ok) {
-      renderEq(el.blank, card, false);
-      fitLine(el.blank);
-    } else {
-      renderEq(el.answer, card, false);
-      el.answer.className = "eqline";
-      fitLine(el.answer);
-    }
-    markActive();
-    setMode("speaking", ok ? "对了" : "错了，正在读出正确答案");
-    const seed = Date.now();
-    const style = voiceStyle();
-    if (ok) {
-      const i = Math.abs(seed) % OK_LINES.length;
-      speakParts([
-        { file: "ding", text: "" },
-        { file: "ok-" + i, text: OK_LINES[i], rate: style.rateTalk, pitch: style.pitch }
-      ], function () {
-        setTimeout(function () { nextCard(); }, 400);
-      });
-    } else {
-      const i = Math.abs(seed) % BAD_LEAD.length;
-      speakParts([
-        { file: "bad-" + i, text: BAD_LEAD[i], rate: style.rateTalk, pitch: style.pitch },
-        { file: (APP_MODE === "junior" ? "ans-" : "gk-") + card.id, text: (APP_MODE === "junior" ? "" : coeffSpeakText(card)) + answerSpeech(card) + "。", rate: style.rateAnswer, pitch: style.pitch }
-      ], function () {
-        setMode("idle", "对照正确答案后，再点按钮说一次系数。");
-      });
-    }
-  }
-
-  function hookRecognition(recognition) {
-    recognition.lang = "zh-CN";
-    recognition.interimResults = true;
-    recognition.continuous = true;
-    recognition.maxAlternatives = 3;
-    recognition.onresult = function (ev) {
-      interims = "";
-      for (let i = ev.resultIndex; i < ev.results.length; i++) {
-        const res = ev.results[i];
-        const alts = [];
-        for (let j = 0; j < res.length; j++) alts.push(res[j].transcript);
-        if (res.isFinal) {
-          finals.push(res[0].transcript);
-          for (let j = 1; j < alts.length; j++) finals.push(alts[j]);
-        } else {
-          interims = res[0].transcript;
-        }
-      }
-      const show = fixSTT((finals[0] || interims || "").trim());
-      if (show) el.heard.textContent = show;
-    };
-    recognition.onerror = function (ev) {
-      const err = ev && ev.error;
-      if (listenTimer) { clearTimeout(listenTimer); listenTimer = 0; }
-      rec = null;
-      releaseMic();
-      if (err === "no-speech") {
-        setMode("idle", "没听到话。请点按钮后马上开始说，一口气说完。");
-        (function () { const i = Date.now() % MISS_LINES.length; speakParts([{ file: "miss-" + i, text: MISS_LINES[i] }]); }());
-        return;
-      }
-      if (err === "aborted") {
-        return;
-      }
-      if (err === "not-allowed" || err === "service-not-allowed") {
-        setMode("idle", "请允许使用麦克风后再说。");
-        return;
-      }
-      if (err === "network") {
-        setMode("idle", "听写连不上识别服务。请改用 Chrome 或 Edge，并确认能上网。");
-        return;
-      }
-      setMode("idle", "听写出错，请换 Chrome 或 Edge 再试。");
-    };
-    recognition.onend = function () {
-      if (mode !== "listening") return;
-      stopListen(true);
-    };
-  }
-
-  function beginRecognition() {
-    finals = [];
-    interims = "";
-    el.heard.textContent = "";
+  function clearAttemptView() {
+    if (!el.answer || !el.answer.firstChild) return;
+    el.answer.textContent = "";
+    el.answer.className = "";
     el.verdict.textContent = "";
     el.verdict.className = "verdict";
-    el.answer.textContent = "";
-    rec = new SR();
-    hookRecognition(rec);
-    try {
-      rec.start();
-    } catch (e) {
-      setMode("idle", "无法开始听写，请换 Chrome 或 Edge 再试。");
-      releaseMic();
+    renderEq(el.blank, card, true);
+    fitLine(el.blank);
+  }
+
+  function nextEmpty(from) {
+    for (let i = from; i < inputs.length; i++) {
+      if (inputs[i] === "") return i;
+    }
+    return -1;
+  }
+
+  function allFilled() {
+    if (!inputs.length) return false;
+    for (let i = 0; i < inputs.length; i++) {
+      if (inputs[i] === "") return false;
+    }
+    return true;
+  }
+
+  function cellComplete(s) {
+    if (!s) return false;
+    if (s.length >= 2) return true;
+    return s === "0";
+  }
+
+  function advanceIfPossible(from) {
+    const nxt = nextEmpty(from + 1);
+    if (nxt >= 0) {
+      cur = nxt;
       return;
     }
-    setMode("listening", "正在听…");
-    listenTimer = setTimeout(function () {
-      if (mode === "listening") stopListen(true);
-    }, 15000);
+    const any = nextEmpty(0);
+    if (any >= 0) cur = any;
   }
 
-  function peakOf(samples) {
-    let peak = 0;
-    for (let i = 0; i < samples.length; i++) {
-      const a = Math.abs(samples[i]);
-      if (a > peak) peak = a;
+  function scheduleAfterInput(edited) {
+    clearCommitTimer();
+    const complete = cellComplete(inputs[edited]);
+    if (allFilled()) {
+      const delay = complete ? WAIT_COMPLETE_CELL : WAIT_SECOND_DIGIT;
+      commitTimer = setTimeout(function () {
+        commitTimer = 0;
+        if (mode === "ok" || mode === "pop" || mode === "shake") return;
+        if (!allFilled()) return;
+        beginSubmit();
+      }, delay);
+      return;
     }
-    return peak;
-  }
-
-  function wavFromSamples(samples) {
-    const blob = floatToWav(samples, 16000);
-    blob._peak = peakOf(samples);
-    blob._samples = samples.length;
-    blob._pcm = samples;
-    return blob;
-  }
-
-  function decodeBlobToWav(blob) {
-    return blob.arrayBuffer().then(function (buf) {
-      const AudioCtx = window.AudioContext || window.webkitAudioContext;
-      const ctx = new AudioCtx();
-      const resume = (ctx.state === "suspended" && ctx.resume) ? ctx.resume() : Promise.resolve();
-      return resume.then(function () {
-        return ctx.decodeAudioData(buf.slice(0));
-      }).then(function (audio) {
-        const samples = resampleTo16k(audio.getChannelData(0), audio.sampleRate);
-        if (ctx.close) try { ctx.close(); } catch (e) {}
-        return wavFromSamples(samples);
-      }).catch(function (err) {
-        if (ctx.close) try { ctx.close(); } catch (e2) {}
-        throw err;
-      });
-    });
-  }
-
-  function startScriptProcessorRecorder(stream) {
-    const AudioCtx = window.AudioContext || window.webkitAudioContext;
-    const ctx = new AudioCtx();
-    const ready = (ctx.state === "suspended" && ctx.resume) ? ctx.resume() : Promise.resolve();
-    return ready.then(function () {
-      const source = ctx.createMediaStreamSource(stream);
-      const node = ctx.createScriptProcessor(4096, 1, 1);
-      const chunks = [];
-      node.onaudioprocess = function (e) {
-        chunks.push(new Float32Array(e.inputBuffer.getChannelData(0)));
-      };
-      const mute = ctx.createGain();
-      mute.gain.value = 0;
-      source.connect(node);
-      node.connect(mute);
-      mute.connect(ctx.destination);
-      return {
-        ready: Promise.resolve(),
-        stop: function () {
-          try { node.disconnect(); } catch (e) {}
-          try { source.disconnect(); } catch (e) {}
-          try { mute.disconnect(); } catch (e) {}
-          const samples = resampleTo16k(mergeFloat32(chunks), ctx.sampleRate || 48000);
-          const closing = ctx.close ? ctx.close() : Promise.resolve();
-          return closing.then(function () { return wavFromSamples(samples); }).catch(function () { return wavFromSamples(samples); });
-        }
-      };
-    });
-  }
-
-  function startMediaRecorder(stream) {
-    if (!window.MediaRecorder) return null;
-    const types = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4"];
-    let mime = "";
-    for (let i = 0; i < types.length; i++) {
-      if (MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(types[i])) { mime = types[i]; break; }
+    if (complete) {
+      advanceIfPossible(edited);
+      renderSlots();
+      return;
     }
-    let rec;
-    try { rec = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream); }
-    catch (e) { return null; }
-    const parts = [];
-    rec.ondataavailable = function (e) { if (e.data && e.data.size) parts.push(e.data); };
-    try { rec.start(200); } catch (e) { return null; }
-    return {
-      ready: Promise.resolve(),
-      stop: function () {
-        return new Promise(function (resolve, reject) {
-          rec.onstop = function () {
-            const blob = new Blob(parts, { type: rec.mimeType || "audio/webm" });
-            if (!blob.size) { reject(new Error("empty media")); return; }
-            decodeBlobToWav(blob).then(resolve).catch(reject);
-          };
-          try { if (rec.state !== "inactive") rec.stop(); } catch (e) { reject(e); }
-        });
+    commitTimer = setTimeout(function () {
+      commitTimer = 0;
+      if (mode === "ok" || mode === "pop" || mode === "shake") return;
+      if (allFilled()) {
+        beginSubmit();
+        return;
       }
-    };
+      if (inputs[edited] && cur === edited) {
+        advanceIfPossible(edited);
+        renderSlots();
+      }
+    }, WAIT_SECOND_DIGIT);
   }
 
-  function startLocalRecorder(stream) {
-    const media = startMediaRecorder(stream);
-    if (media) return Promise.resolve(media);
-    return startScriptProcessorRecorder(stream);
+  function typeDigit(d) {
+    if (mode === "ok" || mode === "pop" || mode === "shake") return;
+    if (!/^[0-9]$/.test(String(d))) return;
+    clearAttemptView();
+    clearCommitTimer();
+    if (!inputs.length) return;
+    if (cur < 0 || cur >= inputs.length) cur = 0;
+    if (cellComplete(inputs[cur])) {
+      const nxt = nextEmpty(cur + 1);
+      if (nxt < 0) return;
+      cur = nxt;
+    }
+    if (inputs[cur].length >= 2) return;
+    inputs[cur] += String(d);
+    const edited = cur;
+    if (cellComplete(inputs[cur])) advanceIfPossible(cur);
+    renderSlots();
+    scheduleAfterInput(edited);
   }
 
-  function startListen() {
-    if (!isSecureEnough()) {
-      setMode("idle", "请用 Chrome、Edge 或 Safari 打开后再说。当前页面不能使用麦克风。");
-      return;
+  function delDigit() {
+    if (mode === "ok" || mode === "pop" || mode === "shake") return;
+    clearAttemptView();
+    clearCommitTimer();
+    if (!inputs.length) return;
+    if (cur < 0 || cur >= inputs.length) cur = Math.max(0, inputs.length - 1);
+    if (inputs[cur]) {
+      inputs[cur] = inputs[cur].slice(0, -1);
+    } else if (cur > 0) {
+      cur -= 1;
+      if (inputs[cur]) inputs[cur] = inputs[cur].slice(0, -1);
     }
-    if (isQuark()) {
-      setMode("idle", "请不要用夸克。请用 Chrome 或 Edge 打开本页后再说。");
-      return;
+    renderSlots();
+    if (allFilled()) scheduleAfterInput(cur);
+  }
+
+  function playDing(done) {
+    try {
+      const a = new Audio("voice/ding.mp3");
+      let finished = false;
+      function finish() {
+        if (finished) return;
+        finished = true;
+        if (done) done();
+      }
+      a.addEventListener("ended", finish);
+      a.addEventListener("error", finish);
+      const p = a.play();
+      if (p && p.catch) p.catch(function () { finish(); });
+      setTimeout(finish, 2000);
+    } catch (e) {
+      if (done) done();
     }
-    if (!localAsr) {
-      setMode("idle", asrError
-        ? "听写还没准备好。请检查网络后刷新，首次需要下载约 80MB 模型。"
-        : "正在准备听写，请稍等…");
-      return;
+  }
+
+  function readFilled() {
+    const out = [];
+    for (let i = 0; i < inputs.length; i++) {
+      out.push(inputs[i] === "" ? null : Number(inputs[i]));
     }
-    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-      setMode("idle", "当前浏览器不能用麦克风，请换 Chrome 或 Edge。");
-      return;
+    return out;
+  }
+
+  function coeffsMatch(filled, exp) {
+    if (!exp || filled.length !== exp.length) return false;
+    for (let i = 0; i < exp.length; i++) {
+      if (filled[i] == null || filled[i] !== exp[i]) return false;
     }
-    setMode("listening", "请允许麦克风…");
-    const beginWith = function (stream) {
-      streamRef = stream;
-      Promise.resolve(startLocalRecorder(stream)).then(function (recoder) {
-        recorder = recoder;
-        function beginHear() {
-          setMode("listening", "正在听…说完再点一次按钮");
-          listenTimer = setTimeout(function () {
-            if (mode === "listening") stopListen(true);
-          }, 15000);
-        }
-        if (recorder && recorder.ready && recorder.ready.then) recorder.ready.then(beginHear).catch(beginHear);
-        else beginHear();
-      }).catch(function () {
-        releaseMic();
-        setMode("idle", "录音无法开始，请换 Chrome 或 Edge 再试。");
+    return true;
+  }
+
+  function beginSubmit() {
+    if (mode === "ok" || mode === "pop" || mode === "shake") return;
+    if (!card || !allFilled()) return;
+    const filled = readFilled();
+    renderEq(el.blank, card, true, { filled: filled, coefClass: "eq-coef fill" });
+    fitLine(el.blank);
+    setMode("pop", "");
+    if (popTimer) { clearTimeout(popTimer); popTimer = 0; }
+    if (el.wrap) {
+      el.wrap.classList.remove("pop");
+      void el.wrap.offsetWidth;
+      el.wrap.classList.add("pop");
+    }
+    popTimer = setTimeout(function () {
+      popTimer = 0;
+      if (el.wrap) el.wrap.classList.remove("pop");
+      judgeFilled(filled);
+    }, POP_MS);
+  }
+
+  function judgeFilled(filled) {
+    if (!card) return;
+    const exp = cardCoeffs(card);
+    const ok = coeffsMatch(filled, exp);
+    renderEq(el.blank, card, true, { filled: filled, coefClass: "eq-coef " + (ok ? "fill" : "wrong") });
+    fitLine(el.blank);
+    recs[card.id] = applyResult(recs[card.id], ok, Date.now());
+    if (booted) saveRecs(recs);
+    markActive();
+    if (ok) {
+      el.verdict.textContent = "";
+      el.verdict.className = "verdict";
+      el.answer.textContent = "";
+      el.answer.className = "";
+      if (el.mark) el.mark.classList.add("on");
+      setMode("ok", "");
+      playDing(function () {
+        okTimer = setTimeout(function () {
+          okTimer = 0;
+          nextCard();
+        }, 1000);
       });
-    };
-    navigator.mediaDevices.getUserMedia({ audio: true }).then(beginWith).catch(function () {
-      setMode("idle", "请允许使用麦克风后再说。");
+    } else {
+      if (el.mark) el.mark.classList.remove("on");
+      el.answer.textContent = "";
+      el.answer.className = "";
+      setMode("shake", "");
+      if (el.blank) {
+        el.blank.classList.remove("shake");
+        void el.blank.offsetWidth;
+        el.blank.classList.add("shake");
+      }
+      if (shakeTimer) { clearTimeout(shakeTimer); shakeTimer = 0; }
+      shakeTimer = setTimeout(function () {
+        shakeTimer = 0;
+        if (el.blank) el.blank.classList.remove("shake");
+        renderEq(el.answer, card, false, { showOnes: true, coefClass: "eq-coef" });
+        el.answer.className = "eqline";
+        fitLine(el.answer);
+        setMode("idle", "");
+      }, SHAKE_MS);
+    }
+  }
+
+  if (el.keypad) {
+    el.keypad.addEventListener("click", function (ev) {
+      const btn = ev.target && ev.target.closest ? ev.target.closest("button[data-k]") : null;
+      if (!btn) return;
+      ev.preventDefault();
+      const k = btn.getAttribute("data-k");
+      if (k === "del") delDigit();
+      else typeDigit(k);
     });
   }
 
-  function onMic() {
-    if (mode === "listening") {
-      stopListen(true);
-      return;
+  document.addEventListener("keydown", function (ev) {
+    if (ev.altKey || ev.ctrlKey || ev.metaKey) return;
+    const t = ev.target;
+    if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable)) return;
+    const key = ev.key;
+    if (key >= "0" && key <= "9") {
+      ev.preventDefault();
+      typeDigit(key);
+    } else if (key === "Backspace") {
+      ev.preventDefault();
+      delDigit();
+    } else if (key === "ArrowLeft") {
+      ev.preventDefault();
+      if (mode !== "ok" && cur > 0) { cur -= 1; highlightSlots(); }
+    } else if (key === "ArrowRight") {
+      ev.preventDefault();
+      if (mode !== "ok" && cur < inputs.length - 1) { cur += 1; highlightSlots(); }
     }
-    if (mode === "judging" || mode === "speaking") return;
-    startListen();
-  }
-
-  el.mic.addEventListener("click", onMic);
-  if (window.speechSynthesis) {
-    window.speechSynthesis.getVoices();
-    window.speechSynthesis.onvoiceschanged = function () {
-      window.speechSynthesis.getVoices();
-    };
-  }
-
+  });
 
   recs = loadRecs();
   booted = true;
@@ -3638,7 +3347,6 @@ function floatToWav(float32, sampleRate) {
   }
   card = nextUnpassed("") || catalogOrder()[0] || CARDS[0];
   showCard();
-  prepareAsr();
 })();
 
   </script>
