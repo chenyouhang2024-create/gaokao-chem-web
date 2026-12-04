@@ -2844,6 +2844,7 @@ function floatToWav(float32, sampleRate) {
   let popTimer = 0;
   let shakeTimer = 0;
   let replaceOnType = false;
+  let retryFresh = false;
   const POP_MS = 320;
   const SHAKE_MS = 380;
 
@@ -2901,6 +2902,7 @@ function floatToWav(float32, sampleRate) {
     for (let i = 0; i < n; i++) inputs.push("");
     cur = 0;
     replaceOnType = false;
+    retryFresh = false;
     renderSlots();
     markActive();
     setMode("idle", "");
@@ -3092,9 +3094,10 @@ function floatToWav(float32, sampleRate) {
     if (mode === "ok" || mode === "pop" || mode === "shake") return;
     if (idx < 0 || idx >= inputs.length) return;
     clearCommitTimer();
-    clearAttemptView();
-    cur = idx;
+    retryFresh = false;
     replaceOnType = true;
+    cur = idx;
+    clearQuestionBoxes();
     highlightSlots();
   }
 
@@ -3108,10 +3111,7 @@ function floatToWav(float32, sampleRate) {
     }
   }
 
-  function clearAttemptView() {
-    if (!el.answer || !el.answer.firstChild) return;
-    el.answer.textContent = "";
-    el.answer.className = "";
+  function clearQuestionBoxes() {
     el.verdict.textContent = "";
     el.verdict.className = "verdict";
     renderEq(el.blank, card, true);
@@ -3151,14 +3151,23 @@ function floatToWav(float32, sampleRate) {
   function typeDigit(d) {
     if (mode === "ok" || mode === "pop" || mode === "shake") return;
     if (!/^[0-9]$/.test(String(d))) return;
-    clearAttemptView();
     clearCommitTimer();
     if (!inputs.length) return;
-    if (cur < 0 || cur >= inputs.length) cur = 0;
-    if (replaceOnType) {
-      inputs[cur] = "";
+    if (retryFresh && !replaceOnType) {
+      for (let i = 0; i < inputs.length; i++) inputs[i] = "";
+      cur = 0;
+      retryFresh = false;
       replaceOnType = false;
+      clearQuestionBoxes();
+    } else {
+      retryFresh = false;
+      if (replaceOnType) {
+        inputs[cur] = "";
+        replaceOnType = false;
+      }
+      clearQuestionBoxes();
     }
+    if (cur < 0 || cur >= inputs.length) cur = 0;
     const max = slotWidth(cur);
     if (inputs[cur].length >= max) return;
     inputs[cur] += String(d);
@@ -3176,8 +3185,9 @@ function floatToWav(float32, sampleRate) {
 
   function delDigit() {
     if (mode === "ok" || mode === "pop" || mode === "shake") return;
-    clearAttemptView();
     clearCommitTimer();
+    retryFresh = false;
+    clearQuestionBoxes();
     if (!inputs.length) return;
     if (cur < 0 || cur >= inputs.length) cur = Math.max(0, inputs.length - 1);
     replaceOnType = false;
@@ -3283,6 +3293,8 @@ function floatToWav(float32, sampleRate) {
         renderEq(el.answer, card, false, { showOnes: true, coefClass: "eq-coef" });
         el.answer.className = "eqline";
         fitLine(el.answer);
+        retryFresh = true;
+        replaceOnType = false;
         setMode("idle", "");
       }, SHAKE_MS);
     }
