@@ -4352,7 +4352,8 @@ function floatToWav(float32, sampleRate) {
 
   function playDing(done) {
     try {
-      const a = new Audio("voice/ding.mp3");
+      const vm = /(?:^|[?&])v=([^&]*)/.exec(location.search);
+      const a = new Audio("voice/ding.mp3" + (vm ? "?v=" + encodeURIComponent(vm[1]) : ""));
       let finished = false;
       function finish() {
         if (finished) return;
