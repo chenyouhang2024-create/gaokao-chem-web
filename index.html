@@ -634,9 +634,9 @@
       content: "";
       position: absolute;
       left: 50%;
-      top: 0;
+      top: 1px;
       width: 28px;
-      height: 28px;
+      height: 26px;
       margin-left: -14px;
       border-radius: 6px;
       background: transparent;
@@ -662,7 +662,7 @@
     .slot.wrong { color: var(--bad); }
     #answer.eqline .eq-coef {
       color: var(--ok-coef);
-      font-weight: 600;
+      font-weight: 700;
     }
     .eq-blank {
       display: inline-flex;
@@ -937,7 +937,7 @@
     html.phone-portrait #catalog .mode-switch {
       font-size: 12px;
       font-weight: 400;
-      padding: 7px 16px;
+      padding: 6px 14px;
       margin: 0 0 16px;
       border-radius: var(--r-pill);
       border: 1px solid #cfc6b8;
@@ -946,7 +946,7 @@
       color: #3a342c;
     }
     html.phone-portrait #catalog button.eq {
-      padding: 7px 8px;
+      padding: 8px 8px;
       border-radius: 10px;
       margin: 0 0 2px;
     }
@@ -980,7 +980,7 @@
       align-items: stretch;
       justify-content: space-between;
       gap: 0;
-      padding: calc(108px + var(--sat)) 10px calc(12px + var(--sab)) 8px;
+      padding: calc(92px + var(--sat)) 10px calc(12px + var(--sab)) 8px;
       background: var(--bg);
       min-width: 0;
     }
@@ -993,7 +993,7 @@
       width: 100%;
       max-width: 100%;
       max-height: 42%;
-      padding: 22px 6px calc(12px + var(--sab));
+      padding: 14px 6px calc(12px + var(--sab));
       margin-top: auto;
       position: sticky;
       bottom: 0;
@@ -1020,20 +1020,20 @@
     }
     /* Photo: task title is the large bold line; question name slightly smaller */
     html.phone-portrait #task {
-      font-size: 20px;
+      font-size: 18px;
       font-weight: 600;
-      margin: 0 0 6px;
+      margin: 0 0 5px;
       letter-spacing: 0;
       color: #1c1814;
       text-align: center;
       line-height: 1.3;
     }
     html.phone-portrait #prompt {
-      font-size: 18px;
+      font-size: 16px;
       font-weight: 600;
       letter-spacing: 0;
       line-height: 1.3;
-      margin: 0 0 14px;
+      margin: 0 0 12px;
       text-align: center;
       color: #1c1814;
     }
@@ -1048,10 +1048,18 @@
       justify-items: center;
       box-sizing: border-box;
     }
-    html.phone-portrait #blank,
+    html.phone-portrait #blank {
+      font-size: clamp(16px, 4.2cqw, 20px);
+      flex-wrap: wrap;
+      column-gap: 0.2em;
+      row-gap: 0.16em;
+      justify-content: center;
+      line-height: 1.35;
+      text-align: center;
+      max-width: 100%;
+    }
     html.phone-portrait #answer,
     html.phone-portrait #answer.eqline {
-      font-size: clamp(16px, 4.2cqw, 20px);
       flex-wrap: wrap;
       column-gap: 0.2em;
       row-gap: 0.16em;
@@ -1081,7 +1089,7 @@
       min-width: 34px;
       min-height: 28px;
       padding: 2px 0 2px;
-      border-bottom-width: 2px;
+      border-bottom-width: 3px;
       border-radius: 0;
       color: #1c1814;
       font-size: 24px;
@@ -1089,13 +1097,13 @@
       background: transparent;
     }
     html.phone-portrait .slot.wide { width: 40px; min-width: 40px; }
-    /* Photo filled chip ~34×30; keep compact, empty uses is-empty 16×18 */
+    /* Photo filled chip ~underline width soft gray */
     html.phone-portrait .slot::before {
       width: 28px;
-      height: 28px;
+      height: 26px;
       margin-left: -14px;
       border-radius: 6px;
-      top: 0;
+      top: 1px;
     }
     html.phone-portrait .slot.wide::before {
       width: 34px;
@@ -1103,11 +1111,11 @@
     }
     html.phone-portrait .slot.cur.is-empty::before,
     html.phone-portrait .slot:focus.is-empty::before {
-      width: 16px;
-      height: 18px;
-      margin-left: -8px;
-      border-radius: 4px;
-      top: 4px;
+      width: 20px;
+      height: 22px;
+      margin-left: -10px;
+      border-radius: 5px;
+      top: 2px;
     }
     html.phone-portrait .slot.ok,
     html.phone-portrait .slot.cur,
@@ -1117,7 +1125,7 @@
     html.phone-portrait .slot.cur.ok::before,
     html.phone-portrait .slot.cur:not(.is-empty)::before {
       width: 28px;
-      height: 28px;
+      height: 26px;
       margin-left: -14px;
       background: #d5d9cd;
     }
@@ -1125,18 +1133,25 @@
       display: block;
       font-size: 11px;
       font-weight: 400;
-      line-height: 1.45;
+      line-height: 1.5;
       letter-spacing: 0;
-      margin: 14px auto 0;
+      margin: 12px auto 0;
       text-align: center;
-      max-width: 17.5em;
-      color: #7a7166;
+      max-width: 18.5em;
+      color: #72685c;
     }
     html.phone-portrait #answer.eqline {
       margin: 12px auto 0 !important;
       text-align: center;
       justify-content: center;
-      font-size: clamp(15px, 4cqw, 17px);
+      font-size: 16px !important;
+      font-weight: 500;
+      line-height: 1.35;
+      color: #1c1814;
+    }
+    html.phone-portrait #answer.eqline .eq-coef {
+      color: #2e5a3d !important;
+      font-weight: 700;
     }
     html.phone-portrait #status { margin-top: 6px; }
     html.phone-portrait #keypad {
@@ -1162,12 +1177,12 @@
       height: var(--key-h);
       min-height: var(--key-h);
       max-height: var(--key-h);
-      font-size: 24px;
-      font-weight: 700;
+      font-size: 23px;
+      font-weight: 600;
       border-radius: 9px;
       background: #e1ddd4;
       border: 0;
-      color: #14110e;
+      color: #2a2620;
       line-height: 1;
       display: inline-flex;
       align-items: center;
@@ -1177,11 +1192,11 @@
     }
     html.phone-portrait #keypad button[data-k="del"],
     html.phone-portrait #keypad #next-btn {
-      font-size: 15px;
-      font-weight: 700;
+      font-size: 14px;
+      font-weight: 600;
       letter-spacing: 0.02em;
       padding: 0;
-      color: #14110e;
+      color: #2a2620;
     }
     html.phone-portrait #keypad button[data-k="0"] {
       width: var(--key);
