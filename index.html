@@ -135,11 +135,14 @@
     }
     #catalog .eq-formula {
       display: block;
+      width: 100%;
+      box-sizing: border-box;
       font-family: "Iowan Old Style", "Times New Roman", "Songti SC", serif;
       font-size: 13px;
       line-height: 1.4;
       white-space: nowrap;
       word-break: normal;
+      overflow: hidden;
     }
     main {
       flex: 1 1 auto;
@@ -203,6 +206,8 @@
       min-height: 0;
       margin: 22px 0 0;
       letter-spacing: 0.04em;
+      max-width: 100%;
+      overflow-wrap: break-word;
     }
     .verdict {
       font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
@@ -247,9 +252,42 @@
       line-height: 1.5;
     }
     body.wechat #wechat-tip { display: block; }
-    body.wechat { padding-top: 4.6em; }
-    body.wechat #catalog-shell { height: auto; min-height: 100dvh; }
+    body.wechat { padding-top: 4.6em; box-sizing: border-box; }
+    body.wechat #catalog-shell,
+    body.wechat main {
+      height: auto;
+      min-height: 0;
+      align-self: stretch;
+    }
     @media (max-width: 720px) {
+      #catalog-shell { width: 66vw; }
+      #catalog {
+        padding: calc(12px + env(safe-area-inset-top)) 6px calc(16px + env(safe-area-inset-bottom)) 8px;
+      }
+      #catalog button.eq { padding: 6px 4px; }
+      #catalog .eq-formula { font-size: 11px; }
+      main {
+        min-height: 0;
+        padding: calc(16px + env(safe-area-inset-top)) 10px calc(16px + env(safe-area-inset-bottom));
+      }
+      #task {
+        font-size: 14px;
+        margin: 0 0 6px;
+        letter-spacing: 0.08em;
+      }
+      #prompt {
+        font-size: clamp(16px, 4.8vw, 22px);
+        margin: 0 0 14px;
+      }
+      #mic { width: 76px; height: 76px; }
+      #mic svg { width: 30px; height: 30px; }
+      #status, #heard, #answer {
+        font-size: 12px;
+        max-width: 100%;
+        margin-left: 0;
+        margin-right: 0;
+      }
+      #status { margin-top: 12px; }
       body.wechat { padding-top: 5.2em; }
     }
   </style>
@@ -2911,9 +2949,29 @@ function floatToWav(float32, sampleRate) {
 
   recs = loadRecs();
   booted = true;
+  function fitCatalogFormulas() {
+    if (!el.catalog) return;
+    const nodes = el.catalog.querySelectorAll(".eq-formula");
+    for (let i = 0; i < nodes.length; i++) {
+      const n = nodes[i];
+      n.style.transform = "";
+      const max = n.clientWidth;
+      if (max <= 0) continue;
+      if (n.scrollWidth <= max + 0.5) continue;
+      n.style.transformOrigin = "left center";
+      n.style.transform = "scale(" + (max / n.scrollWidth) + ")";
+    }
+    if (typeof syncCatalogBar === "function") syncCatalogBar();
+  }
+
   showWeChatTip();
   renderCatalog();
   bindCatalogBar();
+  fitCatalogFormulas();
+  window.addEventListener("resize", fitCatalogFormulas);
+  if (document.fonts && document.fonts.ready && document.fonts.ready.then) {
+    document.fonts.ready.then(fitCatalogFormulas);
+  }
   card = nextUnpassed("") || catalogOrder()[0] || CARDS[0];
   showCard();
   prepareAsr();
