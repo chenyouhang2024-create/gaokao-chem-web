@@ -465,6 +465,9 @@ const GAOKAO_DEF = [
   {"id": "ion-fe-cu", "book": "必修第一册", "topic": "第一章 离子反应", "prompt": "铁与硫酸铜溶液", "answer": "Fe + Cu2+ → Fe2+ + Cu", "conds": [], "coeffs": [1, 1, 1, 1], "ion": 1},
   {"id": "ion-baoh2-h2so4", "book": "必修第一册", "topic": "第一章 离子反应", "prompt": "氢氧化钡与稀硫酸", "answer": "Ba2+ + 2OH- + 2H+ + SO42- → BaSO4↓ + 2H2O", "conds": [], "coeffs": [1, 2, 2, 1, 1, 2], "ion": 1},
   {"id": "ion-caoh2-co2", "book": "必修第一册", "topic": "第一章 离子反应", "prompt": "澄清石灰水通入少量二氧化碳", "answer": "Ca2+ + 2OH- + CO2 → CaCO3↓ + H2O", "conds": [], "coeffs": [1, 2, 1, 1, 1], "ion": 1},
+  {"id": "ion-caco3-co2", "book": "必修第一册", "topic": "第一章 离子反应", "prompt": "澄清石灰水通入过量二氧化碳（沉淀溶解）", "answer": "CaCO3 + CO2 + H2O → Ca2+ + 2HCO3-", "conds": [], "coeffs": [1, 1, 1, 1, 2], "ion": 1},
+  {"id": "ion-oh-co2-few", "book": "必修第一册", "topic": "第一章 离子反应", "prompt": "氢氧化钠溶液通入少量二氧化碳", "answer": "2OH- + CO2 → CO32- + H2O", "conds": [], "coeffs": [2, 1, 1, 1], "ion": 1},
+  {"id": "ion-oh-co2-xs", "book": "必修第一册", "topic": "第一章 离子反应", "prompt": "氢氧化钠溶液通入过量二氧化碳", "answer": "OH- + CO2 → HCO3-", "conds": [], "coeffs": [1, 1, 1], "ion": 1},
   {"id": "ion-fe2o3-h", "book": "必修第一册", "topic": "第一章 离子反应", "prompt": "氧化铁与盐酸", "answer": "Fe2O3 + 6H+ → 2Fe3+ + 3H2O", "conds": [], "coeffs": [1, 6, 2, 3], "ion": 1},
   {"id": "fe-colloid", "book": "必修第一册", "topic": "第一章 氧化还原与胶体", "prompt": "制备氢氧化铁胶体", "answer": "FeCl3 + 3H2O --加热--> Fe(OH)3(胶体) + 3HCl", "conds": [["加热", "煮沸"]], "coeffs": [1, 3, 1, 3]},
   {"id": "h2-cuo", "book": "必修第一册", "topic": "第一章 氧化还原与胶体", "prompt": "氢气还原氧化铜", "answer": "H2 + CuO --加热--> Cu + H2O", "conds": [["加热"]], "coeffs": [1, 1, 1, 1]},
@@ -496,6 +499,7 @@ const GAOKAO_DEF = [
   {"id": "bleach-co2", "book": "必修第一册", "topic": "第二章 氯及其化合物", "prompt": "漂白粉在空气中失效", "answer": "Ca(ClO)2 + CO2 + H2O → CaCO3↓ + 2HClO", "conds": [], "coeffs": [1, 1, 1, 1, 2]},
   {"id": "mno2-hcl", "book": "必修第一册", "topic": "第二章 氯及其化合物", "prompt": "实验室制氯气", "answer": "MnO2 + 4HCl(浓) --加热--> MnCl2 + Cl2↑ + 2H2O", "conds": [["加热"]], "coeffs": [1, 4, 1, 1, 2]},
   {"id": "ion-mno2-hcl", "book": "必修第一册", "topic": "第二章 氯及其化合物", "prompt": "实验室制氯气", "answer": "MnO2 + 4H+ + 2Cl- --加热--> Mn2+ + Cl2↑ + 2H2O", "conds": [["加热"]], "coeffs": [1, 4, 2, 1, 1, 2], "ion": 1},
+  {"id": "fe-o2", "book": "必修第一册", "topic": "第三章 铁及其化合物", "prompt": "铁在氧气中燃烧", "answer": "3Fe + 2O2 --点燃--> Fe3O4", "conds": [["点燃"]], "coeffs": [3, 2, 1]},
   {"id": "fe-steam", "book": "必修第一册", "topic": "第三章 铁及其化合物", "prompt": "铁与水蒸气（高温）", "answer": "3Fe + 4H2O(g) --高温--> Fe3O4 + 4H2", "conds": [["高温"]], "coeffs": [3, 4, 1, 4]},
   {"id": "fe-hcl", "book": "必修第一册", "topic": "第三章 铁及其化合物", "prompt": "铁与盐酸", "answer": "Fe + 2HCl → FeCl2 + H2↑", "conds": [], "coeffs": [1, 2, 1, 1]},
   {"id": "fe2o3-hcl", "book": "必修第一册", "topic": "第三章 铁及其化合物", "prompt": "氧化铁与盐酸", "answer": "Fe2O3 + 6HCl → 2FeCl3 + 3H2O", "conds": [], "coeffs": [1, 6, 2, 3]},
@@ -518,11 +522,11 @@ const GAOKAO_DEF = [
   {"id": "aloh3-naoh", "book": "必修第一册", "topic": "第三章 铝与金属材料", "prompt": "氢氧化铝与氢氧化钠溶液", "answer": "Al(OH)3 + NaOH → Na[Al(OH)4]", "conds": [], "coeffs": [1, 1, 1], "variants": [{"left": ["Al(OH)3", "NaOH"], "right": ["NaAlO2", "2H2O"], "arrow": "to"}]},
   {"id": "ion-al-nh3", "book": "必修第一册", "topic": "第三章 铝与金属材料", "prompt": "铝盐与氨水制氢氧化铝", "answer": "Al3+ + 3NH3·H2O → Al(OH)3↓ + 3NH4+", "conds": [], "coeffs": [1, 3, 1, 3], "ion": 1},
   {"id": "aloh3-heat", "book": "必修第一册", "topic": "第三章 铝与金属材料", "prompt": "氢氧化铝受热分解", "answer": "2Al(OH)3 --加热--> Al2O3 + 3H2O", "conds": [["加热"]], "coeffs": [2, 1, 3]},
-  {"id": "k-water", "book": "必修第一册", "topic": "第四章 碱金属与卤素", "prompt": "钾与水", "answer": "2K + 2H2O → 2KOH + H2↑", "conds": [], "coeffs": [2, 2, 2, 1]},
-  {"id": "h2-f2", "book": "必修第一册", "topic": "第四章 碱金属与卤素", "prompt": "氢气与氟气（暗处爆炸）", "answer": "H2 + F2 → 2HF", "conds": [], "coeffs": [1, 1, 2]},
-  {"id": "cl2-kbr", "book": "必修第一册", "topic": "第四章 碱金属与卤素", "prompt": "氯气与溴化钾溶液", "answer": "Cl2 + 2KBr → 2KCl + Br2", "conds": [], "coeffs": [1, 2, 2, 1]},
-  {"id": "cl2-ki", "book": "必修第一册", "topic": "第四章 碱金属与卤素", "prompt": "氯气与碘化钾溶液", "answer": "Cl2 + 2KI → 2KCl + I2", "conds": [], "coeffs": [1, 2, 2, 1]},
-  {"id": "br2-ki", "book": "必修第一册", "topic": "第四章 碱金属与卤素", "prompt": "溴水与碘化钾溶液", "answer": "Br2 + 2KI → 2KBr + I2", "conds": [], "coeffs": [1, 2, 2, 1]},
+  {"id": "k-water", "book": "必修第一册", "topic": "第四章 元素周期律（碱金属与卤素）", "prompt": "钾与水", "answer": "2K + 2H2O → 2KOH + H2↑", "conds": [], "coeffs": [2, 2, 2, 1]},
+  {"id": "h2-f2", "book": "必修第一册", "topic": "第四章 元素周期律（碱金属与卤素）", "prompt": "氢气与氟气（暗处爆炸）", "answer": "H2 + F2 → 2HF", "conds": [], "coeffs": [1, 1, 2]},
+  {"id": "cl2-kbr", "book": "必修第一册", "topic": "第四章 元素周期律（碱金属与卤素）", "prompt": "氯气与溴化钾溶液", "answer": "Cl2 + 2KBr → 2KCl + Br2", "conds": [], "coeffs": [1, 2, 2, 1]},
+  {"id": "cl2-ki", "book": "必修第一册", "topic": "第四章 元素周期律（碱金属与卤素）", "prompt": "氯气与碘化钾溶液", "answer": "Cl2 + 2KI → 2KCl + I2", "conds": [], "coeffs": [1, 2, 2, 1]},
+  {"id": "br2-ki", "book": "必修第一册", "topic": "第四章 元素周期律（碱金属与卤素）", "prompt": "溴水与碘化钾溶液", "answer": "Br2 + 2KI → 2KBr + I2", "conds": [], "coeffs": [1, 2, 2, 1]},
   {"id": "fe-s", "book": "必修第二册", "topic": "第五章 硫及其化合物", "prompt": "铁与硫加热", "answer": "Fe + S --加热--> FeS", "conds": [["加热"]], "coeffs": [1, 1, 1]},
   {"id": "cu-s", "book": "必修第二册", "topic": "第五章 硫及其化合物", "prompt": "铜与硫加热", "answer": "2Cu + S --加热--> Cu2S", "conds": [["加热"]], "coeffs": [2, 1, 1]},
   {"id": "s-o2", "book": "必修第二册", "topic": "第五章 硫及其化合物", "prompt": "硫在氧气中燃烧", "answer": "S + O2 --点燃--> SO2", "conds": [["点燃"]], "coeffs": [1, 1, 1]},
@@ -531,6 +535,7 @@ const GAOKAO_DEF = [
   {"id": "so2-h2s", "book": "必修第二册", "topic": "第五章 硫及其化合物", "prompt": "二氧化硫与硫化氢", "answer": "SO2 + 2H2S → 3S↓ + 2H2O", "conds": [], "coeffs": [1, 2, 3, 2]},
   {"id": "so2-cl2", "book": "必修第二册", "topic": "第五章 硫及其化合物", "prompt": "二氧化硫与氯水", "answer": "SO2 + Cl2 + 2H2O → H2SO4 + 2HCl", "conds": [], "coeffs": [1, 1, 2, 1, 2]},
   {"id": "so2-naoh", "book": "必修第二册", "topic": "第五章 硫及其化合物", "prompt": "二氧化硫与足量氢氧化钠", "answer": "SO2 + 2NaOH → Na2SO3 + H2O", "conds": [], "coeffs": [1, 2, 1, 1]},
+  {"id": "so2-naoh-xs", "book": "必修第二册", "topic": "第五章 硫及其化合物", "prompt": "二氧化硫与少量氢氧化钠", "answer": "SO2 + NaOH → NaHSO3", "conds": [], "coeffs": [1, 1, 1]},
   {"id": "so3-water", "book": "必修第二册", "topic": "第五章 硫及其化合物", "prompt": "三氧化硫与水", "answer": "SO3 + H2O → H2SO4", "conds": [], "coeffs": [1, 1, 1]},
   {"id": "cu-h2so4", "book": "必修第二册", "topic": "第五章 硫及其化合物", "prompt": "铜与浓硫酸加热", "answer": "Cu + 2H2SO4(浓) --加热--> CuSO4 + SO2↑ + 2H2O", "conds": [["加热"]], "coeffs": [1, 2, 1, 1, 2]},
   {"id": "c-h2so4", "book": "必修第二册", "topic": "第五章 硫及其化合物", "prompt": "木炭与浓硫酸加热", "answer": "C + 2H2SO4(浓) --加热--> CO2↑ + 2SO2↑ + 2H2O", "conds": [["加热"]], "coeffs": [1, 2, 1, 2, 2]},
@@ -582,6 +587,9 @@ const GAOKAO_DEF = [
   {"id": "no2-n2o4", "book": "选择性必修1", "topic": "化学平衡", "prompt": "二氧化氮聚合（可逆）", "answer": "2NO2 ⇌ N2O4", "conds": [], "coeffs": [2, 1]},
   {"id": "cr2o7", "book": "选择性必修1", "topic": "化学平衡", "prompt": "重铬酸根与铬酸根转化（可逆）", "answer": "Cr2O72- + H2O ⇌ 2CrO42- + 2H+", "conds": [], "coeffs": [1, 1, 2, 2], "ion": 1},
   {"id": "fe-scn", "book": "选择性必修1", "topic": "化学平衡", "prompt": "铁离子与硫氰根（可逆）", "answer": "Fe3+ + 3SCN- ⇌ Fe(SCN)3", "conds": [], "coeffs": [1, 3, 1], "ion": 1},
+  {"id": "water-ion", "book": "选择性必修1", "topic": "水溶液中的离子反应", "prompt": "水的电离（可逆）", "answer": "H2O ⇌ H+ + OH-", "conds": [], "coeffs": [1, 1, 1], "ion": 1},
+  {"id": "hoac-ion", "book": "选择性必修1", "topic": "水溶液中的离子反应", "prompt": "醋酸电离（可逆）", "answer": "CH3COOH ⇌ CH3COO- + H+", "conds": [], "coeffs": [1, 1, 1], "ion": 1},
+  {"id": "nh3-ion", "book": "选择性必修1", "topic": "水溶液中的离子反应", "prompt": "一水合氨电离（可逆）", "answer": "NH3·H2O ⇌ NH4+ + OH-", "conds": [], "coeffs": [1, 1, 1], "ion": 1},
   {"id": "co3-hyd", "book": "选择性必修1", "topic": "水溶液中的离子反应", "prompt": "碳酸根水解（第一步）", "answer": "CO32- + H2O ⇌ HCO3- + OH-", "conds": [], "coeffs": [1, 1, 1, 1], "ion": 1},
   {"id": "nh4-hyd", "book": "选择性必修1", "topic": "水溶液中的离子反应", "prompt": "铵根离子水解", "answer": "NH4+ + H2O ⇌ NH3·H2O + H+", "conds": [], "coeffs": [1, 1, 1, 1], "ion": 1},
   {"id": "fe3-hyd", "book": "选择性必修1", "topic": "水溶液中的离子反应", "prompt": "铁离子水解", "answer": "Fe3+ + 3H2O ⇌ Fe(OH)3 + 3H+", "conds": [], "coeffs": [1, 3, 1, 3], "ion": 1},
@@ -590,9 +598,10 @@ const GAOKAO_DEF = [
   {"id": "caso4-co3", "book": "选择性必修1", "topic": "水溶液中的离子反应", "prompt": "锅炉水垢中硫酸钙的转化", "answer": "CaSO4 + CO32- → CaCO3 + SO42-", "conds": [], "coeffs": [1, 1, 1, 1], "ion": 1},
   {"id": "electrolysis-nacl", "book": "选择性必修1", "topic": "电化学", "prompt": "电解饱和食盐水", "answer": "2NaCl + 2H2O --通电--> 2NaOH + H2↑ + Cl2↑", "conds": [["通电", "电解"]], "coeffs": [2, 2, 2, 1, 1]},
   {"id": "ion-electrolysis-nacl", "book": "选择性必修1", "topic": "电化学", "prompt": "电解饱和食盐水", "answer": "2Cl- + 2H2O --通电--> 2OH- + H2↑ + Cl2↑", "conds": [["通电", "电解"]], "coeffs": [2, 2, 2, 1, 1], "ion": 1},
-  {"id": "electrolysis-cucl2", "book": "选择性必修1", "topic": "电化学", "prompt": "电解氯化铜溶液", "answer": "CuCl2 --通电--> Cu + Cl2↑", "conds": [["通电", "电解"]], "coeffs": [1, 1, 1]},
-  {"id": "electrolysis-cuso4", "book": "选择性必修1", "topic": "电化学", "prompt": "电解硫酸铜溶液", "answer": "2CuSO4 + 2H2O --通电--> 2Cu + O2↑ + 2H2SO4", "conds": [["通电", "电解"]], "coeffs": [2, 2, 2, 1, 2]},
+  {"id": "electrolysis-cucl2", "book": "选择性必修1", "topic": "电化学", "prompt": "惰性电极电解氯化铜溶液", "answer": "CuCl2 --通电--> Cu + Cl2↑", "conds": [["通电", "电解"]], "coeffs": [1, 1, 1]},
+  {"id": "electrolysis-cuso4", "book": "选择性必修1", "topic": "电化学", "prompt": "惰性电极电解硫酸铜溶液", "answer": "2CuSO4 + 2H2O --通电--> 2Cu + O2↑ + 2H2SO4", "conds": [["通电", "电解"]], "coeffs": [2, 2, 2, 1, 2]},
   {"id": "pb-battery", "book": "选择性必修1", "topic": "电化学", "prompt": "铅酸蓄电池放电总反应", "answer": "Pb + PbO2 + 2H2SO4 → 2PbSO4 + 2H2O", "conds": [], "coeffs": [1, 1, 2, 2, 2]},
+  {"id": "fuel-acid-neg", "book": "选择性必修1", "topic": "电化学", "prompt": "氢氧燃料电池负极（酸性）", "answer": "2H2 - 4e- → 4H+", "conds": [], "coeffs": [2, 4, 4], "el": 1},
   {"id": "fuel-acid-pos", "book": "选择性必修1", "topic": "电化学", "prompt": "氢氧燃料电池正极（酸性）", "answer": "O2 + 4H+ + 4e- → 2H2O", "conds": [], "coeffs": [1, 4, 4, 2], "el": 1},
   {"id": "fuel-base-neg", "book": "选择性必修1", "topic": "电化学", "prompt": "氢氧燃料电池负极（碱性）", "answer": "H2 + 2OH- - 2e- → 2H2O", "conds": [], "coeffs": [1, 2, 2, 2], "el": 1},
   {"id": "o2-corrosion", "book": "选择性必修1", "topic": "电化学", "prompt": "钢铁吸氧腐蚀正极", "answer": "O2 + 2H2O + 4e- → 4OH-", "conds": [], "coeffs": [1, 2, 4, 4], "el": 1},
@@ -614,7 +623,7 @@ const GAOKAO_DEF = [
   {"id": "cho-cuoh2", "book": "选择性必修3", "topic": "烃的衍生物", "prompt": "乙醛与新制氢氧化铜", "answer": "CH3CHO + 2Cu(OH)2 + NaOH --加热--> CH3COONa + Cu2O↓ + 3H2O", "conds": [["加热"]], "coeffs": [1, 2, 1, 1, 1, 3]},
   {"id": "ester-base", "book": "选择性必修3", "topic": "烃的衍生物", "prompt": "乙酸乙酯碱性水解", "answer": "CH3COOCH2CH3 + NaOH --加热--> CH3COONa + CH3CH2OH", "conds": [["加热"]], "coeffs": [1, 1, 1, 1]}
 ];
-const ION_SHOW = {"H+": "H⁺", "OH-": "OH⁻", "Na+": "Na⁺", "Ag+": "Ag⁺", "Cl-": "Cl⁻", "Ba2+": "Ba²⁺", "SO42-": "SO₄²⁻", "CO32-": "CO₃²⁻", "HCO3-": "HCO₃⁻", "Ca2+": "Ca²⁺", "Cu2+": "Cu²⁺", "Fe2+": "Fe²⁺", "Fe3+": "Fe³⁺", "ClO-": "ClO⁻", "Mn2+": "Mn²⁺", "[Al(OH)4]-": "[Al(OH)₄]⁻", "Al3+": "Al³⁺", "NH4+": "NH₄⁺", "NO3-": "NO₃⁻", "Br-": "Br⁻", "I-": "I⁻", "Cr2O72-": "Cr₂O₇²⁻", "CrO42-": "CrO₄²⁻", "SCN-": "SCN⁻", "Zn2+": "Zn²⁺", "e-": "e⁻", "[Cu(NH3)4]2+": "[Cu(NH₃)₄]²⁺", "[Ag(NH3)2]+": "[Ag(NH₃)₂]⁺", "AlO2-": "AlO₂⁻"};
+const ION_SHOW = {"H+": "H⁺", "OH-": "OH⁻", "Na+": "Na⁺", "Ag+": "Ag⁺", "Cl-": "Cl⁻", "Ba2+": "Ba²⁺", "SO42-": "SO₄²⁻", "CO32-": "CO₃²⁻", "HCO3-": "HCO₃⁻", "Ca2+": "Ca²⁺", "Cu2+": "Cu²⁺", "Fe2+": "Fe²⁺", "Fe3+": "Fe³⁺", "ClO-": "ClO⁻", "Mn2+": "Mn²⁺", "[Al(OH)4]-": "[Al(OH)₄]⁻", "Al3+": "Al³⁺", "NH4+": "NH₄⁺", "NO3-": "NO₃⁻", "Br-": "Br⁻", "I-": "I⁻", "Cr2O72-": "Cr₂O₇²⁻", "CrO42-": "CrO₄²⁻", "SCN-": "SCN⁻", "Zn2+": "Zn²⁺", "e-": "e⁻", "[Cu(NH3)4]2+": "[Cu(NH₃)₄]²⁺", "[Ag(NH3)2]+": "[Ag(NH₃)₂]⁺", "AlO2-": "AlO₂⁻", "CH3COO-": "CH₃COO⁻"};
 
 /* ---------- 高考版 / 初中版 ---------- */
 const APP_MODE = /[?&]mode=(junior|chuzhong|cz)\b/i.test(String((typeof location !== "undefined" && location.search) || "")) ? "junior" : "gaokao";
@@ -712,8 +721,8 @@ function prettyFormula(f) {
   const st = core.match(/((?:\((?:浓|稀|g|胶体|熔融|s|aq|l)\))?[↑↓]?)$/);
   if (st && st[1]) { tail = st[1]; core = core.slice(0, core.length - tail.length); }
   if (Object.prototype.hasOwnProperty.call(ION_SHOW, core)) return ION_SHOW[core] + tail;
-  core = core.replace(/([A-Za-z\)\]])(\d+)/g, function (_, a, d) {
-    return a + d.split("").map(function (x) { return SUB_DIG[x]; }).join("");
+  core = core.replace(/\d+/g, function (d) {
+    return d.split("").map(function (x) { return SUB_DIG[x]; }).join("");
   });
   return core + tail;
 }
@@ -907,6 +916,7 @@ function gradeBlank(card, transcripts) {
 const GAOKAO_SAY = {
   "anode-zn": "锌失去两个电子，生成锌离子",
   "cathode-h": "两个氢离子得到两个电子，生成氢气",
+  "fuel-acid-neg": "两个氢气失去四个电子，生成四个氢离子",
   "fuel-acid-pos": "氧气加四个氢离子，得到四个电子，生成两个水",
   "fuel-base-neg": "氢气加两个氢氧根离子，失去两个电子，生成两个水",
   "o2-corrosion": "氧气加两个水，得到四个电子，生成四个氢氧根离子",
@@ -1646,7 +1656,7 @@ const NAME_FORMULA = [
 const GAOKAO_NAMES = [
   ["一水合氨", "NH3·H2O"], ["氨水", "NH3·H2O"], ["氢氧化钾", "KOH"], ["溴化钾", "KBr"], ["碘化钾", "KI"],
   ["碘单质", "I2"], ["碘", "I2"], ["氟气", "F2"], ["液溴", "Br2"], ["溴水", "Br2"], ["溴单质", "Br2"],
-  ["硫化亚铁", "FeS"], ["硫化亚铜", "Cu2S"], ["亚硫酸", "H2SO3"], ["硅酸钙", "CaSiO3"], ["碳酸氢铵", "NH4HCO3"],
+  ["硫化亚铁", "FeS"], ["硫化亚铜", "Cu2S"], ["亚硫酸", "H2SO3"], ["亚硫酸氢钠", "NaHSO3"], ["硅酸钙", "CaSiO3"], ["碳酸氢铵", "NH4HCO3"],
   ["二硫化亚铁", "FeS2"], ["黄铁矿", "FeS2"], ["氮化镁", "Mg3N2"], ["氧化汞", "HgO"], ["汞", "Hg"],
   ["钠离子", "Na+"], ["次氯酸根离子", "ClO-"], ["次氯酸根", "ClO-"], ["锰离子", "Mn2+"],
   ["四羟基合铝酸根离子", "[Al(OH)4]-"], ["四羟基合铝酸根", "[Al(OH)4]-"], ["偏铝酸根离子", "AlO2-"], ["偏铝酸根", "AlO2-"],
@@ -1656,7 +1666,7 @@ const GAOKAO_NAMES = [
   ["四氨合铜离子", "[Cu(NH3)4]2+"], ["二氨合银离子", "[Ag(NH3)2]+"], ["氢氧化二氨合银", "Ag(NH3)2OH"], ["银氨溶液", "Ag(NH3)2OH"],
   ["二氧化铅", "PbO2"], ["硫酸铅", "PbSO4"], ["铅", "Pb"],
   ["溴苯", "C6H5Br"], ["硝基苯", "C6H5NO2"], ["苯酚钠", "C6H5ONa"], ["苯酚", "C6H5OH"], ["三溴苯酚", "C6H2Br3OH"], ["苯", "C6H6"],
-  ["溴乙烷", "CH3CH2Br"], ["溴化钠", "NaBr"], ["溴化氢", "HBr"], ["乙酸铵", "CH3COONH4"], ["氧化亚铜", "Cu2O"],
+  ["溴乙烷", "CH3CH2Br"], ["溴化钠", "NaBr"], ["溴化氢", "HBr"], ["乙酸根离子", "CH3COO-"], ["醋酸根离子", "CH3COO-"], ["乙酸根", "CH3COO-"], ["醋酸根", "CH3COO-"], ["乙酸铵", "CH3COONH4"], ["氧化亚铜", "Cu2O"],
   ["葡萄糖", "C6H12O6"], ["四溴乙烷", "CHBr2CHBr2"], ["二溴乙烷", "CH2BrCH2Br"], ["氢氧化铁胶体", "Fe(OH)3(胶体)"],
   ["八水合氢氧化钡", "Ba(OH)2·8H2O"], ["氢氧化钡晶体", "Ba(OH)2·8H2O"], ["四氟化硅", "SiF4"], ["电子", "e-"], ["氟化氢", "HF"], ["氢氟酸", "HF"], ["溴", "Br2"], ["熔融氯化钠", "NaCl(熔融)"], ["熔融氯化镁", "MgCl2(熔融)"], ["熔融氧化铝", "Al2O3(熔融)"]
 ];
