@@ -476,7 +476,7 @@
         <span id="mark" aria-hidden="true">✓</span>
       </div>
       <div id="slots" role="group" aria-label="系数填空"></div>
-      <p id="howto">在下划线里填每个空的数字，系数是 1 也要填。用右下角键盘输入，全部填完后自动判断。</p>
+      <p id="howto">在下划线里填每个空的数字，系数是 1 也要填。用右下角键盘输入，全部填完后自动判断。高考内极少数有两位系数，即使有系统会自动判断。</p>
       <p id="status"></p>
       <p class="verdict" id="verdict"></p>
       <p id="answer"></p>
@@ -3323,6 +3323,11 @@ function floatToWav(float32, sampleRate) {
   booted = true;
   document.title = APP_MODE === "junior" ? "初中化学方程式配平系数" : "高考化学方程式配平系数";
   el.catalog.setAttribute("aria-label", APP_MODE === "junior" ? "初中可练习的方程式" : "高考可练习的方程式");
+  if (el.howto) {
+    el.howto.textContent = APP_MODE === "junior"
+      ? "在下划线里填每个空的数字，系数是 1 也要填。用右下角键盘输入，全部填完后自动判断。"
+      : "在下划线里填每个空的数字，系数是 1 也要填。用右下角键盘输入，全部填完后自动判断。高考内极少数有两位系数，即使有系统会自动判断。";
+  }
   function fitCatalogFormulas() {
     if (!el.catalog) return;
     const nodes = el.catalog.querySelectorAll(".eq-formula");
