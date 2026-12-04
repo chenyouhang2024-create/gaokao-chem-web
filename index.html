@@ -44,15 +44,32 @@
       padding: 0;
     }
     #catalog {
-      flex: 4 1 0;
+      flex: 4 1 0%;
       width: 100%;
       min-height: 0;
-      overflow-y: auto;
+      overflow-y: scroll;
       overflow-x: auto;
+      scrollbar-gutter: stable;
+      scrollbar-width: auto;
+      scrollbar-color: color-mix(in srgb, var(--ink) 42%, var(--bg)) color-mix(in srgb, var(--ink) 8%, var(--bg));
       padding: calc(14px + env(safe-area-inset-top)) 20px 12px;
       border-bottom: 1px solid var(--line);
       text-align: left;
       background: color-mix(in srgb, var(--bg) 88%, var(--ink) 4%);
+    }
+    #catalog::-webkit-scrollbar {
+      width: 14px;
+    }
+    #catalog::-webkit-scrollbar-track {
+      background: color-mix(in srgb, var(--ink) 8%, var(--bg));
+    }
+    #catalog::-webkit-scrollbar-thumb {
+      background: color-mix(in srgb, var(--ink) 42%, var(--bg));
+      border-radius: 7px;
+      border: 3px solid color-mix(in srgb, var(--ink) 8%, var(--bg));
+    }
+    #catalog::-webkit-scrollbar-thumb:hover {
+      background: color-mix(in srgb, var(--ink) 55%, var(--bg));
     }
     #catalog .cat-kicker {
       font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
@@ -108,11 +125,10 @@
       word-break: normal;
     }
     main {
-      flex: 1 0 20%;
+      flex: 1 1 0%;
       width: 100%;
       min-width: 0;
       min-height: 0;
-      max-height: 20%;
       overflow: auto;
       display: flex;
       flex-direction: column;
