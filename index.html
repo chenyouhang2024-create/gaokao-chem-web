@@ -787,13 +787,15 @@
       margin: 0 0 4px;
     }
     html.phone-portrait #catalog .cat-title {
-      font-size: 17px;
+      font-size: 16px;
       font-weight: 700;
       margin: 0 0 10px;
       white-space: normal;
       letter-spacing: 0;
       line-height: 1.35;
       color: var(--ink);
+      word-break: keep-all;
+      overflow-wrap: normal;
     }
     html.phone-portrait #catalog h2.book {
       font-size: 13px;
@@ -807,11 +809,17 @@
       font-size: 12px;
       font-weight: 650;
       margin: 10px 0 3px;
+      word-break: keep-all;
+      overflow-wrap: break-word;
+      line-break: strict;
     }
     html.phone-portrait #catalog h4.unit {
       font-size: 11px;
       margin: 6px 0 2px;
       color: var(--muted);
+      word-break: keep-all;
+      overflow-wrap: break-word;
+      line-break: strict;
     }
     html.phone-portrait #catalog .cat-note {
       font-size: 10px;
@@ -4461,9 +4469,9 @@ function floatToWav(float32, sampleRate) {
     const title = document.createElement("div");
     title.className = "cat-title";
     if (APP_MODE === "junior") {
-      title.textContent = "九年级方程式 · 填系数";
+      title.innerHTML = "九年级方程式·填<br>系数";
     } else {
-      title.innerHTML = "苏教版新教材 · 填<br>系数";
+      title.innerHTML = "苏教版新教材·填<br>系数";
     }
     box.appendChild(title);
     const sw = document.createElement("a");
