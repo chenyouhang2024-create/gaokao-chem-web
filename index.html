@@ -67,6 +67,8 @@
       --bad: #9c3b2e;
       --fill: #0d47a1;
       --slot: #1a5c3a;
+      --amber: #a85b12;
+      --done: #3d5a6c;
       --sat: env(safe-area-inset-top, 0px);
       --sar: env(safe-area-inset-right, 0px);
       --sab: env(safe-area-inset-bottom, 0px);
@@ -85,6 +87,8 @@
         --bad: #e08a7c;
         --fill: #6aa8ff;
         --slot: #5fbf8a;
+        --amber: #e29a3a;
+        --done: #8eabbe;
       }
     }
     * { box-sizing: border-box; }
@@ -174,15 +178,41 @@
     }
     #catalog button.eq:hover { background: color-mix(in srgb, var(--ink) 6%, transparent); }
     #catalog button.eq.active { background: color-mix(in srgb, var(--ink) 10%, transparent); }
-    #catalog button.eq.passed { color: var(--ok); }
-    #catalog button.eq.passed .eq-name { color: var(--ok); }
-    #catalog button.eq.passed.active { background: color-mix(in srgb, var(--ok) 16%, transparent); }
+    #catalog button.eq.perfect { color: var(--ok); }
+    #catalog button.eq.perfect .eq-name { color: var(--ok); }
+    #catalog button.eq.perfect.active { background: color-mix(in srgb, var(--ok) 16%, transparent); }
+    #catalog button.eq.recovered { color: var(--amber); }
+    #catalog button.eq.recovered .eq-name { color: var(--amber); }
+    #catalog button.eq.recovered.active { background: color-mix(in srgb, var(--amber) 16%, transparent); }
+    #catalog button.eq.legacy { color: var(--done); }
+    #catalog button.eq.legacy .eq-name { color: var(--done); }
+    #catalog button.eq.legacy.active { background: color-mix(in srgb, var(--done) 16%, transparent); }
+    #catalog .eq-head {
+      display: flex;
+      flex-direction: row;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 6px;
+      margin: 0 0 2px;
+    }
     #catalog .eq-name {
       display: block;
+      flex: 1 1 auto;
+      min-width: 0;
       font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
       font-size: 11px;
       color: var(--muted);
-      margin: 0 0 2px;
+      margin: 0;
+    }
+    #catalog .eq-miss {
+      flex: 0 0 auto;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+      font-size: 10px;
+      font-weight: 650;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0;
+      color: inherit;
+      opacity: 0.9;
     }
     #catalog .eq-formula {
       display: block;
@@ -296,13 +326,15 @@
     #mark.on { visibility: visible; }
     #slots {
       display: flex;
+      flex: 1 1 auto;
       flex-wrap: nowrap;
       justify-content: center;
       align-items: flex-end;
       gap: 0.3em 0.42em;
-      width: 100%;
+      width: auto;
+      min-width: 0;
       max-width: 100%;
-      margin: 2px 0 12px;
+      margin: 0;
       font-size: 24px;
       white-space: nowrap;
     }
@@ -340,8 +372,8 @@
       gap: 8px;
       width: max-content;
       max-width: 100%;
-      margin-top: 8px;
-      padding: 4px 0 0;
+      margin-top: 0;
+      padding: 0;
     }
     #keypad button {
       width: 62px;
@@ -492,6 +524,72 @@
       margin: 0 0 6px;
       text-decoration: none;
     }
+    #redo-bar {
+      flex: 0 0 auto;
+      width: 100%;
+      max-height: 34%;
+      overflow-x: hidden;
+      overflow-y: auto;
+      scrollbar-width: thin;
+      border-bottom: 1px solid var(--line);
+      padding: calc(8px + var(--sat)) 10px 8px calc(12px + var(--sal));
+      background: color-mix(in srgb, var(--bg) 80%, var(--ink) 6%);
+    }
+    #redo-bar[hidden] { display: none !important; }
+    #catalog-shell:has(#redo-bar:not([hidden])) #catalog {
+      padding-top: 10px;
+    }
+    .redo-unit {
+      margin: 0 0 7px;
+    }
+    .redo-unit:last-child { margin-bottom: 0; }
+    .redo-unit-title {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+      font-size: 11px;
+      font-weight: 650;
+      color: var(--ink);
+      margin: 0 0 4px;
+      line-height: 1.3;
+    }
+    .redo-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+    .redo-actions button {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+      font-size: 11px;
+      font-weight: 650;
+      line-height: 1.2;
+      color: var(--ink);
+      background: color-mix(in srgb, var(--bg) 70%, var(--ink) 8%);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 5px 7px;
+      min-height: 28px;
+      cursor: pointer;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .redo-actions button:active {
+      background: color-mix(in srgb, var(--ink) 12%, var(--bg));
+    }
+    .redo-actions button.on {
+      border-color: color-mix(in srgb, var(--ok) 55%, var(--line));
+      background: color-mix(in srgb, var(--ok) 16%, var(--bg));
+    }
+    #input-row {
+      flex: 0 0 auto;
+      display: flex;
+      flex-direction: row;
+      align-items: flex-end;
+      justify-content: flex-end;
+      gap: 16px;
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      padding: 0;
+    }
     #task:empty, #status:empty, .verdict:empty, #answer:empty { display: none; }
   
     @media (max-width: 720px) {
@@ -516,7 +614,7 @@
       #blank, #answer, #answer.eqline { font-size: clamp(22px, 6.2vw, 30px); }
       #howto { font-size: 11px; margin: 0 0 8px; }
       #mark { font-size: 1.55em; }
-      #slots { font-size: 17px; gap: 0.28em 0.36em; margin: 2px 0 10px; }
+      #slots { font-size: 17px; gap: 0.28em 0.36em; margin: 0; }
       .slot { min-width: 1.62em; min-height: 36px; padding: 0 0.08em 2px; }
       .slot.wide { min-width: 2.28em; }
       #keypad {
@@ -558,6 +656,19 @@
     html.phone-landscape #catalog-shell {
       width: min(200px, 26cqw);
       min-width: 132px;
+      position: relative;
+    }
+    /* Light gray edge on the catalog's outer left (below the status bar when the UI is rotated). */
+    html.phone-landscape #catalog-shell::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: var(--sal, 0px);
+      width: 1px;
+      background: color-mix(in srgb, #7a756e 18%, var(--bg));
+      pointer-events: none;
+      z-index: 3;
     }
     html.phone-landscape #catalog {
       padding: calc(8px + var(--sat)) 8px calc(16px + var(--sab)) calc(10px + var(--sal));
@@ -570,48 +681,93 @@
     html.phone-landscape #catalog .eq-name { font-size: 10px; }
     html.phone-landscape #catalog .eq-formula { font-size: 12px; }
     html.phone-landscape #catalog .mode-switch { font-size: 11px; padding: 2px 8px; }
+    html.phone-landscape #redo-bar {
+      max-height: 30%;
+      padding: calc(6px + var(--sat)) 8px 6px calc(8px + var(--sal));
+    }
+    html.phone-landscape .redo-unit { margin: 0 0 5px; }
+    html.phone-landscape .redo-unit-title { font-size: 10px; margin: 0 0 3px; }
+    html.phone-landscape .redo-actions { gap: 4px; }
+    html.phone-landscape .redo-actions button {
+      font-size: 10px;
+      padding: 4px 6px;
+      min-height: 26px;
+      border-radius: 5px;
+    }
+    html.phone-landscape #catalog-shell:has(#redo-bar:not([hidden])) #catalog {
+      padding-top: 6px;
+    }
     html.phone-landscape main {
-      flex-direction: row;
+      flex-direction: column;
       align-items: stretch;
-      gap: 8px;
-      padding: calc(8px + var(--sat)) calc(8px + var(--sar)) calc(6px + var(--sab)) 8px;
+      justify-content: flex-start;
+      gap: 6px;
+      padding: calc(6px + var(--sat)) calc(8px + var(--sar)) calc(6px + var(--sab)) 8px;
     }
     html.phone-landscape #practice {
       flex: 1 1 auto;
       min-width: 0;
       min-height: 0;
-      justify-content: flex-start;
-      padding-bottom: 2px;
+      justify-content: center;
+      padding-bottom: 0;
     }
     html.phone-landscape #task {
-      font-size: 12px;
-      letter-spacing: 0.1em;
+      font-size: 11px;
+      font-weight: 650;
+      letter-spacing: 0.08em;
+      color: var(--muted);
       margin: 0 0 2px;
     }
     html.phone-landscape #prompt {
-      font-size: clamp(13px, 3.6cqh, 16px);
-      margin: 0 0 4px;
+      font-size: clamp(13px, 3.2cqh, 16px);
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      line-height: 1.25;
+      margin: 0 0 6px;
     }
-    html.phone-landscape #eq-wrap { margin: 0 0 4px; padding: 0.1em 0.4em; }
+    html.phone-landscape #eq-wrap { margin: 0 0 4px; padding: 0.05em 0.2em; gap: 0.3em; }
     html.phone-landscape #blank,
     html.phone-landscape #answer,
-    html.phone-landscape #answer.eqline { font-size: clamp(16px, 5.4cqh, 22px); }
+    html.phone-landscape #answer.eqline {
+      font-size: clamp(17px, 5cqh, 22px);
+      flex-wrap: nowrap;
+      column-gap: 0.22em;
+      row-gap: 0;
+    }
     html.phone-landscape #howto { display: none; }
-    html.phone-landscape #slots { margin: 2px 0 6px; font-size: 17px; gap: 0.26em 0.34em; }
-    html.phone-landscape .slot { min-width: 1.55em; min-height: 32px; padding: 0 0.08em 2px; }
+    html.phone-landscape #input-row {
+      flex: 0 0 auto;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 12px;
+      min-height: 0;
+    }
+    html.phone-landscape #slots {
+      flex: 1 1 auto;
+      min-width: 0;
+      margin: 0;
+      font-size: 18px;
+      gap: 0.28em 0.38em;
+      justify-content: center;
+      align-items: flex-end;
+    }
+    html.phone-landscape .slot { min-width: 1.5em; min-height: 30px; padding: 0 0.06em 2px; }
     html.phone-landscape .slot.wide { min-width: 2.2em; }
     html.phone-landscape #keypad {
-      align-self: flex-end;
-      grid-template-columns: repeat(3, 44px);
+      flex: 0 0 auto;
+      align-self: center;
+      grid-template-columns: repeat(3, 42px);
       width: max-content;
-      gap: 6px;
+      gap: 5px;
       margin-top: 0;
       padding: 0;
     }
-    html.phone-landscape #keypad button { width: 44px; height: 36px; font-size: 18px; border-radius: 8px; }
-    html.phone-landscape #keypad button[data-k="del"] { font-size: 12px; }
-    html.phone-landscape #mark { font-size: 1.35em; }
-    html.phone-landscape #answer.eqline { margin-top: 8px; }
+    html.phone-landscape #keypad button { width: 42px; height: 34px; font-size: 17px; border-radius: 7px; }
+    html.phone-landscape #keypad button[data-k="del"] { font-size: 11px; }
+    html.phone-landscape #mark { font-size: 1.25em; }
+    html.phone-landscape #status { font-size: 12px; margin: 6px 0 0; }
+    html.phone-landscape .verdict { font-size: 13px; margin: 6px 0 0; }
+    html.phone-landscape #answer.eqline { margin-top: 6px; }
 
     /* Portrait phone: rotate the already-landscape UI 90° so it can be used immediately. */
     html.force-landscape {
@@ -655,6 +811,7 @@
 <body>
   <div id="app">
   <div id="catalog-shell">
+    <div id="redo-bar" hidden></div>
     <aside id="catalog" aria-label="初中可练习的方程式"></aside>
   </div>
   <main>
@@ -665,13 +822,14 @@
         <p id="blank" class="eqline" aria-live="polite"></p>
         <span id="mark" aria-hidden="true">✓</span>
       </div>
-      <div id="slots" role="group" aria-label="系数填空"></div>
       <p id="howto">在下划线里填每个空的数字，系数是 1 也要填。用右下角键盘输入，全部填完后自动判断。高考内极少数有两位系数，即使有系统会自动判断。</p>
       <p id="status"></p>
       <p class="verdict" id="verdict"></p>
       <p id="answer"></p>
     </div>
-    <div id="keypad" role="group" aria-label="数字键盘">
+    <div id="input-row">
+      <div id="slots" role="group" aria-label="系数填空"></div>
+      <div id="keypad" role="group" aria-label="数字键盘">
       <button type="button" data-k="1">1</button>
       <button type="button" data-k="2">2</button>
       <button type="button" data-k="3">3</button>
@@ -683,6 +841,7 @@
       <button type="button" data-k="9">9</button>
       <button type="button" data-k="del" aria-label="删除">删除</button>
       <button type="button" data-k="0">0</button>
+    </div>
     </div>
   </main>
   </div>
@@ -1549,13 +1708,45 @@ function grade(card, input, voice) {
   return true;
 }
 
+function migrateRec(r) {
+  if (!r || typeof r !== "object") return r;
+  const n = {
+    due: r.due,
+    box: r.box,
+    okOnce: !!r.okOnce,
+    wrongs: typeof r.wrongs === "number" ? r.wrongs : 0,
+    statV: 2,
+    firstOk: false,
+    legacy: false
+  };
+  if (typeof r.lastMs === "number") n.lastMs = r.lastMs;
+  if (r.statV === 2) {
+    n.firstOk = !!r.firstOk && n.wrongs === 0 && !!n.okOnce;
+    n.legacy = !!r.legacy && !!n.okOnce && !n.firstOk && n.wrongs === 0;
+    return n;
+  }
+  if (n.okOnce) {
+    if (n.wrongs > 0) {
+      n.firstOk = false;
+      n.legacy = false;
+    } else {
+      n.firstOk = false;
+      n.legacy = true;
+    }
+  }
+  return n;
+}
+
 function loadRecs() {
   try {
     const raw = localStorage.getItem(STORE);
     if (!raw) return {};
     const parsed = JSON.parse(raw);
     if (!parsed || typeof parsed !== "object") return {};
-    return parsed;
+    const out = {};
+    const keys = Object.keys(parsed);
+    for (let i = 0; i < keys.length; i++) out[keys[i]] = migrateRec(parsed[keys[i]]);
+    return out;
   } catch (e) {
     return {};
   }
@@ -1618,13 +1809,57 @@ function chooseCard(recs, avoid, now) {
   return bag[Math.floor(Math.random() * bag.length)] || list[0];
 }
 
-function applyResult(prev, ok, now) {
+function applyResult(prev, ok, now, extra) {
+  extra = extra || {};
+  const prevOkOnce = !!(prev && prev.okOnce);
+  const prevWrongs = (prev && prev.wrongs) || 0;
+  const prevFirstOk = !!(prev && prev.firstOk);
+  const prevLegacy = !!(prev && prev.legacy);
+  const prevMs = prev && typeof prev.lastMs === "number" ? prev.lastMs : undefined;
   if (!ok) {
-    return { due: now, box: 0, okOnce: prev && prev.okOnce ? prev.okOnce : false, wrongs: ((prev && prev.wrongs) || 0) + 1 };
+    const rec = {
+      due: now,
+      box: 0,
+      okOnce: prevOkOnce,
+      wrongs: prevWrongs + 1,
+      firstOk: false,
+      legacy: false,
+      statV: 2
+    };
+    if (prevMs != null) rec.lastMs = prevMs;
+    return rec;
   }
   const box = Math.min(((prev && prev.box) || 0) + 1, BOX_DAYS.length - 1);
   const days = BOX_DAYS[box] === 0 ? 1 : BOX_DAYS[box];
-  return { due: now + days * 24 * 60 * 60 * 1000, box, okOnce: true, wrongs: (prev && prev.wrongs) || 0 };
+  const missed = !!extra.missed;
+  const firstOk = !missed && prevWrongs === 0 && !prevLegacy && (prevFirstOk || !prevOkOnce);
+  const rec = {
+    due: now + days * 24 * 60 * 60 * 1000,
+    box: box,
+    okOnce: true,
+    wrongs: prevWrongs,
+    firstOk: firstOk,
+    legacy: prevLegacy && !missed && prevWrongs === 0,
+    statV: 2
+  };
+  if (typeof extra.ms === "number") rec.lastMs = extra.ms;
+  else if (prevMs != null) rec.lastMs = prevMs;
+  return rec;
+}
+
+function recState(id, recsMap) {
+  const r = recsMap && recsMap[id];
+  if (!r || !r.okOnce) return "";
+  if (r.firstOk) return "perfect";
+  if (r.legacy) return "legacy";
+  return "recovered";
+}
+
+function fluencyScore(id, recsMap) {
+  const r = recsMap && recsMap[id];
+  const wrongs = r && r.wrongs ? r.wrongs : 0;
+  const ms = r && typeof r.lastMs === "number" ? r.lastMs : 60000;
+  return wrongs * 1000000 + Math.min(ms, 999999);
 }
 
 const SHORT_PROMPT = {
@@ -3025,7 +3260,8 @@ function floatToWav(float32, sampleRate) {
     slots: document.getElementById("slots"),
     mark: document.getElementById("mark"),
     keypad: document.getElementById("keypad"),
-    wrap: document.getElementById("eq-wrap")
+    wrap: document.getElementById("eq-wrap"),
+    redo: document.getElementById("redo-bar")
   };
 
   let recs = {};
@@ -3040,6 +3276,9 @@ function floatToWav(float32, sampleRate) {
   let shakeTimer = 0;
   let replaceOnType = false;
   let retryFresh = false;
+  let shownAt = 0;
+  let missedThisShow = false;
+  let drill = null;
   const POP_MS = 320;
   const SHAKE_MS = 380;
   const FLY_MS = 200;
@@ -3166,6 +3405,8 @@ function floatToWav(float32, sampleRate) {
     cur = 0;
     replaceOnType = false;
     retryFresh = false;
+    shownAt = Date.now();
+    missedThisShow = false;
     renderSlots();
     markActive();
     setMode("idle", "");
@@ -3188,8 +3429,79 @@ function floatToWav(float32, sampleRate) {
     return !!(recs[id] && recs[id].okOnce);
   }
 
+  function drillUnits() {
+    if (APP_MODE === "junior") {
+      const units = [];
+      const all = [];
+      const seen = {};
+      for (let g = 0; g < JUNIOR_GROUPS.length; g++) {
+        const group = JUNIOR_GROUPS[g];
+        units.push({ id: "g:" + group.title, title: group.title, ids: group.ids.slice() });
+        for (let i = 0; i < group.ids.length; i++) {
+          const id = group.ids[i];
+          if (!seen[id]) { seen[id] = true; all.push(id); }
+        }
+      }
+      units.unshift({ id: "all", title: "全书", ids: all });
+      return units;
+    }
+    const order = [];
+    const map = {};
+    for (let g = 0; g < CATALOG_GROUPS.length; g++) {
+      const group = CATALOG_GROUPS[g];
+      const book = group.book;
+      if (!book) continue;
+      if (!map[book]) {
+        map[book] = { id: book, title: book, ids: [] };
+        order.push(map[book]);
+      }
+      for (let i = 0; i < group.ids.length; i++) {
+        const id = group.ids[i];
+        if (map[book].ids.indexOf(id) < 0) map[book].ids.push(id);
+      }
+    }
+    return order;
+  }
+
+  function unitComplete(unit) {
+    if (!unit || !unit.ids || !unit.ids.length) return false;
+    for (let i = 0; i < unit.ids.length; i++) {
+      if (!isPassed(unit.ids[i])) return false;
+    }
+    return true;
+  }
+
+  function findUnit(unitId) {
+    const units = drillUnits();
+    for (let i = 0; i < units.length; i++) {
+      if (units[i].id === unitId) return units[i];
+    }
+    return null;
+  }
+
+  function cardsById() {
+    const byId = {};
+    for (let i = 0; i < CARDS.length; i++) byId[CARDS[i].id] = CARDS[i];
+    return byId;
+  }
+
+  function drillOrder() {
+    if (!drill || !drill.queue) return [];
+    const byId = cardsById();
+    const list = [];
+    for (let i = 0; i < drill.queue.length; i++) {
+      if (byId[drill.queue[i]]) list.push(byId[drill.queue[i]]);
+    }
+    return list;
+  }
+
+  function isRoundDone(id) {
+    if (drill) return !!(drill.done && drill.done[id]);
+    return isPassed(id);
+  }
+
   function nextUnpassed(fromId) {
-    const order = catalogOrder();
+    const order = drill ? drillOrder() : catalogOrder();
     if (!order.length) return null;
     let start = 0;
     if (fromId) {
@@ -3197,11 +3509,30 @@ function floatToWav(float32, sampleRate) {
         if (order[i].id === fromId) { start = i + 1; break; }
       }
     }
+    if (drill) {
+      for (let i = start; i < order.length; i++) {
+        if (!isRoundDone(order[i].id)) return order[i];
+      }
+      for (let i = 0; i < start; i++) {
+        if (!isRoundDone(order[i].id)) return order[i];
+      }
+      return null;
+    }
     for (let k = 0; k < order.length; k++) {
       const c = order[(start + k) % order.length];
       if (!isPassed(c.id)) return c;
     }
     return null;
+  }
+
+  function endDrill(msg) {
+    drill = null;
+    renderRedoBar();
+    const order = catalogOrder();
+    const nxt = nextUnpassed(card ? card.id : "");
+    card = nxt || order[0] || card;
+    showCard();
+    setMode("idle", msg || "本轮已刷完，可再选重刷，或点左边继续。");
   }
 
   function nextCard() {
@@ -3211,10 +3542,88 @@ function floatToWav(float32, sampleRate) {
       showCard();
       return;
     }
+    if (drill) {
+      const title = (findUnit(drill.unitId) && findUnit(drill.unitId).title) || "本册";
+      endDrill(title + "本轮已刷完，可再选重刷，或点左边继续。");
+      return;
+    }
     const order = catalogOrder();
     card = order[0] || card;
     showCard();
-    setMode("idle", APP_MODE === "junior" ? "初中方程式都练完了，可以从头再来，或点左边再练。" : "高考方程式都练完了，可以从头再来，或点左边再练。");
+    setMode("idle", APP_MODE === "junior" ? "初中方程式都练完了，可在左上角重刷，或点左边再练。" : "高考方程式都练完了，可在左上角重刷，或点左边再练。");
+  }
+
+  function startDrill(unitId, kind) {
+    const unit = findUnit(unitId);
+    if (!unit || !unit.ids.length) return;
+    const ids = unit.ids.slice();
+    if (kind === "fluency") {
+      ids.sort(function (a, b) {
+        const d = fluencyScore(b, recs) - fluencyScore(a, recs);
+        if (d) return d;
+        const order = catalogOrder();
+        let pa = 0, pb = 0;
+        for (let i = 0; i < order.length; i++) {
+          if (order[i].id === a) pa = i;
+          if (order[i].id === b) pb = i;
+        }
+        return pa - pb;
+      });
+    }
+    drill = { unitId: unitId, kind: kind, queue: ids, done: {} };
+    const byId = cardsById();
+    card = byId[ids[0]] || card;
+    renderRedoBar();
+    showCard();
+    setMode("idle", (kind === "fluency" ? "按熟练度重刷：" : "按顺序重刷：") + unit.title);
+  }
+
+  function renderRedoBar() {
+    const box = el.redo;
+    if (!box) return;
+    const units = drillUnits();
+    const ready = [];
+    for (let i = 0; i < units.length; i++) {
+      const u = units[i];
+      if (u.id === "all") {
+        let allOk = true;
+        for (let j = 1; j < units.length; j++) {
+          if (!unitComplete(units[j])) { allOk = false; break; }
+        }
+        if (allOk && u.ids.length) ready.push(u);
+      } else if (unitComplete(u)) {
+        ready.push(u);
+      }
+    }
+    box.innerHTML = "";
+    if (!ready.length) {
+      box.hidden = true;
+      return;
+    }
+    box.hidden = false;
+    for (let i = 0; i < ready.length; i++) {
+      const u = ready[i];
+      const unit = document.createElement("div");
+      unit.className = "redo-unit";
+      const t = document.createElement("div");
+      t.className = "redo-unit-title";
+      t.textContent = u.title;
+      const actions = document.createElement("div");
+      actions.className = "redo-actions";
+      function addBtn(kind, label) {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.textContent = label;
+        if (drill && drill.unitId === u.id && drill.kind === kind) b.className = "on";
+        b.addEventListener("click", function () { startDrill(u.id, kind); });
+        actions.appendChild(b);
+      }
+      addBtn("order", "按顺序重刷");
+      addBtn("fluency", "按熟练度重刷");
+      unit.appendChild(t);
+      unit.appendChild(actions);
+      box.appendChild(unit);
+    }
   }
 
   function renderCatalog() {
@@ -3256,14 +3665,26 @@ function floatToWav(float32, sampleRate) {
         const b = document.createElement("button");
         b.type = "button";
         b.className = "eq";
+        const st = recState(item.id, recs);
+        if (st) b.className += " " + st;
         b.dataset.id = item.id;
+        const head = document.createElement("span");
+        head.className = "eq-head";
         const name = document.createElement("span");
         name.className = "eq-name";
         name.textContent = shortPrompt(item);
+        head.appendChild(name);
+        const wrongs = recs[item.id] && recs[item.id].wrongs ? recs[item.id].wrongs : 0;
+        if (wrongs > 0) {
+          const miss = document.createElement("span");
+          miss.className = "eq-miss";
+          miss.textContent = "×" + wrongs;
+          head.appendChild(miss);
+        }
         const formula = document.createElement("span");
         formula.className = "eq-formula";
         renderEq(formula, item, !isPassed(item.id));
-        b.appendChild(name);
+        b.appendChild(head);
         b.appendChild(formula);
         b.addEventListener("click", function () { selectCard(item.id); });
         box.appendChild(b);
@@ -3288,15 +3709,15 @@ function floatToWav(float32, sampleRate) {
     const max = n.clientWidth;
     if (max <= 0) return;
     let size = base;
-    for (let k = 0; k < 10; k++) {
+    for (let k = 0; k < 14; k++) {
       const kids = n.children;
       if (!kids.length) return;
-      let overflow = false;
-      for (let i = 0; i < kids.length; i++) {
-        if (kids[i].scrollWidth > max + 0.5) { overflow = true; break; }
+      let overflow = n.scrollWidth > max + 0.5;
+      for (let i = 0; i < kids.length && !overflow; i++) {
+        if (kids[i].scrollWidth > max + 0.5) overflow = true;
       }
-      if (!overflow || size <= base * 0.62) return;
-      size = size * 0.92;
+      if (!overflow || size <= base * 0.48) return;
+      size = size * 0.9;
       n.style.fontSize = size.toFixed(1) + "px";
     }
   }
@@ -3308,11 +3729,27 @@ function floatToWav(float32, sampleRate) {
     for (let i = 0; i < nodes.length; i++) {
       const on = nodes[i].dataset.id === card.id;
       nodes[i].classList.toggle("active", on);
-      const wasPassed = nodes[i].classList.contains("passed");
-      const nowPassed = isPassed(nodes[i].dataset.id);
-      nodes[i].classList.toggle("passed", nowPassed);
+      const id = nodes[i].dataset.id;
+      const wasPassed = nodes[i].classList.contains("perfect") || nodes[i].classList.contains("recovered") || nodes[i].classList.contains("legacy");
+      const nowPassed = isPassed(id);
+      const st = recState(id, recs);
+      nodes[i].classList.remove("passed", "perfect", "recovered", "legacy");
+      if (st) nodes[i].classList.add(st);
+      const head = nodes[i].querySelector(".eq-head") || nodes[i];
+      let miss = nodes[i].querySelector(".eq-miss");
+      const wrongs = recs[id] && recs[id].wrongs ? recs[id].wrongs : 0;
+      if (wrongs > 0) {
+        if (!miss) {
+          miss = document.createElement("span");
+          miss.className = "eq-miss";
+          head.appendChild(miss);
+        }
+        miss.textContent = "×" + wrongs;
+      } else if (miss) {
+        miss.remove();
+      }
       if (nowPassed && !wasPassed) {
-        const item = CARDS.filter(function (c) { return c.id === nodes[i].dataset.id; })[0];
+        const item = CARDS.filter(function (c) { return c.id === id; })[0];
         const fNode = nodes[i].querySelector(".eq-formula");
         if (item && fNode) { renderEq(fNode, item, false); fitOne(fNode); }
       }
@@ -3563,9 +4000,16 @@ function floatToWav(float32, sampleRate) {
     const ok = coeffsMatch(filled, exp);
     renderEq(el.blank, card, true, { filled: filled, coefClass: "eq-coef " + (ok ? "fill" : "wrong") });
     fitLine(el.blank);
-    recs[card.id] = applyResult(recs[card.id], ok, Date.now());
+    if (!ok) missedThisShow = true;
+    const ms = shownAt ? Math.max(0, Date.now() - shownAt) : 0;
+    recs[card.id] = applyResult(recs[card.id], ok, Date.now(), { missed: missedThisShow, ms: ok ? ms : undefined });
+    if (ok && drill) {
+      if (!drill.done) drill.done = {};
+      drill.done[card.id] = true;
+    }
     if (booted) saveRecs(recs);
     markActive();
+    renderRedoBar();
     if (ok) {
       el.verdict.textContent = "";
       el.verdict.className = "verdict";
@@ -3636,6 +4080,7 @@ function floatToWav(float32, sampleRate) {
   });
 
   recs = loadRecs();
+  if (Object.keys(recs).length) saveRecs(recs);
   booted = true;
   document.title = APP_MODE === "junior" ? "初中化学方程式配平系数" : "高考化学方程式配平系数";
   el.catalog.setAttribute("aria-label", APP_MODE === "junior" ? "初中可练习的方程式" : "高考可练习的方程式");
@@ -3673,6 +4118,7 @@ function floatToWav(float32, sampleRate) {
   }
   document.addEventListener("pointerdown", tryLockLandscape, { passive: true });
   renderCatalog();
+  renderRedoBar();
   fitCatalogFormulas();
   window.addEventListener("resize", onWinResize);
   if (window.visualViewport) window.visualViewport.addEventListener("resize", onWinResize);
