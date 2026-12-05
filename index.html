@@ -17,6 +17,9 @@
   <script>
   (function () {
     var PHONE = 600;
+    /* Tablets: not phone, and longest side at most ~iPad Pro 12.9 landscape.
+       Phones (incl. landscape) keep min<=600 and never get .tablet. */
+    var TABLET_MAX = 1366;
     function layout() {
       var vv = window.visualViewport;
       var w = vv ? vv.width : window.innerWidth;
@@ -26,12 +29,14 @@
         h = window.innerHeight;
       }
       var phone = Math.min(w, h) <= PHONE;
+      var tablet = !phone && Math.max(w, h) <= TABLET_MAX;
       var portrait = h > w;
       var root = document.documentElement;
       /* Phone primary = portrait two-pane (catalog LEFT). Landscape only if rotated.
          Never CSS-rotate / force-landscape / orientation lock. */
       root.classList.toggle("phone-portrait", !!(phone && portrait));
       root.classList.toggle("phone-landscape", !!(phone && !portrait));
+      root.classList.toggle("tablet", !!tablet);
       root.classList.remove("force-landscape");
       var app = document.getElementById("app");
       if (!app) return;
@@ -56,7 +61,7 @@
     document.addEventListener("DOMContentLoaded", function () { window.__chemLayout(); });
   })();
   </script>
-  <title>高考化学方程式配平系数</title>
+  <title>化学配平专项训练</title>
   <style>
     :root {
       --bg: #f2eee5;
@@ -1879,6 +1884,95 @@
       top: calc(8px + var(--sat));
       right: calc(8px + var(--sar));
       font-size: 11px;
+    }
+
+    /* —— Tablet layout (html.tablet only; phones never get this class) —— */
+    html.tablet #catalog .cat-head {
+      text-align: center;
+    }
+    html.tablet #catalog .cat-kicker,
+    html.tablet #catalog .cat-title {
+      text-align: center;
+    }
+    html.tablet #catalog .mode-switch {
+      display: block;
+      width: fit-content;
+      max-width: 100%;
+      margin: 0 auto 12px;
+      text-align: center;
+    }
+    html.tablet #catalog .cat-head {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    html.tablet main {
+      /* Leave room under the absolute app title; lift keypad a bit from the bottom edge. */
+      padding: calc(52px + var(--sat)) calc(24px + var(--sar)) calc(28px + var(--sab)) 24px;
+      justify-content: space-between;
+      gap: 20px;
+    }
+    html.tablet #practice {
+      justify-content: center;
+      align-items: center;
+      padding-top: 0;
+    }
+    html.tablet #stage {
+      align-items: center;
+      text-align: center;
+      width: 100%;
+      max-width: min(720px, 100%);
+      margin: 0 auto;
+    }
+    html.tablet #prompt {
+      text-align: center;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    html.tablet #eq-wrap {
+      margin-left: auto;
+      margin-right: auto;
+      justify-content: center;
+      justify-items: center;
+    }
+    html.tablet #eq-wrap > .verdict {
+      justify-self: center;
+    }
+    html.tablet #howto {
+      text-align: center;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    html.tablet #answer {
+      justify-content: center;
+    }
+    html.tablet #status {
+      text-align: center;
+    }
+    html.tablet #controls {
+      align-items: center;
+      justify-content: center;
+      /* Nudge keypad left of the extreme right edge and slightly up (extra bottom pad on main). */
+      padding-right: 0;
+      padding-bottom: 8px;
+      margin-top: 8px;
+    }
+    html.tablet #keypad {
+      align-self: center;
+      margin: 0 auto;
+    }
+    html.tablet #wrongbook-panel {
+      max-width: min(640px, 100%);
+      margin: 0 auto;
+    }
+    html.tablet.wrongbook-list #practice {
+      justify-content: flex-start;
+      align-items: stretch;
+      padding-top: 8px;
+    }
+    html.tablet.wrongbook-list.wb-empty #practice {
+      justify-content: center;
+      align-items: center;
     }
   </style>
 </head>
@@ -6411,7 +6505,7 @@ function floatToWav(float32, sampleRate) {
   recs = loadRecs();
   if (Object.keys(recs).length) saveRecs(recs);
   booted = true;
-  document.title = APP_MODE === "junior" ? "初中化学方程式配平系数" : "高考化学方程式配平系数";
+  document.title = "化学配平专项训练";
   el.catalog.setAttribute("aria-label", APP_MODE === "junior" ? "初中可练习的方程式" : "高考可练习的方程式");
   if (el.howto) {
     el.howto.textContent = "在方格里填系数，1 也要填。键盘输入，填完自动判断。";
