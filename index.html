@@ -5179,6 +5179,8 @@ function floatToWav(float32, sampleRate) {
 
   function flyIntoBox(i, text, done) {
     const finish = function () {
+      /* 回车 may have graded this question while the digit was still flying. */
+      if (mode === "ok" || mode === "pop" || mode === "shake") return;
       renderLiveEq();
       highlightSlots();
       if (done) done();
@@ -6834,7 +6836,22 @@ function floatToWav(float32, sampleRate) {
   function beginSubmit() {
     if (mode === "ok" || mode === "pop" || mode === "shake") return;
     if (!card || !allComplete()) return;
-    const filled = readFilled();
+    submitFilled(readFilled());
+  }
+
+  /* On-screen 回车, Enter, and NumpadEnter grade the current blanks now.
+     A blank that is still empty counts as wrong. This does not advance.
+     Filling the last blank still auto-grades through beginSubmit. */
+  function gradeOnEnter() {
+    if (practiceBlank || wrongbookView === "list") return;
+    if (mode === "ok" || mode === "pop" || mode === "shake") return;
+    if (!card || !inputs.length) return;
+    clearFlyers();
+    clearCommitTimer();
+    submitFilled(readFilled());
+  }
+
+  function submitFilled(filled) {
     renderEq(el.blank, card, true, { filled: filled, coefClass: "eq-coef fill" });
     fitLine(el.blank);
     // Show the green answer line immediately (don't wait POP_MS), so it stays
@@ -6969,7 +6986,8 @@ function floatToWav(float32, sampleRate) {
       ev.preventDefault();
       const k = btn.getAttribute("data-k");
       if (k === "del") delDigit();
-      else if (k === "next" || k === "enter") clickNext();
+      else if (k === "next") clickNext();
+      else if (k === "enter") gradeOnEnter();
       else typeDigit(k);
     });
   }
@@ -6986,10 +7004,9 @@ function floatToWav(float32, sampleRate) {
       ev.preventDefault();
       delDigit();
     } else if (key === "Enter" || ev.code === "NumpadEnter") {
-      /* Same path as the on-screen 回车 key and 下一题: advance.
-         Fill-complete still auto-grades; Enter does not submit early. */
+      /* Same path as the on-screen 回车 key: grade now, even if a blank is empty. */
       ev.preventDefault();
-      clickNext();
+      gradeOnEnter();
     } else if (key === "ArrowLeft") {
       ev.preventDefault();
       if (!busy() && cur > 0) { cur -= 1; highlightSlots(); }
