@@ -980,6 +980,7 @@
       -webkit-appearance: none;
       appearance: none;
       -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
     }
     html.phone-portrait #catalog .cat-chevron {
       display: block;
@@ -1013,29 +1014,22 @@
     html.phone-portrait #catalog-shell .mode-switch {
       margin: 0 auto;
     }
-    html.phone-portrait #catalog-shell:not(.expanded) {
-      overflow: hidden;
-    }
-    html.phone-portrait #catalog-shell:not(.expanded) #catalog {
-      overflow: hidden;
-    }
-    html.phone-portrait #catalog-shell:not(.expanded) .cat-list {
-      display: none;
-    }
     html.phone-portrait #catalog-shell.expanded {
-      height: auto;
-      align-self: flex-start;
-      overflow: visible;
       z-index: 30;
     }
-    html.phone-portrait #catalog-shell.expanded .cat-list {
+    /* List stays in the DOM and is pre-laid-out (never display:none).
+       Closed: translated off to the left so it can stay painted.
+       Open: instant class flip, no animation.
+       Height --cat-list-h is set on layout so the bottom edge meets the keypad. */
+    html.phone-portrait #catalog-shell .cat-list {
       display: block;
       position: absolute;
       left: 0;
       top: 100%;
       width: calc(100% + 1px);
       max-width: none;
-      max-height: min(68vh, 560px);
+      height: var(--cat-list-h, 60vh);
+      max-height: none;
       overflow-x: hidden;
       overflow-y: auto;
       -webkit-overflow-scrolling: touch;
@@ -1046,32 +1040,38 @@
       border: 0;
       border-right: 1px solid color-mix(in srgb, var(--line) 70%, transparent);
       border-bottom: 1px solid color-mix(in srgb, var(--line) 70%, transparent);
-      /* Downward shadow only — no sideways spill past the header edges */
       box-shadow: 0 8px 12px -6px rgba(40, 32, 20, 0.22);
       z-index: 31;
+      transition: none;
+      transform: translate3d(-120%, 0, 0);
+      pointer-events: none;
     }
-    html.phone-portrait #catalog-shell.expanded .cat-list button.eq,
-    html.phone-portrait #catalog-shell.expanded .cat-list .eq-head,
-    html.phone-portrait #catalog-shell.expanded .cat-list .eq-name,
-    html.phone-portrait #catalog-shell.expanded .cat-list h2,
-    html.phone-portrait #catalog-shell.expanded .cat-list h3,
-    html.phone-portrait #catalog-shell.expanded .cat-list h4,
-    html.phone-portrait #catalog-shell.expanded .cat-list .cat-note {
+    html.phone-portrait #catalog-shell.expanded .cat-list {
+      transform: none;
+      pointer-events: auto;
+    }
+    html.phone-portrait #catalog-shell .cat-list button.eq,
+    html.phone-portrait #catalog-shell .cat-list .eq-head,
+    html.phone-portrait #catalog-shell .cat-list .eq-name,
+    html.phone-portrait #catalog-shell .cat-list h2,
+    html.phone-portrait #catalog-shell .cat-list h3,
+    html.phone-portrait #catalog-shell .cat-list h4,
+    html.phone-portrait #catalog-shell .cat-list .cat-note {
       max-width: 100%;
       min-width: 0;
       box-sizing: border-box;
       overflow-x: hidden;
     }
-    html.phone-portrait #catalog-shell.expanded .cat-list button.eq {
+    html.phone-portrait #catalog-shell .cat-list button.eq {
       overflow: hidden;
     }
-    html.phone-portrait #catalog-shell.expanded .cat-list .eq-name {
+    html.phone-portrait #catalog-shell .cat-list .eq-name {
       white-space: normal;
       overflow-wrap: anywhere;
       word-break: break-word;
     }
     /* Fixed readable-small size; ~70% fit on one line. Long eqs swipe, no wrap. */
-    html.phone-portrait #catalog-shell.expanded .cat-list .eq-formula {
+    html.phone-portrait #catalog-shell .cat-list .eq-formula {
       display: block;
       width: 100%;
       max-width: 100%;
@@ -1088,28 +1088,31 @@
       touch-action: pan-x;
       scrollbar-width: none;
     }
-    html.phone-portrait #catalog-shell.expanded .cat-list .eq-formula::-webkit-scrollbar {
+    html.phone-portrait #catalog-shell .cat-list .eq-formula::-webkit-scrollbar {
       width: 0;
       height: 0;
       display: none;
     }
-    html.phone-portrait #catalog-shell.expanded .cat-list .eq-formula .eq-term,
-    html.phone-portrait #catalog-shell.expanded .cat-list .eq-formula .eq-op,
-    html.phone-portrait #catalog-shell.expanded .cat-list .eq-formula .eq-arrow {
+    html.phone-portrait #catalog-shell .cat-list .eq-formula .eq-term,
+    html.phone-portrait #catalog-shell .cat-list .eq-formula .eq-op,
+    html.phone-portrait #catalog-shell .cat-list .eq-formula .eq-arrow {
       display: inline-flex;
       flex-wrap: nowrap;
       white-space: nowrap;
     }
-    html.phone-portrait #catalog-shell.expanded .cat-list::-webkit-scrollbar { width: 0; height: 0; display: none; }
+    html.phone-portrait #catalog-shell .cat-list::-webkit-scrollbar { width: 0; height: 0; display: none; }
     html.phone-portrait #cat-backdrop {
-      display: none;
+      display: block;
       position: fixed;
       inset: 0;
       z-index: 25;
       background: transparent;
+      visibility: hidden;
+      pointer-events: none;
+      transition: none;
     }
     html.phone-portrait #app.cat-open #cat-backdrop {
-      display: block;
+      visibility: visible;
       pointer-events: auto;
     }
 
@@ -1696,7 +1699,7 @@
   <div id="catalog-shell">
     <aside id="catalog" aria-label="初中可练习的方程式"></aside>
   </div>
-  <div id="cat-backdrop" hidden></div>
+  <div id="cat-backdrop"></div>
   <main>
     <div id="practice">
       <div id="stage">
@@ -4931,25 +4934,44 @@ function floatToWav(float32, sampleRate) {
     title.style.right = "auto";
   }
 
+  let lastKeypadBottom = 0;
+  let catalogCloseGuard = false;
+
+  function placeCatalogList() {
+    const shell = document.getElementById("catalog-shell");
+    const list = shell && shell.querySelector(".cat-list");
+    if (!shell || !list) return;
+    if (!document.documentElement.classList.contains("phone-portrait")) {
+      shell.style.removeProperty("--cat-list-h");
+      return;
+    }
+    const sr = shell.getBoundingClientRect();
+    /* top:100% is the shell padding edge, which sits 1px above the
+       border-box bottom when the card has a bottom border. */
+    const listTop = sr.bottom - (parseFloat(getComputedStyle(shell).borderBottomWidth) || 0);
+    const kp = document.getElementById("keypad");
+    let bottom = 0;
+    if (kp && kp.getClientRects().length) {
+      bottom = kp.getBoundingClientRect().bottom;
+      lastKeypadBottom = bottom;
+    } else {
+      bottom = lastKeypadBottom;
+    }
+    if (!bottom) bottom = window.innerHeight - 12;
+    const h = Math.max(0, bottom - listTop);
+    shell.style.setProperty("--cat-list-h", h + "px");
+  }
+
   function applyCatalogFold() {
+    /* Class flip only — no layout reads, no measuring, no title placement. */
     const shell = document.getElementById("catalog-shell");
     const app = document.getElementById("app");
-    const back = document.getElementById("cat-backdrop");
-    if (!shell) return;
     const portrait = document.documentElement.classList.contains("phone-portrait");
     const open = !!(portrait && catalogExpanded);
-    shell.classList.toggle("expanded", open);
+    if (shell) shell.classList.toggle("expanded", open);
     if (app) app.classList.toggle("cat-open", open);
-    if (back) {
-      if (open) back.removeAttribute("hidden");
-      else back.setAttribute("hidden", "");
-    }
-    const chevBtn = shell.querySelector(".cat-chevron-btn");
-    if (chevBtn) {
-      chevBtn.setAttribute("aria-expanded", open ? "true" : "false");
-      chevBtn.setAttribute("aria-haspopup", "listbox");
-    }
-    if (typeof placeAppTitle === "function") placeAppTitle();
+    const chevBtn = shell && shell.querySelector(".cat-chevron-btn");
+    if (chevBtn) chevBtn.setAttribute("aria-expanded", open ? "true" : "false");
   }
 
   function toggleCatalogFold() {
@@ -5026,9 +5048,19 @@ function floatToWav(float32, sampleRate) {
     chev.className = "cat-chevron";
     chev.setAttribute("aria-hidden", "true");
     chevBtn.appendChild(chev);
+    let chevFromPointer = false;
+    chevBtn.addEventListener("pointerdown", function (ev) {
+      if (ev.pointerType === "mouse" && ev.button !== 0) return;
+      ev.preventDefault();
+      ev.stopPropagation();
+      chevFromPointer = true;
+      toggleCatalogFold();
+    });
     chevBtn.addEventListener("click", function (ev) {
       ev.preventDefault();
       ev.stopPropagation();
+      /* pointerdown already toggled; this click is only for keyboard. */
+      if (chevFromPointer) { chevFromPointer = false; return; }
       toggleCatalogFold();
     });
     box.appendChild(chevBtn);
@@ -5781,6 +5813,7 @@ function floatToWav(float32, sampleRate) {
     fitSlots(true);
     placeGradeMark();
     placeAppTitle();
+    placeCatalogList();
   }
   (function hookLayout() {
     var prev = window.__chemLayout;
@@ -5788,18 +5821,30 @@ function floatToWav(float32, sampleRate) {
       if (prev) prev();
       applyCatalogFold();
       fitCatalogFormulas();
+      placeCatalogList();
       };
   })();
   function tryLockLandscape() { /* portrait is upright; do not force landscape */ }
   renderCatalog();
+  placeCatalogList();
   (function hookCatalogDropdown() {
     /* Tap any area to the right of the dropdown (backdrop over practice/title/keypad) to collapse.
        Item clicks do not close; the header chevron still toggles. */
     const back = document.getElementById("cat-backdrop");
     if (back) {
+      function closeFromBackdrop(ev) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        if (!catalogExpanded) return;
+        catalogExpanded = false;
+        catalogCloseGuard = true;
+        applyCatalogFold();
+      }
+      back.addEventListener("pointerdown", closeFromBackdrop);
       back.addEventListener("click", function (ev) {
         ev.preventDefault();
         ev.stopPropagation();
+        catalogCloseGuard = false;
         if (!catalogExpanded) return;
         catalogExpanded = false;
         applyCatalogFold();
@@ -5810,6 +5855,7 @@ function floatToWav(float32, sampleRate) {
     const app = document.getElementById("app");
     if (!app) return;
     app.addEventListener("click", function (ev) {
+      if (catalogCloseGuard) { catalogCloseGuard = false; return; }
       if (mode !== "ok") return;
       if (catalogExpanded) return;
       const t = ev.target;
@@ -5826,6 +5872,7 @@ function floatToWav(float32, sampleRate) {
   if (document.fonts && document.fonts.ready && document.fonts.ready.then) {
     document.fonts.ready.then(function () {
       fitCatalogFormulas();
+      placeCatalogList();
       });
   }
   card = nextUnpassed("") || catalogOrder()[0] || CARDS[0];
