@@ -37,6 +37,7 @@
       root.classList.toggle("phone-portrait", !!(phone && portrait));
       root.classList.toggle("phone-landscape", !!(phone && !portrait));
       root.classList.toggle("tablet", !!tablet);
+      root.classList.toggle("desktop", !!(!phone && !tablet));
       root.classList.remove("force-landscape");
       var app = document.getElementById("app");
       if (!app) return;
@@ -1996,6 +1997,93 @@
       padding-top: 8px;
     }
     html.tablet.wrongbook-list.wb-empty #practice {
+      justify-content: center;
+      align-items: center;
+    }
+
+    /* —— Desktop only (html.desktop: not phone, not tablet). Must not leak into phone/tablet. —— */
+    html.desktop #app-title {
+      font-size: 24px;
+      line-height: 1.3;
+    }
+    html.desktop main {
+      padding: calc(52px + var(--sat)) calc(24px + var(--sar)) calc(28px + var(--sab)) 24px;
+      gap: 24px;
+    }
+    html.desktop #practice {
+      justify-content: center;
+      align-items: center;
+      padding-top: 0;
+    }
+    html.desktop #stage {
+      align-items: center;
+      text-align: center;
+      width: 100%;
+      max-width: min(800px, 100%);
+      margin: 0 auto;
+    }
+    html.desktop #prompt {
+      text-align: center;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    html.desktop #eq-wrap {
+      margin-left: auto;
+      margin-right: auto;
+      justify-content: center;
+      justify-items: center;
+    }
+    html.desktop #eq-wrap > .verdict {
+      justify-self: center;
+    }
+    html.desktop #howto {
+      text-align: center;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    html.desktop #answer {
+      justify-content: center;
+    }
+    html.desktop #status {
+      text-align: center;
+    }
+    html.desktop #controls {
+      align-items: center;
+      justify-content: center;
+      padding-right: 0;
+      padding-bottom: 8px;
+      margin-top: 8px;
+    }
+    html.desktop #keypad {
+      --key: 80px;
+      --key-h: 70px;
+      --key-gap: 10px;
+      align-self: center;
+      margin: 0 auto;
+      grid-template-columns: repeat(3, var(--key));
+      grid-auto-rows: var(--key-h);
+      gap: var(--key-gap);
+    }
+    html.desktop #keypad button,
+    html.desktop #keypad #next-btn {
+      width: var(--key);
+      min-width: var(--key);
+      max-width: var(--key);
+      height: var(--key-h);
+      min-height: var(--key-h);
+      max-height: var(--key-h);
+      font-size: 26px;
+    }
+    html.desktop #keypad button[data-k="del"],
+    html.desktop #keypad button[data-k="next"],
+    html.desktop #keypad #next-btn {
+      font-size: 16px;
+    }
+    html.desktop.wrongbook-list #practice {
+      justify-content: flex-start;
+      align-items: stretch;
+    }
+    html.desktop.wrongbook-list.wb-empty #practice {
       justify-content: center;
       align-items: center;
     }
