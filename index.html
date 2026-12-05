@@ -654,6 +654,10 @@
       color: #1c1814;
     }
     .slot.wrong { color: var(--bad); }
+    #answer,
+    #answer.eqline {
+      color: #2a2620;
+    }
     #answer.eqline .eq-coef {
       color: var(--ok-coef);
       font-weight: 700;
@@ -986,6 +990,7 @@
       border-right: 1.6px solid #9a9084;
       border-bottom: 1.6px solid #9a9084;
       transform: rotate(45deg);
+      transition: none;
       pointer-events: none;
     }
     html.phone-portrait #catalog-shell.expanded .cat-chevron {
@@ -1036,7 +1041,7 @@
       -webkit-overflow-scrolling: touch;
       scrollbar-width: none;
       box-sizing: border-box;
-      padding: 6px 10px 16px;
+      padding: 6px 5px 16px;
       background: var(--panel);
       border: 0;
       border-right: 1px solid color-mix(in srgb, var(--line) 70%, transparent);
@@ -1048,7 +1053,6 @@
     html.phone-portrait #catalog-shell.expanded .cat-list button.eq,
     html.phone-portrait #catalog-shell.expanded .cat-list .eq-head,
     html.phone-portrait #catalog-shell.expanded .cat-list .eq-name,
-    html.phone-portrait #catalog-shell.expanded .cat-list .eq-formula,
     html.phone-portrait #catalog-shell.expanded .cat-list h2,
     html.phone-portrait #catalog-shell.expanded .cat-list h3,
     html.phone-portrait #catalog-shell.expanded .cat-list h4,
@@ -1066,20 +1070,28 @@
       overflow-wrap: anywhere;
       word-break: break-word;
     }
+    /* Fixed readable-small size; ~70% fit on one line. Long eqs swipe, no wrap. */
     html.phone-portrait #catalog-shell.expanded .cat-list .eq-formula {
       display: block;
       width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      box-sizing: border-box;
       white-space: nowrap;
-      overflow: hidden;
+      overflow-x: auto;
+      overflow-y: hidden;
       text-overflow: clip;
       word-break: keep-all;
       overflow-wrap: normal;
-      line-height: 1.4;
+      line-height: 1.35;
+      -webkit-overflow-scrolling: touch;
+      touch-action: pan-x;
+      scrollbar-width: none;
     }
-    html.phone-portrait #catalog-shell.expanded .cat-list .eq-formula.eq-shrink-wrap {
-      white-space: normal;
-      overflow: visible;
-      overflow-x: hidden;
+    html.phone-portrait #catalog-shell.expanded .cat-list .eq-formula::-webkit-scrollbar {
+      width: 0;
+      height: 0;
+      display: none;
     }
     html.phone-portrait #catalog-shell.expanded .cat-list .eq-formula .eq-term,
     html.phone-portrait #catalog-shell.expanded .cat-list .eq-formula .eq-op,
@@ -1102,16 +1114,20 @@
     }
 
     html.phone-portrait #catalog button.eq {
-      padding: 8px 8px;
+      padding: 8px 4px;
       border-radius: 10px;
       margin: 0 0 2px;
     }
     /* active colors set below with unified gray palette */
     html.phone-portrait #catalog .eq-name { font-size: 12px; font-weight: 500; line-height: 1.28; color: #6d6458; }
-    html.phone-portrait #catalog .eq-formula { font-size: 12px; opacity: 1; margin-top: 3px; color: #8a8278; }
+    html.phone-portrait #catalog .eq-formula { font-size: 7.5px; opacity: 1; margin-top: 3px; color: #8a8278; }
     html.phone-portrait #catalog .eq-formula .eq-blank,
     html.phone-portrait #catalog .eq-formula .eq-blank.cur,
     html.phone-portrait #catalog .eq-formula .eq-blank.wide {
+      width: 0.62em;
+      height: 0.62em;
+      min-width: 0.62em;
+      margin: 0 0.03em 0 0;
       border-color: #8a8278;
       background: transparent;
       color: #8a8278;
@@ -1390,7 +1406,14 @@
       font-size: 22px;
       font-weight: 700;
       line-height: 1.35;
-      color: #143d28;
+      color: #2a2620;
+    }
+    html.phone-portrait #answer.eqline .eq-term,
+    html.phone-portrait #answer.eqline .eq-op,
+    html.phone-portrait #answer.eqline .eq-arrow,
+    html.phone-portrait #answer.eqline .eq-cond,
+    html.phone-portrait #answer.eqline .eq-line {
+      color: #2a2620;
     }
     html.phone-portrait #answer.eqline .eq-coef {
       color: #0f6b38 !important;
@@ -4926,9 +4949,6 @@ function floatToWav(float32, sampleRate) {
       chevBtn.setAttribute("aria-expanded", open ? "true" : "false");
       chevBtn.setAttribute("aria-haspopup", "listbox");
     }
-    if (open && typeof fitCatalogFormulas === "function") {
-      requestAnimationFrame(function () { fitCatalogFormulas(); });
-    }
     if (typeof placeAppTitle === "function") placeAppTitle();
   }
 
@@ -5741,35 +5761,18 @@ function floatToWav(float32, sampleRate) {
   }
   function fitCatalogFormulaLine(n) {
     if (!n) return;
+    /* Portrait list uses a fixed 7.5px size and horizontal swipe; do not
+       measure or shrink per item (that delayed the chevron open). */
     n.style.transform = "";
     n.style.fontSize = "";
     n.classList.remove("eq-shrink-wrap");
-    const max = n.clientWidth;
-    if (max <= 0) return;
-    /* Prefer one line at the CSS size (~12px). Never shrink below 11px;
-       wrap instead of scaling down to an unreadable size. */
-    const minSize = 11;
-    let size = parseFloat(window.getComputedStyle(n).fontSize) || 12;
-    for (let k = 0; k < 8; k++) {
-      if (n.scrollWidth <= max + 0.5) return;
-      if (size <= minSize + 0.05) break;
-      size = Math.max(minSize, size * 0.9);
-      n.style.fontSize = size.toFixed(1) + "px";
-    }
-    if (n.scrollWidth > max + 0.5) {
-      n.style.fontSize = minSize.toFixed(1) + "px";
-      n.classList.add("eq-shrink-wrap");
-    }
   }
 
   function fitCatalogFormulas() {
     if (!el.catalog) return;
+    if (document.documentElement.classList.contains("phone-portrait")) return;
     const nodes = el.catalog.querySelectorAll(".eq-formula");
-    const portrait = document.documentElement.classList.contains("phone-portrait");
-    for (let i = 0; i < nodes.length; i++) {
-      if (portrait) fitCatalogFormulaLine(nodes[i]);
-      else fitOne(nodes[i]);
-    }
+    for (let i = 0; i < nodes.length; i++) fitOne(nodes[i]);
   }
 
   function onWinResize() {
