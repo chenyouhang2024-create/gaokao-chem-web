@@ -726,7 +726,7 @@
     }
     /* 全屏 removed per owner */
     #fs-btn, #fs-tip { display: none !important; }
-    /* Bottom row: 删除 | 0 | 下一题 */
+    /* Bottom row: 删除 | 0 | 下一题. 回车 is a tall key on the right, not a fourth bottom button. */
     #next-btn { display: none !important; }
     html:fullscreen,
     html:-webkit-full-screen { background: var(--bg); }
@@ -734,7 +734,7 @@
     #keypad {
       flex: 0 0 auto;
       display: grid;
-      grid-template-columns: repeat(3, var(--key));
+      grid-template-columns: repeat(4, var(--key));
       grid-auto-rows: var(--key-h, calc(var(--key) - 6px));
       gap: var(--key-gap);
       width: max-content;
@@ -793,6 +793,20 @@
     #keypad button[data-k="0"]:disabled:active {
       background: #ece9e3;
     }
+    /* Tall numpad-style 回车: one key spanning the four rows, to the right of 1–9 / 删除 / 0 / 下一题. */
+    #keypad button[data-k="enter"] {
+      grid-column: 4;
+      grid-row: 1 / span 4;
+      align-self: stretch;
+      height: auto;
+      min-height: 0;
+      max-height: none;
+      font-size: 15px;
+      font-weight: 650;
+      letter-spacing: 0.08em;
+      line-height: 1.15;
+      padding: 0 2px;
+    }
     #next-btn:disabled,
     #next-btn.is-end {
       color: var(--muted);
@@ -835,7 +849,7 @@
       #keypad {
         --key: 52px;
         --key-gap: 6px;
-        grid-template-columns: repeat(3, var(--key));
+        grid-template-columns: repeat(4, var(--key));
       }
       #keypad button,
       #keypad #next-btn { width: var(--key); height: 46px; border-radius: var(--r); }
@@ -1454,10 +1468,12 @@
     }
     html.phone-portrait #status { margin-top: 6px; }
     html.phone-portrait #keypad {
-      /* Measured photo: 62×46 gap9 R≈8; slight +radius for AA softness */
+      /* Measured photo: 62×46 gap9 R≈8; slight +radius for AA softness.
+         Column 3 stays 78px so 下一题 keeps its width; 3/6/9 stay 62px and
+         left-aligned, and 回车 sits in the fourth column just to the right. */
       --key: 62px;
       --key-h: 46px;
-      grid-template-columns: repeat(3, var(--key));
+      grid-template-columns: var(--key) var(--key) 78px var(--key);
       grid-auto-rows: var(--key-h);
       width: max-content;
       max-width: 100%;
@@ -1513,6 +1529,20 @@
       max-width: 78px;
       font-size: 13px;
       letter-spacing: 0.04em;
+    }
+    html.phone-portrait #keypad button[data-k="3"],
+    html.phone-portrait #keypad button[data-k="6"],
+    html.phone-portrait #keypad button[data-k="9"] {
+      justify-self: start;
+    }
+    html.phone-portrait #keypad button[data-k="enter"] {
+      height: auto;
+      min-height: 0;
+      max-height: none;
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      border-radius: 9px;
     }
     html.phone-portrait #mark {
       display: flex !important;
@@ -1678,7 +1708,7 @@
     html.phone-landscape #keypad {
       --key: clamp(48px, min(12.5cqw, 15cqh), 72px);
       --key-gap: clamp(6px, min(1.2cqw, 1.6cqh), 10px);
-      grid-template-columns: repeat(3, var(--key));
+      grid-template-columns: repeat(4, var(--key));
       width: max-content;
       max-height: 100%;
       gap: var(--key-gap);
@@ -1704,6 +1734,15 @@
       font-weight: 650;
       letter-spacing: 0.04em;
       padding: 0;
+    }
+    html.phone-landscape #keypad button[data-k="enter"] {
+      height: auto;
+      min-height: 0;
+      max-height: none;
+      font-size: clamp(13px, 2.8cqh, 16px);
+      font-weight: 650;
+      letter-spacing: 0.04em;
+      padding: 0 2px;
     }
     html.phone-landscape #app-title {
       top: calc(10px + var(--sat));
@@ -1993,7 +2032,7 @@
       --key-gap: 10px;
       align-self: center;
       margin: 0 auto;
-      grid-template-columns: repeat(3, var(--key));
+      grid-template-columns: repeat(4, var(--key));
       grid-auto-rows: var(--key-h);
       gap: var(--key-gap);
     }
@@ -2011,6 +2050,14 @@
     html.tablet #keypad button[data-k="next"],
     html.tablet #keypad #next-btn {
       font-size: 16px;
+    }
+    html.tablet #keypad button[data-k="enter"] {
+      height: auto;
+      min-height: 0;
+      max-height: none;
+      font-size: 17px;
+      font-weight: 650;
+      letter-spacing: 0.08em;
     }
     html.tablet #wrongbook-panel {
       max-width: min(640px, 100%);
@@ -2106,6 +2153,18 @@
       padding-right: 0;
       padding-bottom: 8px;
       margin-top: 8px;
+      container-type: inline-size;
+      container-name: chemkeys;
+    }
+    /* A very narrow desktop window (tall, width under ~760px) would let the
+       tall 回车 key cover 退出. Drop back to the 3-column pad there. */
+    @container chemkeys (max-width: 480px) {
+      html.desktop #controls #keypad {
+        grid-template-columns: repeat(3, var(--key));
+      }
+      html.desktop #controls #keypad button[data-k="enter"] {
+        display: none;
+      }
     }
     html.desktop #keypad {
       --key: 80px;
@@ -2113,7 +2172,7 @@
       --key-gap: 10px;
       align-self: center;
       margin: 0 auto;
-      grid-template-columns: repeat(3, var(--key));
+      grid-template-columns: repeat(4, var(--key));
       grid-auto-rows: var(--key-h);
       gap: var(--key-gap);
     }
@@ -2131,6 +2190,14 @@
     html.desktop #keypad button[data-k="next"],
     html.desktop #keypad #next-btn {
       font-size: 16px;
+    }
+    html.desktop #keypad button[data-k="enter"] {
+      height: auto;
+      min-height: 0;
+      max-height: none;
+      font-size: 17px;
+      font-weight: 650;
+      letter-spacing: 0.08em;
     }
     html.desktop.wrongbook-list #practice {
       justify-content: flex-start;
@@ -2252,6 +2319,7 @@
         <button type="button" data-k="del" aria-label="删除">删除</button>
         <button type="button" data-k="0" disabled aria-disabled="true">0</button>
         <button type="button" data-k="next" aria-label="下一题">下一题</button>
+        <button type="button" data-k="enter" aria-label="回车" aria-keyshortcuts="Enter">回车</button>
       </div>
     </aside>
   </main>
@@ -6846,7 +6914,7 @@ function floatToWav(float32, sampleRate) {
       ev.preventDefault();
       const k = btn.getAttribute("data-k");
       if (k === "del") delDigit();
-      else if (k === "next") clickNext();
+      else if (k === "next" || k === "enter") clickNext();
       else typeDigit(k);
     });
   }
@@ -6862,7 +6930,9 @@ function floatToWav(float32, sampleRate) {
     } else if (key === "Backspace") {
       ev.preventDefault();
       delDigit();
-    } else if (key === "Enter") {
+    } else if (key === "Enter" || ev.code === "NumpadEnter") {
+      /* Same path as the on-screen 回车 key and 下一题: advance.
+         Fill-complete still auto-grades; Enter does not submit early. */
       ev.preventDefault();
       clickNext();
     } else if (key === "ArrowLeft") {
