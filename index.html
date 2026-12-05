@@ -2019,8 +2019,11 @@
       align-items: center;
       text-align: center;
       width: 100%;
-      max-width: min(800px, 100%);
+      /* Use the full right pane so long equations can stay one line;
+         shrink in JS if they would still overflow. */
+      max-width: 100%;
       margin: 0 auto;
+      overflow: visible;
     }
     html.desktop #prompt {
       text-align: center;
@@ -2030,8 +2033,10 @@
     html.desktop #eq-wrap {
       margin-left: auto;
       margin-right: auto;
-      justify-content: center;
-      justify-items: center;
+      justify-content: start;
+      justify-items: start;
+      width: max-content;
+      max-width: 100%;
     }
     html.desktop #eq-wrap > .verdict {
       justify-self: center;
@@ -2040,9 +2045,29 @@
       text-align: center;
       margin-left: auto;
       margin-right: auto;
+      white-space: nowrap;
+      max-width: 100%;
+      width: max-content;
     }
-    html.desktop #answer {
-      justify-content: center;
+    /* Shared left edge + nowrap so the question and answer arrows share one x. */
+    html.desktop #blank,
+    html.desktop #blank.eqline,
+    html.desktop #answer,
+    html.desktop #answer.eqline {
+      flex-wrap: nowrap;
+      white-space: nowrap;
+      justify-content: flex-start;
+      width: max-content;
+      max-width: none;
+      box-sizing: border-box;
+    }
+    html.desktop #blank.eq-shrink-wrap,
+    html.desktop #answer.eq-shrink-wrap,
+    html.desktop #answer.eqline.eq-shrink-wrap {
+      flex-wrap: nowrap !important;
+      white-space: nowrap !important;
+      width: max-content;
+      max-width: none;
     }
     html.desktop #status {
       text-align: center;
@@ -5311,12 +5336,17 @@ function floatToWav(float32, sampleRate) {
     if (el.answer) el.answer.classList.remove("eq-shrink-wrap");
     el.prompt.textContent = shortPrompt(card);
     renderEq(el.blank, card, true);
-    fitLine(el.blank);
-    setGradeMark(null);
     el.verdict.textContent = "";
     el.verdict.className = "verdict";
     el.answer.textContent = "";
     el.answer.className = "";
+    el.answer.style.fontSize = "";
+    el.answer.style.width = "";
+    el.answer.style.marginLeft = "";
+    el.answer.style.marginRight = "";
+    el.answer.style.transform = "";
+    fitLine(el.blank);
+    setGradeMark(null);
     const n = cardCoeffs(card).length;
     inputs = [];
     for (let i = 0; i < n; i++) inputs.push("");
@@ -5888,7 +5918,140 @@ function floatToWav(float32, sampleRate) {
     return Math.max(0, host.clientWidth - markW - gap);
   }
 
+  function isDesktopLayout() {
+    return document.documentElement.classList.contains("desktop");
+  }
+
+  function desktopEqAvail() {
+    const host = document.getElementById("practice") || el.blank;
+    if (!host) return 0;
+    const markOn = el.mark && el.mark.classList.contains("on") && !el.mark.hasAttribute("hidden");
+    const reserve = (markOn ? 48 : 0) + 16;
+    return Math.max(0, host.clientWidth - reserve);
+  }
+
+  function fitDesktopHowto(avail) {
+    const h = el.howto;
+    if (!h || !h.textContent) return;
+    h.style.fontSize = "";
+    const max = avail || desktopEqAvail();
+    if (max <= 0) return;
+    let size = parseFloat(window.getComputedStyle(h).fontSize) || 11;
+    const MIN = 10;
+    for (let i = 0; i < 10; i++) {
+      if (h.scrollWidth <= max + 0.5) break;
+      if (size <= MIN + 0.05) break;
+      size = Math.max(MIN, size - 0.5);
+      h.style.fontSize = size.toFixed(1) + "px";
+    }
+  }
+
+  /* Desktop only: keep blank + answer on one line and line up their arrows
+     by giving both rows the same width, the same font size, equal column
+     widths, and a shared left edge. Do not wrap. */
+  function fitDesktopEq() {
+    clearEqAlign();
+    const blank = el.blank;
+    const answer = el.answer;
+    const answerOn = !!(answer && answer.classList.contains("eqline") && answer.firstElementChild);
+    const lines = [];
+    if (blank && blank.firstChild) lines.push(blank);
+    if (answerOn) lines.push(answer);
+    function resetLine(line) {
+      if (!line) return;
+      line.classList.remove("eq-shrink-wrap");
+      line.style.fontSize = "";
+      line.style.transform = "";
+      line.style.transformOrigin = "";
+      line.style.width = "";
+      line.style.marginLeft = "";
+      line.style.marginRight = "";
+    }
+    for (let i = 0; i < lines.length; i++) resetLine(lines[i]);
+    if (!answerOn) resetLine(answer);
+    if (el.wrap) {
+      el.wrap.style.width = "";
+      el.wrap.style.maxWidth = "";
+      el.wrap.style.marginLeft = "";
+      el.wrap.style.marginRight = "";
+    }
+    const avail = desktopEqAvail();
+    fitDesktopHowto(avail);
+    if (avail <= 0 || !lines.length) return;
+    const MIN = 16;
+    function applySize(size) {
+      const px = size.toFixed(1) + "px";
+      for (let i = 0; i < lines.length; i++) lines[i].style.fontSize = px;
+    }
+    let size = parseFloat(window.getComputedStyle(lines[0]).fontSize) || 30;
+    for (let i = 1; i < lines.length; i++) {
+      const s = parseFloat(window.getComputedStyle(lines[i]).fontSize) || size;
+      if (s < size) size = s;
+    }
+    applySize(size);
+    function widest() {
+      let w = 0;
+      for (let i = 0; i < lines.length; i++) {
+        const sw = lines[i].scrollWidth;
+        if (sw > w) w = sw;
+      }
+      return w;
+    }
+    function shrinkToFit() {
+      for (let k = 0; k < 16; k++) {
+        if (widest() <= avail + 0.5) return;
+        if (size <= MIN + 0.05) return;
+        size = Math.max(MIN, size * 0.92);
+        applySize(size);
+      }
+    }
+    shrinkToFit();
+    if (answerOn) {
+      alignEqSpecies();
+      for (let k = 0; k < 16; k++) {
+        if (widest() <= avail + 0.5) break;
+        if (size <= MIN + 0.05) break;
+        clearEqAlign();
+        size = Math.max(MIN, size * 0.92);
+        applySize(size);
+        alignEqSpecies();
+      }
+    }
+    let scale = 1;
+    const width = widest();
+    if (width > avail + 0.5 && width > 0) {
+      scale = Math.max(0.55, avail / width);
+    }
+    const visual = width * scale;
+    if (el.wrap) {
+      el.wrap.style.width = visual + "px";
+      el.wrap.style.maxWidth = "none";
+      el.wrap.style.marginLeft = "auto";
+      el.wrap.style.marginRight = "auto";
+    }
+    if (blank) {
+      blank.style.width = width + "px";
+      if (scale !== 1) {
+        blank.style.transformOrigin = "left center";
+        blank.style.transform = "scale(" + scale + ")";
+      }
+    }
+    if (answerOn) {
+      answer.style.width = (scale !== 1 ? visual : width) + "px";
+      answer.style.marginLeft = "auto";
+      answer.style.marginRight = "auto";
+      if (scale !== 1) {
+        answer.style.transformOrigin = "left center";
+        answer.style.transform = "scale(" + scale + ")";
+      }
+    }
+  }
+
   function fitLine(n) {
+    if (isDesktopLayout()) {
+      fitDesktopEq();
+      return;
+    }
     const MIN_Q = 15;
     const MIN_A = 18;
     const targets = [];
@@ -6687,6 +6850,7 @@ function floatToWav(float32, sampleRate) {
     if (typeof window.__chemLayout === "function") window.__chemLayout();
     fitCatalogFormulas();
     fitSlots(true);
+    if (document.documentElement.classList.contains("desktop")) fitLine();
     placeGradeMark();
     placeAppTitle();
     placeCatalogList();
