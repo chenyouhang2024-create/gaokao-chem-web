@@ -761,10 +761,11 @@
     #keypad button[data-k="0"]:disabled {
       opacity: 1;
       cursor: default;
-      color: color-mix(in srgb, var(--ink) 42%, var(--muted));
+      color: #b4ada4;
+      background: #ece9e3;
     }
     #keypad button[data-k="0"]:disabled:active {
-      background: var(--key-face);
+      background: #ece9e3;
     }
     #next-btn:disabled,
     #next-btn.is-end {
@@ -1057,9 +1058,22 @@
       word-break: break-word;
     }
     html.phone-portrait #catalog-shell.expanded .cat-list .eq-formula {
+      display: block;
+      white-space: normal;
+      overflow: visible;
+      overflow-x: hidden;
+      text-overflow: clip;
+      word-break: normal;
+      overflow-wrap: normal;
+      line-height: 1.4;
+    }
+    html.phone-portrait #catalog-shell.expanded .cat-list .eq-formula .eq-term,
+    html.phone-portrait #catalog-shell.expanded .cat-list .eq-formula .eq-op,
+    html.phone-portrait #catalog-shell.expanded .cat-list .eq-formula .eq-arrow {
+      display: inline-flex;
+      max-width: 100%;
+      flex-wrap: nowrap;
       white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
     }
     html.phone-portrait #catalog-shell.expanded .cat-list::-webkit-scrollbar { width: 0; height: 0; display: none; }
     html.phone-portrait #cat-backdrop {
@@ -1338,7 +1352,7 @@
       margin: 12px auto 0 !important;
       text-align: center;
       justify-content: center;
-      font-size: 18px;
+      font-size: 22px;
       font-weight: 700;
       line-height: 1.35;
       color: #143d28;
@@ -1397,6 +1411,10 @@
       width: var(--key);
       min-width: var(--key);
       max-width: var(--key);
+    }
+    html.phone-portrait #keypad button[data-k="0"]:disabled {
+      color: #b4ada4;
+      background: #ece9e3;
     }
     html.phone-portrait #keypad button[data-k="next"] {
       width: 78px;
@@ -4879,9 +4897,9 @@ function floatToWav(float32, sampleRate) {
     const title = document.createElement("div");
     title.className = "cat-title";
     if (APP_MODE === "junior") {
-      title.innerHTML = "九年级方程式 · 填<br>系数";
+      title.textContent = "九年级方程式";
     } else {
-      title.innerHTML = "苏教版新教材 · 填<br>系数";
+      title.textContent = "苏教版新教材";
     }
     head.appendChild(title);
     box.appendChild(head);
@@ -5026,11 +5044,12 @@ function floatToWav(float32, sampleRate) {
     }
   }
 
-  function eqAvailWidth() {
+  function eqAvailWidth(forAnswer) {
     if (document.documentElement.classList.contains("phone-portrait")) {
-      /* When the ✓/✕ is showing, reserve equal insets so the equation stays
-         centered and the mark has a clear lane on the right. */
-      const markOn = el.mark && el.mark.classList.contains("on") && !el.mark.hasAttribute("hidden");
+      /* When the ✓/✕ is showing, reserve equal insets on the question line
+         so the mark has a clear lane. The green answer line sits below and
+         can use the full width, keeping its larger font on one line. */
+      const markOn = !forAnswer && el.mark && el.mark.classList.contains("on") && !el.mark.hasAttribute("hidden");
       const extra = markOn ? 96 : 0;
       return Math.max(0, (window.innerWidth || 375) - 28 - extra);
     }
@@ -5042,51 +5061,39 @@ function floatToWav(float32, sampleRate) {
   }
 
   function fitLine(n) {
-    const blank = el.blank;
-    const answer = (el.answer && el.answer.classList.contains("eqline") && el.answer.firstChild) ? el.answer : null;
-    const lines = [];
-    if (blank && blank.firstChild) lines.push(blank);
-    if (answer) lines.push(answer);
-    if (!lines.length) return;
-    if (n && n !== blank && n !== el.answer) {
-      lines.length = 0;
-      if (n.firstChild) lines.push(n);
-      if (!lines.length) return;
+    const targets = [];
+    if (n && n.firstChild) {
+      targets.push(n);
+    } else {
+      if (el.blank && el.blank.firstChild) targets.push(el.blank);
+      if (el.answer && el.answer.classList.contains("eqline") && el.answer.firstChild) targets.push(el.answer);
     }
+    if (!targets.length) return;
     clearEqAlign();
-    for (let i = 0; i < lines.length; i++) lines[i].style.fontSize = "";
-    const base = parseFloat(window.getComputedStyle(lines[0]).fontSize) || 24;
-    const max = eqAvailWidth() || lines[0].clientWidth;
-    if (max <= 0) return;
-    let size = base;
-    function overflow() {
-      for (let i = 0; i < lines.length; i++) {
-        if (lines[i].scrollWidth > max + 0.5) return true;
-        const kids = lines[i].children;
+    for (let t = 0; t < targets.length; t++) {
+      const line = targets[t];
+      line.style.fontSize = "";
+      const forAnswer = (line === el.answer);
+      const max = eqAvailWidth(forAnswer) || line.clientWidth;
+      if (max <= 0) continue;
+      let size = parseFloat(window.getComputedStyle(line).fontSize) || 16;
+      const base = size;
+      function overflow() {
+        if (line.scrollWidth > max + 0.5) return true;
+        const kids = line.children;
         for (let k = 0; k < kids.length; k++) {
           if (kids[k].scrollWidth > max + 0.5) return true;
         }
+        return false;
       }
-      return false;
-    }
-    for (let k = 0; k < 14; k++) {
-      if (!overflow() || size <= base * 0.48) break;
-      size = size * 0.9;
-      const fs = size.toFixed(1) + "px";
-      for (let i = 0; i < lines.length; i++) lines[i].style.fontSize = fs;
-    }
-    if (lines.length > 1) {
-      alignEqSpecies();
-      for (let k = 0; k < 8 && overflow() && size > base * 0.48; k++) {
-        clearEqAlign();
+      for (let k = 0; k < 14; k++) {
+        if (!overflow() || size <= base * 0.48) break;
         size = size * 0.9;
-        const fs = size.toFixed(1) + "px";
-        for (let i = 0; i < lines.length; i++) lines[i].style.fontSize = fs;
-        alignEqSpecies();
+        line.style.fontSize = size.toFixed(1) + "px";
       }
     }
-    /* Keep fitted sizes on blank + answer so long ion equations stay one line */
   }
+
 
   function markActive() {
     if (!el.catalog) return;
@@ -5107,7 +5114,11 @@ function floatToWav(float32, sampleRate) {
       if (nowPassed && !wasPassed) {
         const item = CARDS.filter(function (c) { return c.id === id; })[0];
         const fNode = nodes[i].querySelector(".eq-formula");
-        if (item && fNode) { renderEq(fNode, item, false); fitOne(fNode); }
+        if (item && fNode) {
+          renderEq(fNode, item, false);
+          if (document.documentElement.classList.contains("phone-portrait")) fNode.style.transform = "";
+          else fitOne(fNode);
+        }
       }
       if (on) act = nodes[i];
     }
@@ -5284,10 +5295,23 @@ function floatToWav(float32, sampleRate) {
     return /^[1-9]$/.test(inputs[i] || "");
   }
 
+  function questionHasZeroDigit(c) {
+    const exp = cardCoeffs(c || card);
+    if (!exp || !exp.length) return false;
+    for (let i = 0; i < exp.length; i++) {
+      if (String(exp[i]).indexOf("0") !== -1) return true;
+    }
+    return false;
+  }
+
   function canTypeZero() {
     if (!inputs.length) return false;
     if (retryFresh && !replaceOnType) return false;
     if (replaceOnType) return false;
+    /* 0 stays gray unless this question has a coefficient containing the digit 0
+       (e.g. 10). 11 and 16 do not count. Then enable only on a two-digit slot
+       after the first digit 1–9 is entered — do not reveal the exact next digit. */
+    if (!questionHasZeroDigit(card)) return false;
     return awaitingSecondDigit(cur);
   }
 
@@ -5512,12 +5536,7 @@ function floatToWav(float32, sampleRate) {
         for (let i = 0; i < curs.length; i++) curs[i].classList.remove("cur");
       }
       setMode("ok", "");
-      playDing(function () {
-        okTimer = setTimeout(function () {
-          okTimer = 0;
-          nextCard();
-        }, 1600);
-      });
+      playDing();
     } else {
       setGradeMark("bad");
       el.answer.textContent = "";
@@ -5611,7 +5630,11 @@ function floatToWav(float32, sampleRate) {
   function fitCatalogFormulas() {
     if (!el.catalog) return;
     const nodes = el.catalog.querySelectorAll(".eq-formula");
-    for (let i = 0; i < nodes.length; i++) fitOne(nodes[i]);
+    const wrap = document.documentElement.classList.contains("phone-portrait");
+    for (let i = 0; i < nodes.length; i++) {
+      if (wrap) nodes[i].style.transform = "";
+      else fitOne(nodes[i]);
+    }
   }
 
   function onWinResize() {
@@ -5638,11 +5661,25 @@ function floatToWav(float32, sampleRate) {
     if (back) {
       back.addEventListener("click", function (ev) {
         ev.preventDefault();
+        ev.stopPropagation();
         if (!catalogExpanded) return;
         catalogExpanded = false;
         applyCatalogFold();
       });
     }
+  })();
+  (function hookBlankTapNext() {
+    const app = document.getElementById("app");
+    if (!app) return;
+    app.addEventListener("click", function (ev) {
+      if (mode !== "ok") return;
+      if (catalogExpanded) return;
+      const t = ev.target;
+      if (!t || !t.closest) return;
+      if (t.closest("#keypad, #catalog-shell, .mode-switch, a, button, #blank, #answer, #mark, #prompt, #howto, #eq-wrap, #app-title, #verdict, #status, #slots, #cat-backdrop")) return;
+      ev.preventDefault();
+      clickNext();
+    });
   })();
   renderRedoBar();
   fitCatalogFormulas();
