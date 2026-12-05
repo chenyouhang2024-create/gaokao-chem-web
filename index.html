@@ -1220,10 +1220,15 @@
       max-width: none;
       max-height: none;
       margin: 0;
-      /* Leave a bottom-right lane for 退出 so it never covers the keypad. */
-      padding: 14px calc(68px + var(--sar)) calc(12px + var(--sab)) 6px;
+      padding: 14px 6px calc(12px + var(--sab));
+      /* Padding above the keys stays, but must be transparent so a
+         flush-centered block can use that 14px down to keypad.top. */
+      background: transparent;
+      z-index: 16;
+    }
+    html.phone-portrait #keypad {
+      position: relative;
       background: var(--bg);
-      z-index: 5;
     }
     html.phone-portrait #practice {
       flex: 1 1 auto;
@@ -1232,18 +1237,13 @@
       width: 100vw;
       max-width: 100vw;
       margin-left: calc(100% - 100vw);
-      /* Vertically balance title/eq/hint/answer between top chrome and keypad.
-         Fluid top inset: clear the ~140px title band on tall phones; shrink
-         on short phones so the stack still fits above the keypad. safe center
-         avoids painting into the top chrome when the stack is taller than the gap. */
-      justify-content: center;
-      justify-content: safe center;
+      /* Vertical offset of the question block is set in JS so the gap
+         under the header band equals the gap above the keypad. */
+      justify-content: flex-start;
       align-items: center;
       gap: 0;
       overflow: auto;
-      /* Prefer cqh (#app is a size container). Fall back to vh. */
-      padding: clamp(48px, 18vh, 148px) 12px 16px;
-      padding: clamp(48px, 20cqh, 148px) 12px 16px;
+      padding: 0 12px;
       box-sizing: border-box;
     }
     html.phone-portrait #app-title {
@@ -1421,12 +1421,16 @@
       max-width: 18.5em;
       color: #72685c;
     }
-    html.phone-portrait #answer,
-    html.phone-portrait #answer:empty {
+    html.phone-portrait #answer {
       display: flex !important;
       min-height: 2.4em;
       margin: 12px auto 0;
       overflow: visible;
+    }
+    html.phone-portrait #answer:empty {
+      display: none !important;
+      min-height: 0 !important;
+      margin: 0 !important;
     }
     html.phone-portrait #answer.eqline {
       margin: 12px auto 0 !important;
@@ -1580,7 +1584,7 @@
       max-width: 100%;
       max-height: 56%;
       padding-top: 0;
-      padding-right: calc(68px + var(--sar));
+      padding-right: 0;
       margin-top: auto;
     }
     html.phone-landscape #practice {
@@ -2169,8 +2173,9 @@
       position: absolute;
       inset: -10px -12px;
     }
-    /* 退出: all layouts, bottom-right cream pill (same family as 错题本 / 切换). */
-    #exit-btn {
+    /* 退出: desktop only (phone/tablet must not show it or reserve a keypad lane). */
+    #exit-btn { display: none; }
+    html.desktop #exit-btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -2193,26 +2198,10 @@
       -webkit-tap-highlight-color: transparent;
       pointer-events: auto;
     }
-    #exit-btn:hover {
+    html.desktop #exit-btn:hover {
       border-color: color-mix(in srgb, var(--ink) 35%, var(--line));
     }
-    #exit-btn:active { opacity: 0.7; }
-    html.phone-portrait #exit-btn,
-    html.phone-landscape #exit-btn {
-      right: calc(10px + var(--sar));
-      bottom: calc(14px + var(--sab));
-      padding: 5px 12px;
-      font-size: 12px;
-      z-index: 30;
-    }
-    html.tablet #exit-btn {
-      right: calc(16px + var(--sar));
-      bottom: calc(16px + var(--sab));
-    }
-    /* Tablet keypad stays clear of the absolute exit pill. */
-    html.tablet #controls {
-      padding-right: calc(72px + var(--sar));
-    }
+    html.desktop #exit-btn:active { opacity: 0.7; }
   </style>
 </head>
 <body>
@@ -6108,6 +6097,7 @@ function floatToWav(float32, sampleRate) {
   function fitLine(n) {
     if (isDesktopLayout()) {
       fitDesktopEq();
+      schedulePhoneBalance();
       return;
     }
     const MIN_Q = 15;
@@ -6119,7 +6109,10 @@ function floatToWav(float32, sampleRate) {
       if (el.blank && el.blank.firstChild) targets.push(el.blank);
       if (el.answer && el.answer.classList.contains("eqline") && el.answer.firstChild) targets.push(el.answer);
     }
-    if (!targets.length) return;
+    if (!targets.length) {
+      schedulePhoneBalance();
+      return;
+    }
     clearEqAlign();
     for (let t = 0; t < targets.length; t++) {
       const line = targets[t];
@@ -6151,6 +6144,7 @@ function floatToWav(float32, sampleRate) {
         line.classList.add("eq-shrink-wrap");
       }
     }
+    schedulePhoneBalance();
   }
 
 
@@ -6904,6 +6898,165 @@ function floatToWav(float32, sampleRate) {
     for (let i = 0; i < nodes.length; i++) fitOne(nodes[i]);
   }
 
+  function clearPhonePracticeBalance() {
+    const practice = document.getElementById("practice");
+    const stage = document.getElementById("stage");
+    const main = document.querySelector("#app main") || document.querySelector("main");
+    if (practice) {
+      practice.style.paddingTop = "";
+      practice.style.paddingBottom = "";
+      practice.style.justifyContent = "";
+    }
+    if (main) main.style.paddingBottom = "";
+    if (stage) {
+      stage.style.marginTop = "";
+      stage.style.marginBottom = "";
+      stage.style.transform = "";
+      stage.style.transformOrigin = "";
+    }
+    clearPhoneCompactMargins();
+  }
+
+  function clearPhoneCompactMargins() {
+    const ids = ["prompt", "eq-wrap", "howto", "answer"];
+    for (let i = 0; i < ids.length; i++) {
+      const el = document.getElementById(ids[i]);
+      if (!el) continue;
+      el.style.removeProperty("margin-top");
+      el.style.removeProperty("margin-bottom");
+    }
+  }
+
+  function compactPhoneMargins(need) {
+    if (!(need > 0)) return 0;
+    const ids = ["prompt", "eq-wrap", "howto", "answer"];
+    const els = [];
+    for (let i = 0; i < ids.length; i++) {
+      const node = document.getElementById(ids[i]);
+      if (!node) continue;
+      const cs = window.getComputedStyle(node);
+      if (cs.display === "none" || cs.visibility === "hidden") continue;
+      if (node.getBoundingClientRect().height < 1) continue;
+      els.push(node);
+    }
+    const items = [];
+    for (let i = 0; i < els.length; i++) {
+      const cs = window.getComputedStyle(els[i]);
+      const mt = parseFloat(cs.marginTop) || 0;
+      const mb = parseFloat(cs.marginBottom) || 0;
+      if (i > 0 && mt > 2) items.push({ el: els[i], prop: "marginTop", val: mt, min: 2 });
+      if (i < els.length - 1 && mb > 2) items.push({ el: els[i], prop: "marginBottom", val: mb, min: 2 });
+    }
+    let left = need;
+    for (let i = items.length - 1; i >= 0 && left > 0; i--) {
+      const it = items[i];
+      const can = it.val - it.min;
+      const d = Math.min(can, left);
+      const css = it.prop === "marginTop" ? "margin-top" : "margin-bottom";
+      it.el.style.setProperty(css, (it.val - d) + "px", "important");
+      left -= d;
+    }
+    return need - left;
+  }
+
+  function measurePhoneBlock() {
+    const parts = [];
+    const ids = ["prompt", "eq-wrap", "howto", "answer", "verdict", "status"];
+    for (let i = 0; i < ids.length; i++) {
+      const node = document.getElementById(ids[i]);
+      if (!node) continue;
+      const cs = window.getComputedStyle(node);
+      if (cs.display === "none" || cs.visibility === "hidden") continue;
+      if (ids[i] === "answer" && !node.classList.contains("eqline") && !node.firstElementChild) continue;
+      if ((ids[i] === "howto" || ids[i] === "verdict" || ids[i] === "status") && !String(node.textContent || "").trim()) continue;
+      const r = node.getBoundingClientRect();
+      if (r.height < 1) continue;
+      parts.push(r);
+    }
+    if (!parts.length) {
+      const stage = document.getElementById("stage");
+      if (stage) {
+        const r = stage.getBoundingClientRect();
+        if (r.height >= 1) parts.push(r);
+      }
+    }
+    if (!parts.length) return null;
+    let blockTop = parts[0].top;
+    let blockBot = parts[0].bottom;
+    for (let i = 1; i < parts.length; i++) {
+      if (parts[i].top < blockTop) blockTop = parts[i].top;
+      if (parts[i].bottom > blockBot) blockBot = parts[i].bottom;
+    }
+    return { blockTop: blockTop, blockBot: blockBot, blockH: blockBot - blockTop };
+  }
+
+  /* Phone portrait: put 题名+方程式+提示+答案 in the exact mid-gap
+     between the header band (left card / app title) and the keypad,
+     so the space above the block equals the space below it. */
+  function balancePhonePractice() {
+    const stage = document.getElementById("stage");
+    if (!stage) return;
+    if (!document.documentElement.classList.contains("phone-portrait")) {
+      clearPhonePracticeBalance();
+      return;
+    }
+    stage.style.marginTop = "0px";
+    stage.style.marginBottom = "0px";
+    stage.style.transform = "none";
+    stage.style.transformOrigin = "";
+    clearPhoneCompactMargins();
+    const title = document.getElementById("app-title");
+    const shell = document.getElementById("catalog-shell");
+    const keypad = document.getElementById("keypad");
+    const main = document.querySelector("#app main") || document.querySelector("main");
+    if (!keypad) return;
+    function bottomOf(node) {
+      if (!node) return 0;
+      const cs = window.getComputedStyle(node);
+      if (cs.display === "none" || cs.visibility === "hidden") return 0;
+      return node.getBoundingClientRect().bottom;
+    }
+    const topBound = Math.max(bottomOf(title), bottomOf(shell));
+    const botBound = keypad.getBoundingClientRect().top;
+    /* Clip #practice at the keypad, so a too-tall block cannot paint over the keys. */
+    if (main) {
+      const mainBottom = main.getBoundingClientRect().bottom;
+      const pad = Math.max(0, mainBottom - botBound);
+      main.style.paddingBottom = pad + "px";
+    }
+    const avail = botBound - topBound;
+    let m = measurePhoneBlock();
+    if (!m) return;
+    if (avail > 0 && m.blockH > avail + 0.5) {
+      compactPhoneMargins(m.blockH - avail);
+      m = measurePhoneBlock();
+      if (!m) return;
+    }
+    if (avail > 0 && m.blockH > avail + 0.5) {
+      const scale = avail / m.blockH;
+      stage.style.transformOrigin = "top center";
+      stage.style.transform = "scale(" + scale + ")";
+      m = measurePhoneBlock();
+      if (!m) return;
+    }
+    let targetTop;
+    if (avail <= 0) targetTop = topBound;
+    else if (m.blockH >= avail) targetTop = topBound;
+    else targetTop = topBound + (avail - m.blockH) / 2;
+    const delta = targetTop - m.blockTop;
+    stage.style.marginTop = delta + "px";
+  }
+
+  function schedulePhoneBalance() {
+    if (schedulePhoneBalance._t) cancelAnimationFrame(schedulePhoneBalance._t);
+    schedulePhoneBalance._t = requestAnimationFrame(function () {
+      schedulePhoneBalance._t = requestAnimationFrame(function () {
+        schedulePhoneBalance._t = 0;
+        balancePhonePractice();
+      });
+    });
+  }
+
   function onWinResize() {
     if (typeof window.__chemLayout === "function") window.__chemLayout();
     fitCatalogFormulas();
@@ -6912,6 +7065,7 @@ function floatToWav(float32, sampleRate) {
     placeGradeMark();
     placeAppTitle();
     placeCatalogList();
+    schedulePhoneBalance();
   }
   (function hookLayout() {
     var prev = window.__chemLayout;
