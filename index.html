@@ -1059,19 +1059,19 @@
     }
     html.phone-portrait #catalog-shell.expanded .cat-list .eq-formula {
       display: block;
-      white-space: normal;
-      overflow: visible;
-      overflow-x: hidden;
+      width: 100%;
+      white-space: nowrap;
+      overflow: hidden;
       text-overflow: clip;
-      word-break: normal;
+      word-break: keep-all;
       overflow-wrap: normal;
-      line-height: 1.4;
+      line-height: 1.35;
+      transform-origin: left center;
     }
     html.phone-portrait #catalog-shell.expanded .cat-list .eq-formula .eq-term,
     html.phone-portrait #catalog-shell.expanded .cat-list .eq-formula .eq-op,
     html.phone-portrait #catalog-shell.expanded .cat-list .eq-formula .eq-arrow {
       display: inline-flex;
-      max-width: 100%;
       flex-wrap: nowrap;
       white-space: nowrap;
     }
@@ -1094,8 +1094,8 @@
       margin: 0 0 2px;
     }
     /* active colors set below with unified gray palette */
-    html.phone-portrait #catalog .eq-name { font-size: 12px; font-weight: 500; line-height: 1.28; color: #6d6458; }
-    html.phone-portrait #catalog .eq-formula { font-size: 11px; opacity: 1; margin-top: 3px; color: #8a8278; }
+    html.phone-portrait #catalog .eq-name { font-size: 12px; font-weight: 600; line-height: 1.28; color: #3a3530; }
+    html.phone-portrait #catalog .eq-formula { font-size: 11px; opacity: 1; margin-top: 3px; color: #948c82; }
     /* Dropdown: no orange/green status — unified gray; selected = very light gray */
     html.phone-portrait #catalog button.eq,
     html.phone-portrait #catalog button.eq.perfect,
@@ -1119,19 +1119,23 @@
     html.phone-portrait #catalog button.eq.active {
       background: #e4e0d8;
     }
-    html.phone-portrait #catalog button.eq.active .eq-name,
-    html.phone-portrait #catalog button.eq.active .eq-formula {
-      color: #6d6458 !important;
+    html.phone-portrait #catalog button.eq.active .eq-name {
+      color: #3a3530 !important;
       opacity: 1;
     }
     html.phone-portrait #catalog button.eq.active .eq-formula {
-      color: #8a8278 !important;
+      color: #948c82 !important;
+      opacity: 1;
     }
     html.phone-portrait #catalog h2.book,
     html.phone-portrait #catalog h3.topic,
     html.phone-portrait #catalog h3.special,
     html.phone-portrait #catalog h4.unit {
-      color: #6d6458;
+      color: #8a8278;
+      font-weight: 400;
+    }
+    html.phone-portrait #catalog .cat-note {
+      color: #9a9389;
     }
     html.phone-portrait main {
       flex-direction: column;
@@ -1262,6 +1266,16 @@
       text-align: center;
       max-width: 100%;
       width: max-content;
+    }
+    html.phone-portrait #blank.eq-shrink-wrap,
+    html.phone-portrait #answer.eq-shrink-wrap,
+    html.phone-portrait #answer.eqline.eq-shrink-wrap {
+      flex-wrap: wrap !important;
+      white-space: normal;
+      row-gap: 0.2em;
+      width: 100%;
+      max-width: 100%;
+      justify-content: center;
     }
     html.phone-portrait .eq-blank { border-radius: 5px; }
     /* Selection is a subtle chip on the equation □ / filled coef (no underline row) */
@@ -1429,6 +1443,18 @@
       font-size: 36px;
     }
     html.phone-portrait #status { font-size: 11px; margin: 10px auto 0; text-align: center; }
+    html.phone-portrait.practice-blank #controls { display: none !important; }
+    html.phone-portrait.practice-blank #prompt,
+    html.phone-portrait.practice-blank #blank,
+    html.phone-portrait.practice-blank #howto,
+    html.phone-portrait.practice-blank #answer,
+    html.phone-portrait.practice-blank #mark,
+    html.phone-portrait.practice-blank #eq-wrap,
+    html.phone-portrait.practice-blank #verdict,
+    html.phone-portrait.practice-blank #status,
+    html.phone-portrait.practice-blank #slots {
+      display: none !important;
+    }
     html.phone-portrait .verdict { font-size: 13px; margin: 0; text-align: center; }
     html.phone-portrait #eq-wrap > .verdict { justify-self: center; }
 
@@ -4384,12 +4410,13 @@ function floatToWav(float32, sampleRate) {
   let shownAt = 0;
   let missedThisShow = false;
   let drill = null;
+  let practiceBlank = false;
   const POP_MS = 320;
   const SHAKE_MS = 380;
   const FLY_MS = 200;
 
   function busy() {
-    return mode === "ok" || mode === "pop" || mode === "shake" || mode === "fly";
+    return practiceBlank || mode === "ok" || mode === "pop" || mode === "shake" || mode === "fly";
   }
 
   function reduceMotion() {
@@ -4575,12 +4602,17 @@ function floatToWav(float32, sampleRate) {
   }
 
   function showCard() {
+    practiceBlank = false;
+    document.documentElement.classList.remove("practice-blank");
     clearOkTimer();
     clearCommitTimer();
     clearPopTimer();
     clearShakeTimer();
     clearFlyers();
     if (el.task) el.task.textContent = "";
+    if (el.howto) el.howto.textContent = "在方格里填系数，1 也要填。键盘输入，填完自动判断。";
+    if (el.blank) el.blank.classList.remove("eq-shrink-wrap");
+    if (el.answer) el.answer.classList.remove("eq-shrink-wrap");
     el.prompt.textContent = shortPrompt(card);
     renderEq(el.blank, card, true);
     fitLine(el.blank);
@@ -4778,6 +4810,7 @@ function floatToWav(float32, sampleRate) {
   }
 
   function clickNext() {
+    if (practiceBlank) return;
     clearOkTimer();
     clearCommitTimer();
     clearPopTimer();
@@ -4882,6 +4915,40 @@ function floatToWav(float32, sampleRate) {
     if (!document.documentElement.classList.contains("phone-portrait")) return;
     catalogExpanded = !catalogExpanded;
     applyCatalogFold();
+  }
+
+  function clearPracticeView() {
+    practiceBlank = true;
+    document.documentElement.classList.add("practice-blank");
+    clearOkTimer();
+    clearCommitTimer();
+    clearPopTimer();
+    clearShakeTimer();
+    clearFlyers();
+    if (el.task) el.task.textContent = "";
+    if (el.prompt) el.prompt.textContent = "";
+    if (el.blank) {
+      el.blank.innerHTML = "";
+      el.blank.style.fontSize = "";
+      el.blank.classList.remove("eq-shrink-wrap", "shake");
+    }
+    if (el.answer) {
+      el.answer.textContent = "";
+      el.answer.className = "";
+      el.answer.style.fontSize = "";
+    }
+    if (el.howto) el.howto.textContent = "";
+    if (el.verdict) {
+      el.verdict.textContent = "";
+      el.verdict.className = "verdict";
+    }
+    if (el.status) el.status.textContent = "";
+    setGradeMark(null);
+    setMode("idle", "");
+    if (el.catalog) {
+      const nodes = el.catalog.querySelectorAll("button.eq.active");
+      for (let i = 0; i < nodes.length; i++) nodes[i].classList.remove("active");
+    }
   }
 
   function renderCatalog() {
@@ -4993,6 +5060,12 @@ function floatToWav(float32, sampleRate) {
         list.appendChild(b);
       }
     }
+    list.addEventListener("click", function (ev) {
+      const t = ev.target;
+      if (t && t.closest && t.closest("button.eq")) return;
+      ev.preventDefault();
+      clearPracticeView();
+    });
     box.appendChild(list);
     applyCatalogFold();
   }
@@ -5049,8 +5122,11 @@ function floatToWav(float32, sampleRate) {
       /* When the ✓/✕ is showing, reserve equal insets on the question line
          so the mark has a clear lane. The green answer line sits below and
          can use the full width, keeping its larger font on one line. */
+      /* Reserve one mark-width lane (~52px) so ✓/✕ can sit to the right
+         without forcing a 2× inset that left only ~251px and crushed long
+         equations. The shrink floor below stops unreadable sizes. */
       const markOn = !forAnswer && el.mark && el.mark.classList.contains("on") && !el.mark.hasAttribute("hidden");
-      const extra = markOn ? 96 : 0;
+      const extra = markOn ? 52 : 0;
       return Math.max(0, (window.innerWidth || 375) - 28 - extra);
     }
     const host = document.getElementById("practice") || el.wrap || el.blank;
@@ -5061,6 +5137,8 @@ function floatToWav(float32, sampleRate) {
   }
 
   function fitLine(n) {
+    const MIN_Q = 15;
+    const MIN_A = 18;
     const targets = [];
     if (n && n.firstChild) {
       targets.push(n);
@@ -5072,11 +5150,13 @@ function floatToWav(float32, sampleRate) {
     clearEqAlign();
     for (let t = 0; t < targets.length; t++) {
       const line = targets[t];
-      line.style.fontSize = "";
       const forAnswer = (line === el.answer);
+      const minSize = forAnswer ? MIN_A : MIN_Q;
+      line.classList.remove("eq-shrink-wrap");
+      line.style.fontSize = "";
       const max = eqAvailWidth(forAnswer) || line.clientWidth;
       if (max <= 0) continue;
-      let size = parseFloat(window.getComputedStyle(line).fontSize) || 16;
+      let size = parseFloat(window.getComputedStyle(line).fontSize) || (forAnswer ? 22 : 16);
       const base = size;
       function overflow() {
         if (line.scrollWidth > max + 0.5) return true;
@@ -5087,9 +5167,15 @@ function floatToWav(float32, sampleRate) {
         return false;
       }
       for (let k = 0; k < 14; k++) {
-        if (!overflow() || size <= base * 0.48) break;
-        size = size * 0.9;
+        if (!overflow()) break;
+        if (size <= minSize + 0.05) break;
+        size = Math.max(minSize, size * 0.9);
         line.style.fontSize = size.toFixed(1) + "px";
+      }
+      /* Never shrink below the readable floor; wrap instead of going tiny. */
+      if (overflow()) {
+        line.style.fontSize = minSize.toFixed(1) + "px";
+        line.classList.add("eq-shrink-wrap");
       }
     }
   }
@@ -5097,6 +5183,11 @@ function floatToWav(float32, sampleRate) {
 
   function markActive() {
     if (!el.catalog) return;
+    if (practiceBlank) {
+      const nodes0 = el.catalog.querySelectorAll("button.eq.active");
+      for (let i = 0; i < nodes0.length; i++) nodes0[i].classList.remove("active");
+      return;
+    }
     const nodes = el.catalog.querySelectorAll("button.eq");
     let act = null;
     for (let i = 0; i < nodes.length; i++) {
@@ -5116,7 +5207,7 @@ function floatToWav(float32, sampleRate) {
         const fNode = nodes[i].querySelector(".eq-formula");
         if (item && fNode) {
           renderEq(fNode, item, false);
-          if (document.documentElement.classList.contains("phone-portrait")) fNode.style.transform = "";
+          if (document.documentElement.classList.contains("phone-portrait")) fitCatalogFormulaLine(fNode);
           else fitOne(fNode);
         }
       }
@@ -5627,12 +5718,32 @@ function floatToWav(float32, sampleRate) {
   if (el.howto) {
     el.howto.textContent = "在方格里填系数，1 也要填。键盘输入，填完自动判断。";
   }
+  function fitCatalogFormulaLine(n) {
+    if (!n) return;
+    n.style.transform = "";
+    n.style.fontSize = "";
+    const max = n.clientWidth;
+    if (max <= 0) return;
+    if (n.scrollWidth <= max + 0.5) return;
+    let size = parseFloat(window.getComputedStyle(n).fontSize) || 11;
+    const minSize = 7;
+    for (let k = 0; k < 16; k++) {
+      if (n.scrollWidth <= max + 0.5 || size <= minSize + 0.05) break;
+      size = Math.max(minSize, size * 0.9);
+      n.style.fontSize = size.toFixed(1) + "px";
+    }
+    if (n.scrollWidth > max + 0.5) {
+      n.style.transformOrigin = "left center";
+      n.style.transform = "scale(" + (max / n.scrollWidth) + ")";
+    }
+  }
+
   function fitCatalogFormulas() {
     if (!el.catalog) return;
     const nodes = el.catalog.querySelectorAll(".eq-formula");
-    const wrap = document.documentElement.classList.contains("phone-portrait");
+    const portrait = document.documentElement.classList.contains("phone-portrait");
     for (let i = 0; i < nodes.length; i++) {
-      if (wrap) nodes[i].style.transform = "";
+      if (portrait) fitCatalogFormulaLine(nodes[i]);
       else fitOne(nodes[i]);
     }
   }
