@@ -726,7 +726,7 @@
     }
     /* 全屏 removed per owner */
     #fs-btn, #fs-tip { display: none !important; }
-    /* Bottom row: 删除 | 0 | 下一题 */
+    /* Bottom row: 上一题 | 0 | 下一题 */
     #next-btn { display: none !important; }
     html:fullscreen,
     html:-webkit-full-screen { background: var(--bg); }
@@ -777,7 +777,7 @@
     #next-btn:active:not(:disabled) {
       background: color-mix(in srgb, var(--ink) 10%, var(--key-face));
     }
-    #keypad button[data-k="del"],
+    #keypad button[data-k="prev"],
     #keypad button[data-k="next"],
     #keypad #next-btn {
       font-size: 14px;
@@ -1489,7 +1489,7 @@
       padding: 0;
       box-sizing: border-box;
     }
-    html.phone-portrait #keypad button[data-k="del"],
+    html.phone-portrait #keypad button[data-k="prev"],
     html.phone-portrait #keypad button[data-k="next"],
     html.phone-portrait #keypad #next-btn {
       font-size: 14px;
@@ -1511,6 +1511,10 @@
       width: 78px;
       min-width: 78px;
       max-width: 78px;
+      font-size: 13px;
+      letter-spacing: 0.04em;
+    }
+    html.phone-portrait #keypad button[data-k="prev"] {
       font-size: 13px;
       letter-spacing: 0.04em;
     }
@@ -1697,7 +1701,7 @@
       background: var(--key-face);
       border-color: var(--line);
     }
-    html.phone-landscape #keypad button[data-k="del"],
+    html.phone-landscape #keypad button[data-k="prev"],
     html.phone-landscape #keypad button[data-k="next"],
     html.phone-landscape #keypad #next-btn {
       font-size: clamp(11px, 2.4cqh, 13px);
@@ -2007,7 +2011,7 @@
       max-height: var(--key-h);
       font-size: 26px;
     }
-    html.tablet #keypad button[data-k="del"],
+    html.tablet #keypad button[data-k="prev"],
     html.tablet #keypad button[data-k="next"],
     html.tablet #keypad #next-btn {
       font-size: 16px;
@@ -2127,7 +2131,7 @@
       max-height: var(--key-h);
       font-size: 26px;
     }
-    html.desktop #keypad button[data-k="del"],
+    html.desktop #keypad button[data-k="prev"],
     html.desktop #keypad button[data-k="next"],
     html.desktop #keypad #next-btn {
       font-size: 16px;
@@ -2202,6 +2206,20 @@
       border-color: color-mix(in srgb, var(--ink) 35%, var(--line));
     }
     html.desktop #exit-btn:active { opacity: 0.7; }
+
+    /* 上一题 replaces 删除 and is a bit wider than that key (same +16px
+       the phone 下一题 key already uses). Hang the extra width outward
+       so the digit columns, including 0, stay put. min-width: 0 keeps
+       the first grid column from growing. */
+    html.phone-portrait #keypad button[data-k="prev"],
+    html.phone-landscape #keypad button[data-k="prev"],
+    html.tablet #keypad button[data-k="prev"],
+    html.desktop #keypad button[data-k="prev"] {
+      width: calc(var(--key) + 16px);
+      min-width: 0;
+      max-width: calc(var(--key) + 16px);
+      justify-self: end;
+    }
   </style>
 </head>
 <body>
@@ -2249,7 +2267,7 @@
         <button type="button" data-k="7">7</button>
         <button type="button" data-k="8">8</button>
         <button type="button" data-k="9">9</button>
-        <button type="button" data-k="del" aria-label="删除">删除</button>
+        <button type="button" data-k="prev" aria-label="上一题">上一题</button>
         <button type="button" data-k="0" disabled aria-disabled="true">0</button>
         <button type="button" data-k="next" aria-label="下一题">下一题</button>
       </div>
@@ -5312,6 +5330,24 @@ function floatToWav(float32, sampleRate) {
     return list[0];
   }
 
+  function prevWrongbookCard(fromId) {
+    const list = wrongbookCards();
+    if (!list.length) return null;
+    let start = list.length - 1;
+    if (fromId) {
+      for (let i = 0; i < list.length; i++) {
+        if (list[i].id === fromId) { start = i - 1; break; }
+      }
+    }
+    if (start < 0) start = list.length - 1;
+    /* Prefer a different card when possible, walking backward. */
+    for (let k = 0; k < list.length; k++) {
+      const c = list[(start - k + list.length) % list.length];
+      if (c.id !== fromId || list.length === 1) return c;
+    }
+    return list[list.length - 1];
+  }
+
   function advanceWrongbookAfterOk(prevId) {
     clearWbAdvanceTimer();
     wbAdvanceTimer = setTimeout(function () {
@@ -5626,6 +5662,42 @@ function floatToWav(float32, sampleRate) {
       }
     }
     card = order[(idx + 1) % order.length] || order[0];
+    showCard();
+  }
+
+  function clickPrev() {
+    if (practiceBlank) return;
+    if (wrongbookView === "list") return;
+    clearOkTimer();
+    clearCommitTimer();
+    clearPopTimer();
+    clearShakeTimer();
+    clearWbAdvanceTimer();
+    clearFlyers();
+    if (wrongbookView === "practice") {
+      const list = wrongbookCards();
+      if (!list.length) {
+        openWrongbookList();
+        return;
+      }
+      const prev = prevWrongbookCard(card ? card.id : "");
+      card = prev || list[list.length - 1];
+      showCard();
+      return;
+    }
+    const order = catalogOrder();
+    if (!order.length) return;
+    let idx = -1;
+    if (card) {
+      for (let i = 0; i < order.length; i++) {
+        if (order[i].id === card.id) { idx = i; break; }
+      }
+    }
+    /* 下一题 wraps last → first. On the first question (or a card that is
+       not in the order, which 下一题 treats as just before the first),
+       上一题 wraps to the last question. */
+    const at = idx < 0 ? 0 : idx;
+    card = order[(at - 1 + order.length) % order.length] || order[order.length - 1];
     showCard();
   }
 
@@ -6845,7 +6917,7 @@ function floatToWav(float32, sampleRate) {
       if (!btn) return;
       ev.preventDefault();
       const k = btn.getAttribute("data-k");
-      if (k === "del") delDigit();
+      if (k === "prev") clickPrev();
       else if (k === "next") clickNext();
       else typeDigit(k);
     });
