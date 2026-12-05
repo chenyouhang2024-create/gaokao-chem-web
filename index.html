@@ -5598,7 +5598,15 @@ function floatToWav(float32, sampleRate) {
     }
   }
   function playDing(done) { playSfx("clear.mp3", done); }
-  function playWrong(done) { playSfx("wrong.mp3", done); }
+  function vibrateWrong() {
+    /* Short haptic only — no sound, even if vibration is unavailable (e.g. iPhone Safari). */
+    try {
+      if (typeof navigator !== "undefined" && typeof navigator.vibrate === "function") {
+        navigator.vibrate(0);
+        navigator.vibrate(60);
+      }
+    } catch (e) {}
+  }
 
   function readFilled() {
     const out = [];
@@ -5705,7 +5713,7 @@ function floatToWav(float32, sampleRate) {
       setMode("ok", "");
       playDing();
     } else {
-      playWrong();
+      vibrateWrong();
       setGradeMark("bad");
       el.answer.textContent = "";
       el.answer.className = "";
