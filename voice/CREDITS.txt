@@ -4,14 +4,18 @@ Correct-answer sound effect
 This file was downloaded from Mixkit (not composed for this project).
 It is used as the success cue on the public GitHub Pages practice site.
 Trailing silence was trimmed and the level was adjusted slightly so the
-encoded peak sits near -2 dBFS; the sound itself was not rewritten.
+encoded peak sits near -1 dBFS; the sound itself was not rewritten.
 
 voice/clear.mp3  — correct / single ding
-  Title:    Service bell
-  Source:   https://mixkit.co/free-sound-effects/download/931/
+  Title:    Cooking bell ding
+  Source:   https://mixkit.co/free-sound-effects/download/1791/
   Also:     https://mixkit.co/free-sound-effects/bell/
-  File:     https://assets.mixkit.co/active_storage/sfx/931/931.wav
-  Author:   Mixkit (no individual artist listed on the download page)
+            https://mixkit.co/free-sound-effects/discover/cooking-bell-ding/
+  File:     https://assets.mixkit.co/active_storage/sfx/1791/1791.wav
+  Author:   Collin Scudder (source-file metadata also lists
+            Jeremy Zussman / Epic Stock Media, 2018).
+            Distributed by Mixkit; no separate artist name is shown
+            on the Mixkit download page.
   License:  Mixkit Sound Effects Free License
             https://mixkit.co/license/#sfxFree
             Free for commercial and non-commercial end products
