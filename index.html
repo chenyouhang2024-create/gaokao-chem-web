@@ -1906,9 +1906,13 @@
       flex-direction: column;
       align-items: center;
     }
+    html.tablet #app-title {
+      /* In-app heading removed on tablet; document <title> stays 化学配平专项训练. */
+      display: none;
+    }
     html.tablet main {
-      /* Leave room under the absolute app title; lift keypad a bit from the bottom edge. */
-      padding: calc(52px + var(--sat)) calc(24px + var(--sar)) calc(28px + var(--sab)) 24px;
+      /* Title gone; keep a modest top inset so 错题本 is clear of content. */
+      padding: calc(24px + var(--sat)) calc(24px + var(--sar)) calc(28px + var(--sab)) 24px;
       justify-content: space-between;
       gap: 20px;
     }
@@ -1958,8 +1962,29 @@
       margin-top: 8px;
     }
     html.tablet #keypad {
+      --key: 78px;
+      --key-h: 68px;
+      --key-gap: 10px;
       align-self: center;
       margin: 0 auto;
+      grid-template-columns: repeat(3, var(--key));
+      grid-auto-rows: var(--key-h);
+      gap: var(--key-gap);
+    }
+    html.tablet #keypad button,
+    html.tablet #keypad #next-btn {
+      width: var(--key);
+      min-width: var(--key);
+      max-width: var(--key);
+      height: var(--key-h);
+      min-height: var(--key-h);
+      max-height: var(--key-h);
+      font-size: 26px;
+    }
+    html.tablet #keypad button[data-k="del"],
+    html.tablet #keypad button[data-k="next"],
+    html.tablet #keypad #next-btn {
+      font-size: 16px;
     }
     html.tablet #wrongbook-panel {
       max-width: min(640px, 100%);
