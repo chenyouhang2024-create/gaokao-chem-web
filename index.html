@@ -5580,7 +5580,8 @@ function floatToWav(float32, sampleRate) {
   function playDing(done) {
     try {
       const vm = /(?:^|[?&])v=([^&]*)/.exec(location.search);
-      const a = new Audio("voice/ding.mp3" + (vm ? "?v=" + encodeURIComponent(vm[1]) : ""));
+      const a = new Audio("voice/clear.mp3" + (vm ? "?v=" + encodeURIComponent(vm[1]) : ""));
+      a.volume = 1;
       let finished = false;
       function finish() {
         if (finished) return;
@@ -5591,7 +5592,7 @@ function floatToWav(float32, sampleRate) {
       a.addEventListener("error", finish);
       const p = a.play();
       if (p && p.catch) p.catch(function () { finish(); });
-      setTimeout(finish, 2000);
+      setTimeout(finish, 2500);
     } catch (e) {
       if (done) done();
     }
