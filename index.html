@@ -358,6 +358,10 @@
       height: 0.85em;
       border-width: 1px;
       border-radius: 1px;
+      border-color: #8a8278;
+      background: transparent;
+      color: #8a8278;
+      box-shadow: none;
     }
     #catalog .eq-formula .eq-coef { color: inherit; font-weight: inherit; }
     #catalog .eq-formula .eq-term,
@@ -872,7 +876,7 @@
       box-shadow: none;
     }
     html.phone-portrait #catalog {
-      padding: calc(22px + var(--sat)) 11px calc(32px + var(--sab)) calc(12px + var(--sal));
+      padding: calc(22px + var(--sat)) 11px calc(32px + var(--sab)) 11px;
     }
     html.phone-portrait #catalog .cat-kicker {
       font-size: 10px;
@@ -881,6 +885,7 @@
       color: #9a9084;
       margin: 0 0 8px;
       text-transform: none;
+      text-align: center;
     }
     html.phone-portrait #catalog .cat-title {
       font-size: 15px;
@@ -893,6 +898,7 @@
       word-break: keep-all;
       overflow-wrap: normal;
       line-break: strict;
+      text-align: center;
     }
     html.phone-portrait #catalog h2.book {
       font-size: 13px;
@@ -927,15 +933,18 @@
       padding: 4px 0 4px 6px;
     }
     html.phone-portrait #catalog .mode-switch {
+      display: block;
+      width: fit-content;
       font-size: 12px;
       font-weight: 400;
       padding: 6px 14px;
-      margin: 0 0 16px;
+      margin: 0 auto 16px;
       border-radius: var(--r-pill);
       border: 1px solid #cfc6b8;
       border-color: #cfc6b8;
       background: transparent;
       color: #3a342c;
+      text-align: center;
     }
     html.phone-portrait #catalog .cat-head {
       display: block;
@@ -947,7 +956,7 @@
       background: transparent;
       color: inherit;
       font: inherit;
-      text-align: left;
+      text-align: center;
       cursor: pointer;
       -webkit-appearance: none;
       appearance: none;
@@ -997,7 +1006,7 @@
       padding-bottom: 4px;
     }
     html.phone-portrait #catalog-shell .mode-switch {
-      margin-bottom: 0;
+      margin: 0 auto;
     }
     html.phone-portrait #catalog-shell:not(.expanded) {
       overflow: hidden;
@@ -1065,8 +1074,12 @@
       text-overflow: clip;
       word-break: keep-all;
       overflow-wrap: normal;
-      line-height: 1.35;
-      transform-origin: left center;
+      line-height: 1.4;
+    }
+    html.phone-portrait #catalog-shell.expanded .cat-list .eq-formula.eq-shrink-wrap {
+      white-space: normal;
+      overflow: visible;
+      overflow-x: hidden;
     }
     html.phone-portrait #catalog-shell.expanded .cat-list .eq-formula .eq-term,
     html.phone-portrait #catalog-shell.expanded .cat-list .eq-formula .eq-op,
@@ -1095,7 +1108,15 @@
     }
     /* active colors set below with unified gray palette */
     html.phone-portrait #catalog .eq-name { font-size: 12px; font-weight: 500; line-height: 1.28; color: #6d6458; }
-    html.phone-portrait #catalog .eq-formula { font-size: 11px; opacity: 1; margin-top: 3px; color: #8a8278; }
+    html.phone-portrait #catalog .eq-formula { font-size: 12px; opacity: 1; margin-top: 3px; color: #8a8278; }
+    html.phone-portrait #catalog .eq-formula .eq-blank,
+    html.phone-portrait #catalog .eq-formula .eq-blank.cur,
+    html.phone-portrait #catalog .eq-formula .eq-blank.wide {
+      border-color: #8a8278;
+      background: transparent;
+      color: #8a8278;
+      box-shadow: none;
+    }
     /* Dropdown: no orange/green status — unified gray; selected = very light gray */
     html.phone-portrait #catalog button.eq,
     html.phone-portrait #catalog button.eq.perfect,
@@ -5722,19 +5743,22 @@ function floatToWav(float32, sampleRate) {
     if (!n) return;
     n.style.transform = "";
     n.style.fontSize = "";
+    n.classList.remove("eq-shrink-wrap");
     const max = n.clientWidth;
     if (max <= 0) return;
-    if (n.scrollWidth <= max + 0.5) return;
-    let size = parseFloat(window.getComputedStyle(n).fontSize) || 11;
-    const minSize = 7;
-    for (let k = 0; k < 16; k++) {
-      if (n.scrollWidth <= max + 0.5 || size <= minSize + 0.05) break;
+    /* Prefer one line at the CSS size (~12px). Never shrink below 11px;
+       wrap instead of scaling down to an unreadable size. */
+    const minSize = 11;
+    let size = parseFloat(window.getComputedStyle(n).fontSize) || 12;
+    for (let k = 0; k < 8; k++) {
+      if (n.scrollWidth <= max + 0.5) return;
+      if (size <= minSize + 0.05) break;
       size = Math.max(minSize, size * 0.9);
       n.style.fontSize = size.toFixed(1) + "px";
     }
     if (n.scrollWidth > max + 0.5) {
-      n.style.transformOrigin = "left center";
-      n.style.transform = "scale(" + (max / n.scrollWidth) + ")";
+      n.style.fontSize = minSize.toFixed(1) + "px";
+      n.classList.add("eq-shrink-wrap");
     }
   }
 
