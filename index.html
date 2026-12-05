@@ -5759,29 +5759,8 @@ function floatToWav(float32, sampleRate) {
   }
 
   function playDing(done) {
-    try {
-      unlockDingAudio();
-      const ctx = getDingCtx();
-      if (!ctx) {
-        playSfx("clear.mp3", done);
-        return;
-      }
-      if (dingReady) {
-        startDingBuffer(ctx, dingReady, done);
-        return;
-      }
-      const pending = prepareDingBuffer();
-      if (pending && typeof pending.then === "function") {
-        pending.then(function (buf) {
-          if (buf) startDingBuffer(ctx, buf, done);
-          else playSfx("clear.mp3", done);
-        }).catch(function () { playSfx("clear.mp3", done); });
-      } else {
-        playSfx("clear.mp3", done);
-      }
-    } catch (e) {
-      playSfx("clear.mp3", done);
-    }
+    /* Success sound temporarily disabled; clip kept in the repo for later. */
+    if (done) done();
   }
 
   document.addEventListener("pointerdown", unlockDingAudio, { capture: true, passive: true });
