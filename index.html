@@ -2087,6 +2087,22 @@
       justify-content: center;
       align-items: center;
     }
+    /* Desktop 错题本: nudge down/left within the top-right title band.
+       The visible control is a small rounded pill (~53×22). Missed mouse
+       clicks land on main (which fills the right pane, including this
+       corner) and usually do nothing (blank-tap-next only runs in mode ok).
+       Expand the hit target with an invisible ::before; raise z-index
+       above #app-title (20) so the control stays the topmost target. */
+    html.desktop #wrongbook-btn {
+      top: calc(26px + var(--sat));
+      right: calc(28px + var(--sar));
+      z-index: 40;
+    }
+    html.desktop #wrongbook-btn::before {
+      content: "";
+      position: absolute;
+      inset: -12px -14px;
+    }
     #exit-btn { display: none; }
     html.desktop #exit-btn {
       display: inline-flex;
