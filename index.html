@@ -6162,7 +6162,39 @@ function floatToWav(float32, sampleRate) {
     }
   }
 
+  /* Drop a previous question's desktop fit (fixed px width, max-width:none,
+     scale) so the next question can sit in the horizontal center of the
+     practice area on phone and tablet as well as desktop. */
+  function clearEqFitStyles() {
+    clearEqAlign();
+    const lines = [el.blank, el.answer];
+    for (let i = 0; i < lines.length; i++) {
+      const line = lines[i];
+      if (!line) continue;
+      /* Keep font-size and eq-shrink-wrap: fitLine only refits the line it
+         was given, and clearing those here would unwrap the other line. */
+      line.style.transform = "";
+      line.style.transformOrigin = "";
+      line.style.width = "";
+      line.style.marginLeft = "";
+      line.style.marginRight = "";
+      line.style.left = "";
+      if (line.style.position === "relative") line.style.position = "";
+    }
+    if (el.wrap) {
+      el.wrap.style.width = "";
+      el.wrap.style.maxWidth = "";
+      el.wrap.style.minWidth = "";
+      el.wrap.style.marginLeft = "";
+      el.wrap.style.marginRight = "";
+      el.wrap.style.overflow = "";
+      el.wrap.style.left = "";
+      if (el.wrap.style.position === "relative") el.wrap.style.position = "";
+    }
+  }
+
   function fitLine(n) {
+    clearEqFitStyles();
     if (isDesktopLayout()) {
       fitDesktopEq();
       schedulePhoneBalance();
@@ -6323,7 +6355,32 @@ function floatToWav(float32, sampleRate) {
     }
   }
 
+  /* After a wrong answer the equation is rebuilt without click handlers and
+     stays on the red coefficients (retryFresh). A tap should edit that
+     question in place, including during the shake, instead of waiting for
+     another control. */
+  function startInPlaceEdit(idx) {
+    if (practiceBlank) return;
+    if (mode === "ok" || mode === "pop" || mode === "fly") return;
+    if (!inputs.length) return;
+    if (!(idx >= 0 && idx < inputs.length)) idx = 0;
+    if (mode === "shake") {
+      clearShakeTimer();
+      setMode("idle", "");
+    }
+    clearCommitTimer();
+    hideCorrection();
+    retryFresh = false;
+    replaceOnType = true;
+    cur = idx;
+    syncEqInput();
+  }
+
   function selectSlot(idx) {
+    if (mode === "shake" || retryFresh) {
+      startInPlaceEdit(idx);
+      return;
+    }
     if (busy()) return;
     if (idx < 0 || idx >= inputs.length) return;
     clearCommitTimer();
@@ -6525,19 +6582,17 @@ function floatToWav(float32, sampleRate) {
     }
   }
 
+  /* 删除 and Backspace clear every coefficient on this question, then the
+     next digit starts again at the first blank. */
   function delDigit() {
     if (busy()) return;
     clearCommitTimer();
     hideCorrection();
     retryFresh = false;
-    if (!inputs.length) return;
-    if (cur < 0 || cur >= inputs.length) cur = Math.max(0, inputs.length - 1);
     replaceOnType = false;
-    if (inputs[cur]) {
-      inputs[cur] = inputs[cur].slice(0, -1);
-    } else if (cur > 0) {
-      cur -= 1;
-    }
+    if (!inputs.length) return;
+    for (let i = 0; i < inputs.length; i++) inputs[i] = "";
+    cur = 0;
     syncEqInput();
   }
 
@@ -7117,12 +7172,58 @@ function floatToWav(float32, sampleRate) {
     stage.style.marginTop = delta + "px";
   }
 
+  /* Put the equation in the horizontal center of #practice. Phone vertical
+     gaps stay on #stage margin-top; this only corrects a leftover horizontal
+     offset (stale width, scroll, or a line wider than the pane). */
+  function centerQuestionHorizontally() {
+    const practice = document.getElementById("practice");
+    const blank = el.blank;
+    const wrap = el.wrap;
+    if (!practice || !blank || !wrap) return;
+    if (document.documentElement.classList.contains("wrongbook-list")) return;
+    if (wrap.style.left) {
+      wrap.style.left = "";
+      if (wrap.style.position === "relative") wrap.style.position = "";
+    }
+    if (el.answer && el.answer.style.left) {
+      el.answer.style.left = "";
+      if (el.answer.style.position === "relative") el.answer.style.position = "";
+    }
+    if (practice.scrollLeft) practice.scrollLeft = 0;
+    const host = practice.getBoundingClientRect();
+    const br = blank.getBoundingClientRect();
+    if (host.width < 2 || br.width < 2) return;
+    const delta = (host.left + host.width / 2) - (br.left + br.width / 2);
+    if (Math.abs(delta) <= 6) return;
+    let scale = 1;
+    const stage = document.getElementById("stage");
+    if (stage) {
+      const tf = window.getComputedStyle(stage).transform;
+      if (tf && tf !== "none") {
+        try {
+          const m = new DOMMatrix(tf);
+          if (m.a > 0.05) scale = m.a;
+        } catch (e) {}
+      }
+    }
+    const local = delta / scale;
+    function nudge(node) {
+      if (!node) return;
+      if (window.getComputedStyle(node).position === "static") node.style.position = "relative";
+      node.style.left = local.toFixed(2) + "px";
+    }
+    nudge(wrap);
+    if (el.answer && el.answer.classList.contains("eqline") && el.answer.firstElementChild) nudge(el.answer);
+    if (el.mark && el.mark.classList.contains("on")) placeGradeMark();
+  }
+
   function schedulePhoneBalance() {
     if (schedulePhoneBalance._t) cancelAnimationFrame(schedulePhoneBalance._t);
     schedulePhoneBalance._t = requestAnimationFrame(function () {
       schedulePhoneBalance._t = requestAnimationFrame(function () {
         schedulePhoneBalance._t = 0;
         balancePhonePractice();
+        centerQuestionHorizontally();
       });
     });
   }
@@ -7131,7 +7232,7 @@ function floatToWav(float32, sampleRate) {
     if (typeof window.__chemLayout === "function") window.__chemLayout();
     fitCatalogFormulas();
     fitSlots(true);
-    if (document.documentElement.classList.contains("desktop")) fitLine();
+    fitLine();
     placeGradeMark();
     placeAppTitle();
     placeCatalogList();
@@ -7172,6 +7273,28 @@ function floatToWav(float32, sampleRate) {
         applyCatalogFold();
       });
     }
+  })();
+  (function hookQuestionEdit() {
+    const stage = document.getElementById("stage");
+    if (!stage) return;
+    stage.addEventListener("click", function (ev) {
+      if (practiceBlank || wrongbookView === "list") return;
+      const t = ev.target;
+      if (!t || !t.closest) return;
+      if (t.closest("button, a, input, textarea")) return;
+      const term = t.closest("#blank .eq-term[data-i]");
+      const onQuestion = t.closest("#prompt, #eq-wrap, #blank, #answer");
+      if ((mode === "shake" || retryFresh) && onQuestion) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        startInPlaceEdit(term ? +term.getAttribute("data-i") : 0);
+        return;
+      }
+      if (!term) return;
+      ev.preventDefault();
+      ev.stopPropagation();
+      selectSlot(+term.getAttribute("data-i"));
+    }, true);
   })();
   (function hookBlankTapNext() {
     const app = document.getElementById("app");
