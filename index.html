@@ -151,6 +151,26 @@
       container-name: app;
       background: var(--bg);
     }
+    /* Standalone software title — upper right, not in the catalog header */
+    #app-title {
+      position: absolute;
+      top: calc(16px + var(--sat));
+      right: calc(16px + var(--sar));
+      z-index: 20;
+      margin: 0;
+      padding: 0;
+      max-width: calc(100% - 180px);
+      font-family: var(--ui);
+      font-size: 17px;
+      font-weight: 600;
+      line-height: 1.3;
+      letter-spacing: 0.06em;
+      color: var(--ink);
+      text-align: right;
+      white-space: nowrap;
+      pointer-events: none;
+    }
+    #task { display: none !important; }
     #fly-layer {
       position: absolute;
       inset: 0;
@@ -384,6 +404,7 @@
       margin: 0;
       text-align: left;
       gap: 0;
+      position: relative;
     }
     #task {
       font-family: var(--ui);
@@ -422,7 +443,6 @@
       transform-origin: center center;
     }
     #blank { grid-column: 1; grid-row: 1; }
-    #mark { grid-column: 2; grid-row: 1; }
     #eq-wrap > .verdict { grid-column: 1 / -1; grid-row: 2; justify-self: start; }
     #answer {
       display: flex;
@@ -459,16 +479,29 @@
       .eq-flyer, .eq-flyer.go { transition: none; }
     }
     #mark {
-      flex: 0 0 auto;
-      width: 1.1em;
-      font-size: 1.5em;
-      line-height: 1;
-      color: var(--ok);
-      font-weight: 600;
-      visibility: hidden;
+      position: absolute;
+      right: 6px;
+      top: 0;
+      z-index: 6;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 1.15em;
+      height: 1.15em;
+      margin: 0;
+      padding: 0;
       font-family: var(--ui);
+      font-size: 34px;
+      font-weight: 700;
+      line-height: 1;
+      color: #168a3c;
+      visibility: hidden;
+      pointer-events: none;
+      transform: translateY(-50%);
     }
     #mark.on { visibility: visible; }
+    #mark.ok { color: #168a3c; }
+    #mark.bad { color: #c4332a; }
     .eqline {
       display: flex;
       flex-wrap: wrap;
@@ -1019,7 +1052,7 @@
     }
     html.phone-portrait #app.cat-open #cat-backdrop {
       display: block;
-      pointer-events: none;
+      pointer-events: auto;
     }
 
     html.phone-portrait #catalog button.eq {
@@ -1055,8 +1088,24 @@
     }
     html.phone-portrait #catalog button.eq.active .eq-name,
     html.phone-portrait #catalog button.eq.active .eq-formula {
-      color: #c4bbb0 !important;
+      color: #6d6458 !important;
       opacity: 1;
+      transition: none;
+    }
+    html.phone-portrait #catalog button.eq.active .eq-formula {
+      color: #8a8278 !important;
+    }
+    /* After a list click, selected text gradually fades to a faint gray */
+    html.phone-portrait #catalog button.eq.active.fade-sel .eq-name,
+    html.phone-portrait #catalog button.eq.active.fade-sel .eq-formula {
+      color: #d8d2c8 !important;
+      transition: color 1.7s ease;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html.phone-portrait #catalog button.eq.active.fade-sel .eq-name,
+      html.phone-portrait #catalog button.eq.active.fade-sel .eq-formula {
+        transition-duration: 0.01s;
+      }
     }
     html.phone-portrait #catalog h2.book,
     html.phone-portrait #catalog h3.topic,
@@ -1107,6 +1156,14 @@
       padding: 0 12px 48px;
       box-sizing: border-box;
     }
+    html.phone-portrait #app-title {
+      top: calc(18px + var(--sat));
+      right: calc(14px + var(--sar));
+      max-width: calc(100vw - 168px);
+      font-size: 17px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+    }
     html.phone-portrait #stage {
       align-items: center;
       text-align: center;
@@ -1116,6 +1173,7 @@
       padding: 0 6px;
       box-sizing: border-box;
       overflow: visible;
+      position: relative;
     }
     /* Photo: task title is the large bold line; question name slightly smaller */
     html.phone-portrait #task {
@@ -1333,7 +1391,11 @@
       font-size: 13px;
       letter-spacing: 0.04em;
     }
-    html.phone-portrait #mark { display: none !important; }
+    html.phone-portrait #mark {
+      display: flex !important;
+      right: 4px;
+      font-size: 36px;
+    }
     html.phone-portrait #status { font-size: 11px; margin: 10px auto 0; text-align: center; }
     html.phone-portrait .verdict { font-size: 13px; margin: 0; text-align: center; }
     html.phone-portrait #eq-wrap > .verdict { justify-self: center; }
@@ -1507,7 +1569,16 @@
       letter-spacing: 0.04em;
       padding: 0;
     }
-    html.phone-landscape #mark { display: none !important; }
+    html.phone-landscape #app-title {
+      top: calc(10px + var(--sat));
+      right: calc(12px + var(--sar));
+      font-size: 15px;
+    }
+    html.phone-landscape #mark {
+      display: flex !important;
+      right: 4px;
+      font-size: 30px;
+    }
     html.phone-landscape #status { font-size: 11px; margin: 6px auto 0; text-align: center; }
     html.phone-landscape .verdict { font-size: 12px; margin: 0; text-align: center; }
     html.phone-landscape #answer.eqline { margin: 0; }
@@ -1517,6 +1588,7 @@
 <body>
   <div id="app">
   <!-- 全屏 removed -->
+  <p id="app-title">化学配平专项训练</p>
   <div id="catalog-shell">
     <aside id="catalog" aria-label="初中可练习的方程式"></aside>
   </div>
@@ -1528,13 +1600,13 @@
         <p id="prompt"></p>
         <div id="eq-wrap">
           <p id="blank" class="eqline" aria-live="polite"></p>
-          <span id="mark" aria-hidden="true">✓</span>
           <p class="verdict" id="verdict"></p>
         </div>
         <div id="slots" role="group" aria-label="系数填空"></div>
         <p id="howto">在方格里填系数，1 也要填。键盘输入，填完自动判断。</p>
         <p id="answer"></p>
         <p id="status"></p>
+        <span id="mark" hidden aria-hidden="true"></span>
       </div>
     </div>
     <aside id="controls" aria-label="数字键盘">
@@ -4474,11 +4546,11 @@ function floatToWav(float32, sampleRate) {
     clearPopTimer();
     clearShakeTimer();
     clearFlyers();
-    if (el.task) el.task.textContent = taskHint(card);
+    if (el.task) el.task.textContent = "";
     el.prompt.textContent = shortPrompt(card);
     renderEq(el.blank, card, true);
     fitLine(el.blank);
-    if (el.mark) el.mark.classList.remove("on");
+    setGradeMark(null);
     el.verdict.textContent = "";
     el.verdict.className = "verdict";
     el.answer.textContent = "";
@@ -4912,7 +4984,11 @@ function floatToWav(float32, sampleRate) {
 
   function eqAvailWidth() {
     if (document.documentElement.classList.contains("phone-portrait")) {
-      return Math.max(0, (window.innerWidth || 375) - 28);
+      /* When the ✓/✕ is showing, reserve equal insets so the equation stays
+         centered and the mark has a clear lane on the right. */
+      const markOn = el.mark && el.mark.classList.contains("on") && !el.mark.hasAttribute("hidden");
+      const extra = markOn ? 96 : 0;
+      return Math.max(0, (window.innerWidth || 375) - 28 - extra);
     }
     const host = document.getElementById("practice") || el.wrap || el.blank;
     if (!host) return 0;
@@ -4999,13 +5075,26 @@ function floatToWav(float32, sampleRate) {
     }
   }
 
+  function startSelectedFade() {
+    if (!el.catalog) return;
+    const nodes = el.catalog.querySelectorAll("button.eq");
+    for (let i = 0; i < nodes.length; i++) nodes[i].classList.remove("fade-sel");
+    const act = el.catalog.querySelector("button.eq.active");
+    if (!act) return;
+    void act.offsetWidth;
+    requestAnimationFrame(function () {
+      if (act.classList.contains("active")) act.classList.add("fade-sel");
+    });
+  }
+
   function selectCard(id) {
     if (mode === "ok") clearOkTimer();
     const found = CARDS.filter(function (c) { return c.id === id; })[0];
     if (!found) return;
     card = found;
-    /* Keep dropdown open — only the header chevron closes it */
+    /* Keep dropdown open on item click; selected text fades; chevron or tap-right closes */
     showCard();
+    startSelectedFade();
   }
 
   function syncEqInput() {
@@ -5112,6 +5201,44 @@ function floatToWav(float32, sampleRate) {
       el.verdict.textContent = "";
       el.verdict.className = "verdict";
     }
+    setGradeMark(null);
+  }
+
+  function placeGradeMark() {
+    if (!el.mark) return;
+    const stage = document.getElementById("stage");
+    const ref = el.wrap || el.blank;
+    if (!stage || !ref) return;
+    const sr = stage.getBoundingClientRect();
+    const rr = ref.getBoundingClientRect();
+    el.mark.style.top = (rr.top - sr.top + rr.height / 2) + "px";
+    const markW = el.mark.offsetWidth || 40;
+    let left = rr.right - sr.left + 8;
+    const maxLeft = Math.max(0, sr.width - markW - 2);
+    if (left > maxLeft) left = maxLeft;
+    el.mark.style.left = left + "px";
+    el.mark.style.right = "auto";
+    el.mark.style.transform = "translateY(-50%)";
+  }
+
+  function setGradeMark(kind) {
+    if (!el.mark) return;
+    el.mark.classList.remove("on", "ok", "bad");
+    el.mark.style.top = "";
+    if (!kind) {
+      el.mark.textContent = "";
+      el.mark.setAttribute("hidden", "");
+      return;
+    }
+    el.mark.removeAttribute("hidden");
+    if (kind === "ok") {
+      el.mark.textContent = "✓";
+      el.mark.classList.add("on", "ok");
+    } else {
+      el.mark.textContent = "✕";
+      el.mark.classList.add("on", "bad");
+    }
+    placeGradeMark();
   }
 
   function slotWidth(i) {
@@ -5333,10 +5460,12 @@ function floatToWav(float32, sampleRate) {
     if (ok) {
       el.verdict.textContent = "";
       el.verdict.className = "verdict";
-      if (el.mark) el.mark.classList.add("on");
       renderEq(el.answer, card, false, { coefClass: "eq-coef", showOnes: true });
       el.answer.className = "eqline";
+      setGradeMark("ok");
+      fitLine(el.blank);
       fitLine(el.answer);
+      placeGradeMark();
       highlightSlots();
       if (el.slots) {
         const nodes = el.slots.querySelectorAll(".slot");
@@ -5359,7 +5488,7 @@ function floatToWav(float32, sampleRate) {
         }, 1600);
       });
     } else {
-      if (el.mark) el.mark.classList.remove("on");
+      setGradeMark("bad");
       el.answer.textContent = "";
       el.answer.className = "";
       setMode("shake", "");
@@ -5383,6 +5512,7 @@ function floatToWav(float32, sampleRate) {
         renderEq(el.answer, card, false, { coefClass: "eq-coef" });
         el.answer.className = "eqline";
         fitLine(el.answer);
+        placeGradeMark();
         if (multiple) {
           el.verdict.textContent = "须用最简整数比。";
           el.verdict.className = "verdict bad";
@@ -5457,6 +5587,7 @@ function floatToWav(float32, sampleRate) {
     if (typeof window.__chemLayout === "function") window.__chemLayout();
     fitCatalogFormulas();
     fitSlots(true);
+    placeGradeMark();
   }
   (function hookLayout() {
     var prev = window.__chemLayout;
@@ -5469,10 +5600,16 @@ function floatToWav(float32, sampleRate) {
   function tryLockLandscape() { /* portrait is upright; do not force landscape */ }
   renderCatalog();
   (function hookCatalogDropdown() {
-    /* Backdrop is visual only; tap-outside must NOT close (only header chevron). */
+    /* Tap any area to the right of the dropdown (backdrop over practice/title/keypad) to collapse.
+       Item clicks do not close; the header chevron still toggles. */
     const back = document.getElementById("cat-backdrop");
     if (back) {
-      back.style.pointerEvents = "none";
+      back.addEventListener("click", function (ev) {
+        ev.preventDefault();
+        if (!catalogExpanded) return;
+        catalogExpanded = false;
+        applyCatalogFold();
+      });
     }
   })();
   renderRedoBar();
