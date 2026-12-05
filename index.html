@@ -5577,10 +5577,14 @@ function floatToWav(float32, sampleRate) {
     syncEqInput();
   }
 
+  function sfxUrl(file) {
+    const vm = /(?:^|[?&])v=([^&]*)/.exec(location.search);
+    return "voice/" + file + (vm ? "?v=" + encodeURIComponent(vm[1]) : "");
+  }
+
   function playSfx(file, done) {
     try {
-      const vm = /(?:^|[?&])v=([^&]*)/.exec(location.search);
-      const a = new Audio("voice/" + file + (vm ? "?v=" + encodeURIComponent(vm[1]) : ""));
+      const a = new Audio(sfxUrl(file));
       a.volume = 1;
       let finished = false;
       function finish() {
@@ -5597,7 +5601,193 @@ function floatToWav(float32, sampleRate) {
       if (done) done();
     }
   }
-  function playDing(done) { playSfx("clear.mp3", done); }
+
+  /* Correct-answer ding: same Mixkit clip, played through Web Audio at
+     linear gain 5 (~+14 dB) with a lookahead limiter so peaks stay clean.
+     HTML <audio volume=1> cannot go above digital full scale; the limiter
+     raises the body/tail instead of clipping the already-hot attack. */
+  const DING_GAIN = 5;
+  const DING_CEILING = Math.pow(10, -1 / 20); /* -1 dBFS sample peak */
+  const DING_LOOK_MS = 4;
+  const DING_REL_MS = 8;
+  let dingCtx = null;
+  let dingBytes = null;
+  let dingBytesLoading = null;
+  let dingReady = null;
+  let dingReadyLoading = null;
+  let dingPrimed = false;
+
+  function getDingCtx() {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    if (!dingCtx) {
+      try { dingCtx = new AC(); } catch (e) { return null; }
+    }
+    return dingCtx;
+  }
+
+  function fetchDingBytes() {
+    if (dingBytes || dingBytesLoading) return dingBytesLoading;
+    dingBytesLoading = fetch(sfxUrl("clear.mp3")).then(function (r) {
+      if (!r.ok) throw new Error("ding " + r.status);
+      return r.arrayBuffer();
+    }).then(function (buf) {
+      dingBytes = buf;
+      dingBytesLoading = null;
+      return buf;
+    }).catch(function () {
+      dingBytesLoading = null;
+      return null;
+    });
+    return dingBytesLoading;
+  }
+
+  function decodeAudioBuffer(ctx, arr) {
+    return new Promise(function (resolve, reject) {
+      const copy = arr.slice(0);
+      let settled = false;
+      function ok(buf) { if (!settled) { settled = true; resolve(buf); } }
+      function bad(err) { if (!settled) { settled = true; reject(err); } }
+      try {
+        const ret = ctx.decodeAudioData(copy, ok, bad);
+        if (ret && typeof ret.then === "function") ret.then(ok, bad);
+      } catch (e) { bad(e); }
+    });
+  }
+
+  function limitGainBuffer(ctx, src, linGain, ceiling, lookMs, relMs) {
+    const n = src.length;
+    const nch = src.numberOfChannels;
+    const sr = src.sampleRate;
+    const look = Math.max(1, Math.round(sr * lookMs / 1000));
+    const rel = Math.exp(-1 / (sr * relMs / 1000));
+    const chans = [];
+    for (let c = 0; c < nch; c++) chans.push(src.getChannelData(c));
+    const peak = new Float32Array(n + look);
+    for (let i = 0; i < n; i++) {
+      let p = 0;
+      for (let c = 0; c < nch; c++) {
+        const a = Math.abs(chans[c][i] * linGain);
+        if (a > p) p = a;
+      }
+      peak[i] = p;
+    }
+    const out = ctx.createBuffer(nch, n, sr);
+    let g = 1;
+    const gr = new Float32Array(n);
+    for (let i = 0; i < n; i++) {
+      let win = 0;
+      const end = i + look + 1;
+      for (let j = i; j < end; j++) {
+        if (peak[j] > win) win = peak[j];
+      }
+      const target = win > ceiling ? ceiling / win : 1;
+      if (target < g) g = target;
+      else g = target + (g - target) * rel;
+      gr[i] = g;
+    }
+    for (let c = 0; c < nch; c++) {
+      const d = out.getChannelData(c);
+      const s = chans[c];
+      for (let i = 0; i < n; i++) d[i] = s[i] * linGain * gr[i];
+    }
+    return out;
+  }
+
+  function prepareDingBuffer() {
+    if (dingReady || dingReadyLoading) return dingReadyLoading;
+    const ctx = getDingCtx();
+    if (!ctx) return null;
+    function fromBytes(arr) {
+      if (!arr) return Promise.resolve(null);
+      return decodeAudioBuffer(ctx, arr).then(function (buf) {
+        dingReady = limitGainBuffer(ctx, buf, DING_GAIN, DING_CEILING, DING_LOOK_MS, DING_REL_MS);
+        dingReadyLoading = null;
+        return dingReady;
+      });
+    }
+    if (dingBytes) {
+      dingReadyLoading = fromBytes(dingBytes).catch(function () {
+        dingReadyLoading = null;
+        return null;
+      });
+      return dingReadyLoading;
+    }
+    dingReadyLoading = Promise.resolve(fetchDingBytes()).then(fromBytes).catch(function () {
+      dingReadyLoading = null;
+      return null;
+    });
+    return dingReadyLoading;
+  }
+
+  function unlockDingAudio() {
+    try {
+      const ctx = getDingCtx();
+      if (!ctx) {
+        fetchDingBytes();
+        return;
+      }
+      if (ctx.state === "suspended") ctx.resume();
+      if (!dingPrimed) {
+        dingPrimed = true;
+        try {
+          const z = ctx.createBuffer(1, 1, ctx.sampleRate);
+          const src = ctx.createBufferSource();
+          src.buffer = z;
+          src.connect(ctx.destination);
+          src.start(0);
+        } catch (e) {}
+      }
+      prepareDingBuffer();
+    } catch (e) {}
+  }
+
+  function startDingBuffer(ctx, buf, done) {
+    let finished = false;
+    function finish() {
+      if (finished) return;
+      finished = true;
+      if (done) done();
+    }
+    const src = ctx.createBufferSource();
+    src.buffer = buf;
+    src.connect(ctx.destination);
+    src.onended = finish;
+    if (ctx.state === "suspended") ctx.resume();
+    src.start(0);
+    setTimeout(finish, 2500);
+  }
+
+  function playDing(done) {
+    try {
+      unlockDingAudio();
+      const ctx = getDingCtx();
+      if (!ctx) {
+        playSfx("clear.mp3", done);
+        return;
+      }
+      if (dingReady) {
+        startDingBuffer(ctx, dingReady, done);
+        return;
+      }
+      const pending = prepareDingBuffer();
+      if (pending && typeof pending.then === "function") {
+        pending.then(function (buf) {
+          if (buf) startDingBuffer(ctx, buf, done);
+          else playSfx("clear.mp3", done);
+        }).catch(function () { playSfx("clear.mp3", done); });
+      } else {
+        playSfx("clear.mp3", done);
+      }
+    } catch (e) {
+      playSfx("clear.mp3", done);
+    }
+  }
+
+  document.addEventListener("pointerdown", unlockDingAudio, { capture: true, passive: true });
+  document.addEventListener("touchstart", unlockDingAudio, { capture: true, passive: true });
+  document.addEventListener("keydown", unlockDingAudio, { capture: true });
+  fetchDingBytes();
   function vibrateWrong() {
     /* Short haptic only — no sound, even if vibration is unavailable (e.g. iPhone Safari). */
     try {
