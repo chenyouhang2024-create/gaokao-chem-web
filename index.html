@@ -2115,21 +2115,38 @@
       justify-content: center;
       align-items: center;
     }
-    /* Desktop 错题本: nudge down/left within the top-right title band.
-       The visible control is a small rounded pill (~53×22). Missed mouse
-       clicks land on main (which fills the right pane, including this
-       corner) and usually do nothing (blank-tap-next only runs in mode ok).
-       Expand the hit target with an invisible ::before; raise z-index
-       above #app-title (20) so the control stays the topmost target. */
+    /* Desktop 错题本: visible cream pill like 退出 / 切换到初中版, with
+       a larger mouse hit area. Stay in the top-right title band; do not
+       shift the centered app title. Invisible ::before adds slop around
+       the painted button. */
     html.desktop #wrongbook-btn {
       top: calc(26px + var(--sat));
       right: calc(28px + var(--sar));
       z-index: 40;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-sizing: border-box;
+      min-height: 36px;
+      padding: 8px 18px;
+      border: 1px solid var(--line);
+      border-radius: var(--r-pill);
+      background: color-mix(in srgb, var(--bg) 70%, var(--surface));
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      line-height: 1.3;
+      cursor: pointer;
+      pointer-events: auto;
+    }
+    html.desktop #wrongbook-btn:hover {
+      border-color: color-mix(in srgb, var(--ink) 35%, var(--line));
     }
     html.desktop #wrongbook-btn::before {
       content: "";
       position: absolute;
-      inset: -12px -14px;
+      inset: -10px -12px;
     }
     #exit-btn { display: none; }
     html.desktop #exit-btn {
