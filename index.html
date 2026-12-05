@@ -1715,11 +1715,9 @@
     #wrongbook-btn:active { opacity: 0.7; }
     #wrongbook-btn.has-items { color: var(--muted); }
     #wrongbook-btn.in-wb { text-decoration: underline; text-underline-offset: 3px; }
-    #app-title {
-      /* keep title visually centered; leave room so it never sits under the button */
-      padding-right: 76px;
-      padding-left: 76px;
-    }
+    /* Title stays centered in the full right top bar (1.0). Do not add
+       asymmetric padding — the wrongbook button is absolutely positioned
+       and must not shift the title's center. */
     #wrongbook-panel {
       display: none;
       flex: 1 1 auto;
@@ -1877,20 +1875,10 @@
       font-size: 12px;
       z-index: 30;
     }
-    html.phone-portrait #app-title {
-      padding-left: 10px;
-      padding-right: 88px;
-      justify-content: center;
-      box-sizing: border-box;
-    }
     html.phone-landscape #wrongbook-btn {
       top: calc(8px + var(--sat));
       right: calc(8px + var(--sar));
       font-size: 11px;
-    }
-    html.phone-landscape #app-title {
-      padding-left: 64px;
-      padding-right: 64px;
     }
   </style>
 </head>
