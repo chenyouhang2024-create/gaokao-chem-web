@@ -2087,6 +2087,33 @@
       justify-content: center;
       align-items: center;
     }
+    #exit-btn { display: none; }
+    html.desktop #exit-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      position: absolute;
+      right: calc(16px + var(--sar));
+      bottom: calc(16px + var(--sab));
+      z-index: 26;
+      margin: 0;
+      padding: 6px 16px;
+      border: 1px solid var(--line);
+      border-radius: var(--r-pill);
+      background: color-mix(in srgb, var(--bg) 70%, var(--surface));
+      color: var(--muted);
+      font-family: var(--ui);
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      line-height: 1.3;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+    html.desktop #exit-btn:hover {
+      border-color: color-mix(in srgb, var(--ink) 35%, var(--line));
+    }
+    html.desktop #exit-btn:active { opacity: 0.7; }
   </style>
 </head>
 <body>
@@ -2094,6 +2121,7 @@
   <!-- 全屏 removed -->
   <p id="app-title">化学配平专项训练</p>
   <button type="button" id="wrongbook-btn" aria-label="错题本">错题本</button>
+  <button type="button" id="exit-btn" aria-label="退出">退出</button>
   <div id="catalog-shell">
     <aside id="catalog" aria-label="初中可练习的方程式"></aside>
   </div>
@@ -6692,7 +6720,7 @@ function floatToWav(float32, sampleRate) {
       if (catalogExpanded) return;
       const t = ev.target;
       if (!t || !t.closest) return;
-      if (t.closest("#keypad, #catalog-shell, .mode-switch, a, button, #blank, #answer, #mark, #prompt, #howto, #eq-wrap, #app-title, #verdict, #status, #slots, #cat-backdrop, #wrongbook-btn, #wrongbook-panel, #wb-return-bar")) return;
+      if (t.closest("#keypad, #catalog-shell, .mode-switch, a, button, #blank, #answer, #mark, #prompt, #howto, #eq-wrap, #app-title, #verdict, #status, #slots, #cat-backdrop, #wrongbook-btn, #exit-btn, #wrongbook-panel, #wb-return-bar")) return;
       if (wrongbookView === "list") return;
       ev.preventDefault();
       clickNext();
@@ -6700,6 +6728,18 @@ function floatToWav(float32, sampleRate) {
   })();
   renderRedoBar();
   updateWrongbookBtn();
+  (function hookExitBtn() {
+    const btn = document.getElementById("exit-btn");
+    if (!btn) return;
+    btn.addEventListener("click", function (ev) {
+      ev.preventDefault();
+      ev.stopPropagation();
+      try { window.close(); } catch (e) {}
+      try {
+        if (window.history && window.history.length > 1) window.history.back();
+      } catch (e) {}
+    });
+  })();
   (function hookWrongbookUi() {
     if (el.wbBtn) {
       el.wbBtn.addEventListener("click", function (ev) {
