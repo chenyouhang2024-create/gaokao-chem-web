@@ -1214,8 +1214,10 @@
       align-items: stretch;
       justify-content: flex-start;
       gap: 0;
-      /* Top pad small so the block can sit in the mid gap; bottom reserves the full-width keypad */
-      padding: calc(8px + var(--sat)) 10px calc(248px + var(--sab)) 8px;
+      /* Top pad small so the block can sit in the mid gap; bottom reserves the full-width keypad.
+         Horizontal padding stays 0: #practice breaks out with margin-left: calc(100% - 100vw),
+         and any padding-right is left uncancelled, which shifts the question left of the screen. */
+      padding: calc(8px + var(--sat)) 0 calc(248px + var(--sab)) 0;
       background: var(--bg);
       min-width: 0;
       position: static;
@@ -1247,10 +1249,13 @@
     html.phone-portrait #practice {
       flex: 1 1 auto;
       min-height: 0;
-      /* Full-bleed so titles/eq center on the phone, not only in the right column */
+      /* Full-bleed so the question centers on the phone screen (same axis as the keypad),
+         not in the narrow column beside the catalog header. With main's horizontal
+         padding at 0, calc(100% - 100vw) lands the box on the viewport edges. */
       width: 100vw;
       max-width: 100vw;
       margin-left: calc(100% - 100vw);
+      margin-right: 0;
       /* Vertical offset of the question block is set in JS so the gap
          under the header band equals the gap above the keypad. */
       justify-content: flex-start;
@@ -1302,15 +1307,20 @@
       font-weight: 600;
       letter-spacing: 0;
       line-height: 1.3;
-      margin: 0 0 10px;
+      margin: 0 auto 10px;
       text-align: center;
       color: #1c1814;
+      width: max-content;
+      max-width: 100%;
     }
     html.phone-portrait #eq-wrap {
       margin: 0 auto;
       padding: 0.1em 0 0;
       row-gap: 0.4em;
-      column-gap: 0.28em;
+      /* One column. The base grid's empty second track plus column-gap sat on the
+         right of the equation and made a full-width line look left-aligned. */
+      column-gap: 0;
+      grid-template-columns: minmax(0, max-content);
       width: max-content;
       max-width: 100%;
       justify-content: center;
@@ -1330,6 +1340,8 @@
       max-width: 100%;
       font-weight: 400;
       width: max-content;
+      margin-left: auto;
+      margin-right: auto;
     }
     html.phone-portrait #blank .eq-coef.fill {
       font-weight: 600;
@@ -7189,49 +7201,20 @@ function floatToWav(float32, sampleRate) {
     stage.style.marginTop = delta + "px";
   }
 
-  /* Put the equation in the horizontal center of #practice. Phone vertical
-     gaps stay on #stage margin-top; this only corrects a leftover horizontal
-     offset (stale width, scroll, or a line wider than the pane). */
-  function centerQuestionHorizontally() {
+  /* Horizontal centering is CSS: phone #practice spans the viewport and
+     #prompt / #eq-wrap are shrink-wrapped with margin: auto. A pixel nudge
+     measured #blank against that same (shifted) practice box, stayed under
+     the 6px threshold, and left the equation flush to the left edge. */
+  function clearQuestionNudge() {
+    const nodes = [el.wrap, el.blank, el.answer];
+    for (let i = 0; i < nodes.length; i++) {
+      const node = nodes[i];
+      if (!node || !node.style.left) continue;
+      node.style.left = "";
+      if (node.style.position === "relative") node.style.position = "";
+    }
     const practice = document.getElementById("practice");
-    const blank = el.blank;
-    const wrap = el.wrap;
-    if (!practice || !blank || !wrap) return;
-    if (document.documentElement.classList.contains("wrongbook-list")) return;
-    if (wrap.style.left) {
-      wrap.style.left = "";
-      if (wrap.style.position === "relative") wrap.style.position = "";
-    }
-    if (el.answer && el.answer.style.left) {
-      el.answer.style.left = "";
-      if (el.answer.style.position === "relative") el.answer.style.position = "";
-    }
-    if (practice.scrollLeft) practice.scrollLeft = 0;
-    const host = practice.getBoundingClientRect();
-    const br = blank.getBoundingClientRect();
-    if (host.width < 2 || br.width < 2) return;
-    const delta = (host.left + host.width / 2) - (br.left + br.width / 2);
-    if (Math.abs(delta) <= 6) return;
-    let scale = 1;
-    const stage = document.getElementById("stage");
-    if (stage) {
-      const tf = window.getComputedStyle(stage).transform;
-      if (tf && tf !== "none") {
-        try {
-          const m = new DOMMatrix(tf);
-          if (m.a > 0.05) scale = m.a;
-        } catch (e) {}
-      }
-    }
-    const local = delta / scale;
-    function nudge(node) {
-      if (!node) return;
-      if (window.getComputedStyle(node).position === "static") node.style.position = "relative";
-      node.style.left = local.toFixed(2) + "px";
-    }
-    nudge(wrap);
-    if (el.answer && el.answer.classList.contains("eqline") && el.answer.firstElementChild) nudge(el.answer);
-    if (el.mark && el.mark.classList.contains("on")) placeGradeMark();
+    if (practice && practice.scrollLeft) practice.scrollLeft = 0;
   }
 
   function schedulePhoneBalance() {
@@ -7240,7 +7223,7 @@ function floatToWav(float32, sampleRate) {
       schedulePhoneBalance._t = requestAnimationFrame(function () {
         schedulePhoneBalance._t = 0;
         balancePhonePractice();
-        centerQuestionHorizontally();
+        clearQuestionNudge();
       });
     });
   }
